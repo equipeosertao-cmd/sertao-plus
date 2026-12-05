@@ -14,6 +14,7 @@
    ===================================================================== */
 window.SERTAO_CONFIG = {
   firebase: { apiKey: "AIzaSyBz06Yg_QkZIdRSiJomJ9nAX2KYSM4Bk3A", authDomain: "sertaoplus.firebaseapp.com", projectId: "sertaoplus", storageBucket: "sertaoplus.firebasestorage.app", messagingSenderId: "968593324721", appId: "1:968593324721:web:55682e27ce081846e20090" },
+  recaptchaSiteKey: "6Le-HUAuAAAAADfGC0PE5W6OARK3SSiXN5T8qAw7", // App Check (protege a IA contra abuso)
   modeloIA: "gemini-2.5-flash" // modelo do assistente (pode trocar no painel)
 };
 </script>
@@ -340,6 +341,7 @@ async function loadAll() {
   const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
   const [{ initializeApp }, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
   const fapp = initializeApp(CFG.firebase);
+  if (CFG.recaptchaSiteKey) { try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } }
   FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null };
   au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (location.hash === '#admin') route(); });
   const [c, n, g] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')), fs.getDoc(fs.doc(FB.db, 'config', 'geral'))]);
