@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sertão Plus</title>
+<title>QuiPlus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
@@ -226,6 +226,10 @@ textarea{min-height:96px;resize:vertical}
 .coverbox{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .coverbox .prev{width:110px;aspect-ratio:2/3;border-radius:10px;background:var(--bg) center/cover;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
 .coverbox .prev.wide{width:190px;aspect-ratio:16/9}
+.coverbox .prev.tall{width:90px;aspect-ratio:9/16}
+.hero .bgimg{background-image:var(--bd)}
+.bnr{background:linear-gradient(90deg,var(--bg) 25%,#0a0a0acc 60%,#0a0a0a55),var(--bd) center/cover}
+@media (max-width:640px){.hero .bgimg{background-image:var(--bm,var(--bd))}.bnr{background:linear-gradient(0deg,var(--bg) 30%,#0a0a0ab0 65%,#0a0a0a40),var(--bm,var(--bd)) center/cover}}
 .epf{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:var(--bg)}
 .epf .h{display:flex;gap:8px;align-items:center}
 .epf .h b{font-family:Poppins;font-weight:800;font-size:20px;margin-right:auto}
@@ -239,7 +243,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#inicio" aria-label="Sertão Plus, início">
+  <a class="logo" href="#inicio" aria-label="QuiPlus, início">
     <span id="brandLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="9" fill="#fff"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v5M7 10l4 3.5M33 10l-4 3.5M3 22h5M32 22h5"/></g><path d="M18 36V20a2 2 0 0 1 4 0v16M22 27h4v-4a1.6 1.6 0 0 1 3.2 0v5a2 2 0 0 1-2 2H22M18 30h-4a2 2 0 0 1-2-2v-6a1.6 1.6 0 0 1 3.2 0v4H18" fill="#8a8a8a" stroke="#0a0a0a" stroke-width="1"/></svg>
     <span>SERTÃO<b>+</b></span></span>
   </a>
@@ -249,7 +253,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   <a class="ibtn" href="#admin" title="Painel de administração" aria-label="Painel de administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
 </header>
 
-<main id="app"><div class="band"><p style="color:var(--mute)">Carregando o Sertão Plus…</p></div></main>
+<main id="app"><div class="band"><p style="color:var(--mute)">Carregando o QuiPlus…</p></div></main>
 
 <nav class="bnav" id="bnav"></nav>
 
@@ -257,14 +261,14 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>
   <span>Assistente</span>
 </button>
-<section class="chat hide" id="chat" aria-label="Assistente Sertão Plus">
-  <header><div class="disp" style="font-size:22px;flex:1">Assistente <span id="chatBrand">Sertão Plus</span></div><button class="ibtn" id="chatX" aria-label="Fechar">✕</button></header>
+<section class="chat hide" id="chat" aria-label="Assistente QuiPlus">
+  <header><div class="disp" style="font-size:22px;flex:1">Assistente <span id="chatBrand">QuiPlus</span></div><button class="ibtn" id="chatX" aria-label="Fechar">✕</button></header>
   <div class="msgs" id="msgs"></div>
   <div class="chips" id="chips"></div>
   <form id="chatF"><input id="chatI" placeholder="Diga o que você quer ver ou ouvir…" autocomplete="off"><button class="btn red sm" aria-label="Enviar">Enviar</button></form>
 </section>
 
-<footer id="foot">Sertão Plus · uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.</footer>
+<footer id="foot">QuiPlus · uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script type="module">
@@ -307,7 +311,7 @@ function embedUrl(ep) {
 const thumbOf = ep => { const id = ytId(ep?.link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; };
 
 /* ---------- dados ---------- */
-let DB = { conteudos: [], novidades: [], canais: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'Sertão Plus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
+let DB = { conteudos: [], novidades: [], canais: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'QuiPlus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
 let FB = null; // {db, auth, fs, au, user}
 const DEMO = !CFG.firebase;
 const LS = 'sertaoplus-demo-v1';
@@ -342,7 +346,7 @@ function seed() {
       { inicio:'12:00', fim:'18:00', titulo:'Seleção do Sertão', descricao:'Só música', dias:[0,1,2,3,4,5,6], conteudoId:'' },
       { inicio:'18:00', fim:'06:00', titulo:'Noite do Forró', descricao:'', dias:[0,1,2,3,4,5,6], conteudoId:'' }] } },
     novidades: [
-      { id: uid(), titulo:'Bem-vindo ao novo Sertão Plus', texto:'Programas, séries, filmes, especiais e leituras, tudo num só lugar e de graça. Este é um aviso de exemplo: publique as suas novidades pelo painel.', imagem:'', data: new Date().toLocaleDateString('pt-BR') }
+      { id: uid(), titulo:'Bem-vindo ao novo QuiPlus', texto:'Programas, séries, filmes, especiais e leituras, tudo num só lugar e de graça. Este é um aviso de exemplo: publique as suas novidades pelo painel.', imagem:'', data: new Date().toLocaleDateString('pt-BR') }
     ]
   };
 }
@@ -383,7 +387,7 @@ async function saveConfig() {
 
 /* ---------- personalização ---------- */
 function applyBrand() {
-  const c = DB.config, nome = c.nome || 'Sertão Plus';
+  const c = DB.config, nome = c.nome || 'QuiPlus';
   document.title = nome;
   const parts = nome.trim().split(/\s+/); const last = parts.length > 1 ? parts.pop() : '';
   $('#brandLogo').innerHTML = c.logo ? `<img src="${esc(c.logo)}" alt="${esc(nome)}">` : `<span>${esc(parts.join(' ').toUpperCase())}${last ? `<b>${esc(/^(plus|\+)$/i.test(last) ? '+' : last.toUpperCase())}</b>` : ''}</span>`;
@@ -491,11 +495,11 @@ const genres = () => [...new Set(DB.conteudos.flatMap(c => String(c.genero || ''
 /* ---------- telas ---------- */
 function viewHome() {
   const all = sorted(DB.conteudos);
-  const chFeat = ['tv', 'radio', 'especial'].flatMap(t => canais(t).filter(x => x.destaque && (x.banner || x.capa)).map(x => ({ id: x.id, _href: '#canal-' + x.id, titulo: x.nome, sinopse: x.descricao, banner: x.banner, capa: x.capa, genero: x.genero, classificacao: '', selo: 'AO VIVO', _tipo: CHL[t].Um })));
+  const chFeat = ['tv', 'radio', 'especial'].flatMap(t => canais(t).filter(x => x.destaque && (x.banner || x.capa)).map(x => ({ id: x.id, _href: '#canal-' + x.id, titulo: x.nome, sinopse: x.descricao, banner: x.banner, bannerM: x.bannerM, capa: x.capa, genero: x.genero, classificacao: '', selo: 'AO VIVO', _tipo: CHL[t].Um })));
   let feat = [...chFeat, ...all.filter(c => c.destaque)]; if (!feat.length) feat = all.slice(0, 5);
-  if (!all.length && !chFeat.length) { app.innerHTML = `<section class="band"><div class="empty"><h2 style="font-size:34px;margin-bottom:10px">O Sertão Plus está quase no ar</h2><p>Ainda não há conteúdos cadastrados. Entre no <a href="#admin">painel de administração</a> e clique em “Adicionar conteúdo”.</p></div></section>`; return; }
+  if (!all.length && !chFeat.length) { app.innerHTML = `<section class="band"><div class="empty"><h2 style="font-size:34px;margin-bottom:10px">O QuiPlus está quase no ar</h2><p>Ainda não há conteúdos cadastrados. Entre no <a href="#admin">painel de administração</a> e clique em “Adicionar conteúdo”.</p></div></section>`; return; }
   let i = 0;
-  const heroHTML = c => `<div class="bgimg" style="background-image:url('${esc(c.banner || c.capa || '')}')"></div><div class="in"><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(c._tipo || TIPOS[c.tipo]?.um)}</span>${c.classificacao ? ci(c.classificacao) : ''}<span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><p>${esc(c.sinopse || '')}</p><div class="btns"><a class="btn pri" href="${c._href ? esc(c._href) : '#play-' + esc(c.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Assistir</a><a class="btn" href="${c._href ? esc(c._href) : '#c-' + esc(c.id)}">Mais informações</a></div>${feat.length > 1 ? `<div class="dots">${feat.map((_, k) => `<button aria-label="Destaque ${k + 1}" data-k="${k}" class="${k === i ? 'on' : ''}"></button>`).join('')}</div>` : ''}</div>`;
+  const heroHTML = c => `<div class="bgimg" style="${bgVars(c.banner || c.capa || '', c.bannerM || '')}"></div><div class="in"><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(c._tipo || TIPOS[c.tipo]?.um)}</span>${c.classificacao ? ci(c.classificacao) : ''}<span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><p>${esc(c.sinopse || '')}</p><div class="btns"><a class="btn pri" href="${c._href ? esc(c._href) : '#play-' + esc(c.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Assistir</a><a class="btn" href="${c._href ? esc(c._href) : '#c-' + esc(c.id)}">Mais informações</a></div>${feat.length > 1 ? `<div class="dots">${feat.map((_, k) => `<button aria-label="Destaque ${k + 1}" data-k="${k}" class="${k === i ? 'on' : ''}"></button>`).join('')}</div>` : ''}</div>`;
   const chs = ['especial', 'tv', 'radio'].flatMap(t => canais(t).filter(x => x.nome && (x.url || x.capa)));
   let rows = chs.length ? `<section class="band"><div class="rowh"><h2>Ao vivo agora</h2><a href="#ao-vivo">Ver todos</a></div><div class="rail">${chs.map(chCard).join('')}</div></section>` : '';
   rows += rail('Novidades na plataforma', all.slice(0, 12));
@@ -585,6 +589,7 @@ const cleanCh = x => { const { _novo, ...r } = x; return r; };
 async function flushCanais(tipo, skip) { for (const y of DB.canais.filter(z => z.tipo === tipo && z._novo && z.id !== skip)) await put('canais', cleanCh(y)); }
 async function putCanal(x) { await flushCanais(x.tipo, x.id); await put('canais', cleanCh(x)); }
 const principal = tipo => { const l = canais(tipo); return l.find(x => x.principal) || l[0]; };
+const bgVars = (d, m) => `${d ? `--bd:url('${esc(d)}');` : ''}${m ? `--bm:url('${esc(m)}');` : ''}`;
 const chCard = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(y.capa)}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(y.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${chNum(y) < 1e9 ? esc(y.numero) + ' · ' : ''}${esc(y.nome)}</span></a>`;
 const chLogo = x => x.logo ? `<span class="lg" style="background-image:url('${esc(x.logo)}')"></span>` : `<span class="lg">${esc((x.nome || '?').trim()[0] || '?')}</span>`;
 const sel = { tv: null, radio: null };
@@ -626,10 +631,10 @@ function viewCanal(id) {
   if (!x) { app.innerHTML = '<section class="band"><div class="empty">Canal não encontrado. <a href="#ao-vivo">Voltar ao Ao vivo</a></div></section>'; return; }
   const outros = canais(t).filter(y => y.id !== x.id && (y.nome || y.url));
   const cardOf = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(y.capa)}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(y.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${esc(y.nome)}</span></a>`;
-  app.innerHTML = `<section class="band cover-grad" id="cg" style="${x.banner ? `background:linear-gradient(90deg,var(--bg) 25%,#0a0a0acc 60%,#0a0a0a55),url('${esc(x.banner)}') center/cover` : ''}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : x.logo ? `<img src="${esc(x.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button></div></div></div></section>
+  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : x.logo ? `<img src="${esc(x.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button></div></div></div></section>
   <section class="band" id="stage2"></section>${x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(t)}</section>` : ''}
   ${outros.length ? `<section class="band"><div class="rowh"><h2>${t === 'tv' ? 'Outros canais' : t === 'radio' ? 'Outras rádios' : 'Outras lives'}</h2></div><div class="rail">${outros.map(cardOf).join('')}</div></section>` : ''}`;
-  if (!x.banner && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
+  if (!x.banner && !x.bannerM && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
   app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
   $('#goLive').onclick = () => {
     const st = $('#stage2');
@@ -651,7 +656,7 @@ async function saveEnvio(obj) {
 function viewEnviar(t0) {
   const x = { id: uid(), nome: '', url: '', capa: '', banner: '', genero: '', descricao: '' }; let tipo = CHL[t0] ? t0 : 'tv';
   const draw = () => {
-    app.innerHTML = `<section class="band"><div style="max-width:820px;margin:0 auto"><h1 style="font-size:clamp(32px,5vw,50px)">Envie seu canal</h1><p style="color:var(--mute);max-width:60ch">Tem uma TV ou rádio online, ou uma live especial acontecendo no YouTube? Mande para o ${esc(DB.config.nome || 'Sertão Plus')}. A nossa equipe avalia e, se aprovado, entra na plataforma de graça.</p>
+    app.innerHTML = `<section class="band"><div style="max-width:820px;margin:0 auto"><h1 style="font-size:clamp(32px,5vw,50px)">Envie seu canal</h1><p style="color:var(--mute);max-width:60ch">Tem uma TV ou rádio online, ou uma live especial acontecendo no YouTube? Mande para o ${esc(DB.config.nome || 'QuiPlus')}. A nossa equipe avalia e, se aprovado, entra na plataforma de graça.</p>
     <form class="form" id="sf" style="margin-top:18px"><label>O que você quer enviar?</label><div class="types" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-tp="tv" class="${tipo === 'tv' ? 'on' : ''}">Canal de TV<small>link .m3u8</small></button><button type="button" data-tp="radio" class="${tipo === 'radio' ? 'on' : ''}">Rádio<small>link do stream de áudio</small></button><button type="button" data-tp="especial" class="${tipo === 'especial' ? 'on' : ''}">Live especial<small>link do YouTube</small></button></div>
     ${CH_FIELDS(x, tipo, true)}
     <label>Seu e-mail para contato <small>só a nossa equipe vê, para falar com você sobre o canal</small><input type="email" id="sE" required value="${esc(x.email || '')}"></label>
@@ -666,7 +671,7 @@ function viewEnviar(t0) {
       if (!x.nome || !/^https?:\/\//i.test(x.url)) { $('#sMsg').textContent = 'Preencha o nome e um link que comece com https://'; return; }
       const b = $('#sB'); b.disabled = true; b.textContent = 'Enviando…';
       try {
-        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', criado: Date.now() });
+        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', criado: Date.now() });
         app.innerHTML = `<section class="band"><div class="empty" style="max-width:640px;margin:30px auto"><h2 style="font-size:32px;margin-bottom:10px">Recebemos seu envio!</h2><p>Obrigado! A nossa equipe vai avaliar e, se precisar, entra em contato pelo e-mail ${esc(email)}.</p><p><a class="btn" href="#ao-vivo">Voltar ao Ao vivo</a></p></div></section>`;
       } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Enviar'; $('#sMsg').textContent = 'Não foi possível enviar. Tente imagens menores ou tente de novo.'; }
     };
@@ -743,7 +748,7 @@ function viewAdmin() {
   let ss = {}; try { ss = sessionStorage; } catch {}
   const logged = DEMO ? (ss.getItem?.('sp-adm') === '1' || window.__adm) : !!FB?.user;
   if (!logged) {
-    app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:420px"><h1 style="font-size:38px">Painel do Sertão Plus</h1><p style="color:var(--mute)">Área exclusiva da administração.</p>${DEMO ? '<p class="note">Modo demonstração: clique em Entrar, sem senha. Depois de ligar o Firebase, o acesso passa a exigir seu e-mail e senha.</p>' : ''}<form class="form" id="lg">${DEMO ? '<button class="btn red">Entrar</button>' : '<button type="button" class="btn red" id="lgG">Entrar com Google</button><details><summary style="cursor:pointer;color:var(--mute)">Entrar com e-mail e senha</summary><div class="form" style="margin-top:10px"><label>E-mail<input type="email" id="lgE" autocomplete="username"></label><label>Senha<input type="password" id="lgP" autocomplete="current-password"></label><button class="btn">Entrar</button></div></details>'}<p id="lgErr" style="color:#ff8080;margin:0"></p></form></div></section>`;
+    app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:420px"><h1 style="font-size:38px">Painel do QuiPlus</h1><p style="color:var(--mute)">Área exclusiva da administração.</p>${DEMO ? '<p class="note">Modo demonstração: clique em Entrar, sem senha. Depois de ligar o Firebase, o acesso passa a exigir seu e-mail e senha.</p>' : ''}<form class="form" id="lg">${DEMO ? '<button class="btn red">Entrar</button>' : '<button type="button" class="btn red" id="lgG">Entrar com Google</button><details><summary style="cursor:pointer;color:var(--mute)">Entrar com e-mail e senha</summary><div class="form" style="margin-top:10px"><label>E-mail<input type="email" id="lgE" autocomplete="username"></label><label>Senha<input type="password" id="lgP" autocomplete="current-password"></label><button class="btn">Entrar</button></div></details>'}<p id="lgErr" style="color:#ff8080;margin:0"></p></form></div></section>`;
     $('#lg').onsubmit = async ev => {
       ev.preventDefault();
       if (DEMO) { window.__adm = true; try { sessionStorage.setItem('sp-adm', '1'); } catch {} return viewAdmin(); }
@@ -804,7 +809,8 @@ function editor(orig) {
     <label>Classificação indicativa</label><div class="ratings" id="fR">${Object.keys(CLASS).map(k => `<button type="button" data-r="${k}" class="${k === c.classificacao ? 'on' : ''}" title="${CLASS[k]}">${ci(k)}</button>`).join('')}</div><small style="color:var(--mute);margin-top:-8px">${esc(CLASS[c.classificacao])}</small>
     <label>Sobre o ${esc(TIPOS[c.tipo].um.toLowerCase())}<textarea id="fY">${esc(c.sinopse)}</textarea></label>
     <div class="f2"><div class="coverbox"><div class="prev" id="pv" style="${c.capa ? `background-image:url('${esc(c.capa)}')` : ''}">${c.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:180px">Capa <small>envie uma imagem em pé ou cole um link</small><input type="file" accept="image/*" id="fCf"><input type="url" id="fCu" placeholder="https:// (opcional)" value="${c.capa?.startsWith('data:') ? '' : esc(c.capa)}"></label></div>
-    <div class="coverbox"><div class="prev wide" id="pb" style="${c.banner ? `background-image:url('${esc(c.banner)}')` : ''}">${c.banner ? '' : 'Banner deitado<br>16:9 (opcional)'}</div><label style="flex:1;min-width:180px">Banner do destaque <small>aparece no topo da página inicial</small><input type="file" accept="image/*" id="fBf"></label></div></div>
+    <div class="coverbox"><div class="prev wide" id="pb" style="${c.banner ? `background-image:url('${esc(c.banner)}')` : ''}">${c.banner ? '' : 'Banner deitado<br>16:9 (opcional)'}</div><label style="flex:1;min-width:180px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9). Aparece no topo da página inicial</small><input type="file" accept="image/*" id="fBf"></label></div>
+    <div class="coverbox"><div class="prev tall" id="pbm" style="${c.bannerM ? `background-image:url('${esc(c.bannerM)}')` : ''}">${c.bannerM ? '' : 'Banner<br>9:16'}</div><label style="flex:1;min-width:180px">Banner para celular <small>em pé, 1080×1920 (9:16). Se não enviar, o celular usa o deitado</small><input type="file" accept="image/*" id="fMf"></label></div></div>
     <label class="chk"><input type="checkbox" id="fD" ${c.destaque ? 'checked' : ''}> Mostrar em destaque no topo da página inicial</label>
     <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div><div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
     <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red" id="sv">Salvar e publicar</button><button type="button" class="btn" id="cx">Cancelar</button></div></form>`;
@@ -825,6 +831,7 @@ function editor(orig) {
     $('#eps').onchange = e => { if (e.target.dataset.f === 'tipo') { sync(); draw(); } };
     $('#fCf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.capa = await readImage(f, 500, 750); $('#fCu').value = ''; draw(); };
     $('#fBf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.banner = await readImage(f, 1280, 720); draw(); };
+    $('#fMf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.bannerM = await readImage(f, 720, 1280); draw(); };
     $('#ef').onsubmit = async ev => {
       ev.preventDefault(); sync();
       if (!c.titulo) return toast('Preencha o nome');
@@ -882,11 +889,12 @@ const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].
   <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
   <div class="f2"><div class="coverbox"><div class="prev" id="kCp" style="${x.capa ? `background-image:url('${esc(x.capa)}')` : ''}">${x.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:150px">Capa<input type="file" accept="image/*" id="kC"></label></div>
-  <div class="coverbox"><div class="prev wide" id="kBp" style="${x.banner ? `background-image:url('${esc(x.banner)}')` : ''}">${x.banner ? '' : 'Banner 16:9'}</div><label style="flex:1;min-width:150px">Banner de destaque<input type="file" accept="image/*" id="kB"></label></div>
+  <div class="coverbox"><div class="prev wide" id="kBp" style="${x.banner ? `background-image:url('${esc(x.banner)}')` : ''}">${x.banner ? '' : 'Banner 16:9'}</div><label style="flex:1;min-width:150px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9)</small><input type="file" accept="image/*" id="kB"></label></div>
+  <div class="coverbox"><div class="prev tall" id="kMp" style="${x.bannerM ? `background-image:url('${esc(x.bannerM)}')` : ''}">${x.bannerM ? '' : 'Banner 9:16'}</div><label style="flex:1;min-width:150px">Banner para celular <small>em pé, 1080×1920 (9:16)</small><input type="file" accept="image/*" id="kM"></label></div>
   ${pub ? '' : `<div class="coverbox"><div class="prev" id="kLp" style="width:80px;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center;${x.logo ? `background-image:url('${esc(x.logo)}')` : ''}">${x.logo ? '' : 'Logo'}</div><label style="flex:1;min-width:150px">Logo <small>opcional</small><input type="file" accept="image/*" id="kL"></label></div>`}</div>`;
 function bindChImages(x) {
   const hook = (inp, prev, key, w, h, type) => $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; x[key] = await readImage(f, w, h, type); const pv = $(prev); pv.style.backgroundImage = `url('${x[key]}')`; pv.textContent = ''; };
-  hook('#kC', '#kCp', 'capa', 500, 750); hook('#kB', '#kBp', 'banner', 1280, 720); if ($('#kL')) hook('#kL', '#kLp', 'logo', 240, 240, 'image/png');
+  hook('#kC', '#kCp', 'capa', 500, 750); hook('#kB', '#kBp', 'banner', 1280, 720); hook('#kM', '#kMp', 'bannerM', 720, 1280); if ($('#kL')) hook('#kL', '#kLp', 'logo', 240, 240, 'image/png');
 }
 const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: $('#kU').value.trim(), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); return x; };
 function admCanais() {
@@ -920,7 +928,7 @@ async function admEnvios() {
   const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando envios…</p>';
   let list = []; try { list = (await loadEnvios()).sort((a, b) => (b.criado || 0) - (a.criado || 0)); } catch (e) { console.error(e); ab.innerHTML = '<div class="empty">Não foi possível carregar os envios.</div>'; return; }
   ab.innerHTML = `<p style="color:var(--mute)">Canais, rádios e lives especiais enviados pelo público na aba "Enviar canal". Aprovar coloca na plataforma; recusar apaga o envio.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:52px minmax(0,1fr)">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(x.nome)}</b> <span class="tag">${(CHL[x.tipo] || CHL.tv).Um}</span><div class="meta" style="margin:4px 0">${esc(x.genero || '')} · enviado em ${esc(new Date(x.criado || 0).toLocaleDateString('pt-BR'))}</div><div style="font-size:14px">Contato: <b>${esc(x.email)}</b><br>Link: <span style="overflow-wrap:anywhere">${esc(x.url)}</span></div>${x.descricao ? `<p style="color:#ddd;font-size:14px;margin:6px 0 0;white-space:pre-line">${esc(x.descricao)}</p>` : ''}<div class="btns" style="margin-top:10px"><button class="btn red sm" data-ok="${esc(x.id)}">Aprovar e publicar</button><button class="btn sm" data-no="${esc(x.id)}">Recusar</button></div></div></div>`).join('') || '<div class="empty">Nenhum envio por enquanto.</div>'}</div>`;
-  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, logo: '', capa: x.capa || '', banner: x.banner || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
+  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, logo: '', capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
   ab.querySelectorAll('[data-no]').forEach(b => b.onclick = () => confirmBox('Recusar e apagar este envio?', async () => { await delEnvio(b.dataset.no, list); toast('Envio recusado'); admEnvios(); }));
 }
 
@@ -933,7 +941,7 @@ function admBrand() {
     <label>Cor de destaque <small>botões e marcações. O padrão é branco, sobre a base preta</small></label><div class="swatch"><input type="color" id="bC" value="${esc(draft.cor)}"><button type="button" class="btn sm" data-cor="#ffffff">Branco</button><button type="button" class="btn sm" data-cor="#e0262b">Vermelho</button><button type="button" class="btn sm" data-cor="#f5b400">Amarelo</button></div>
     <p class="note">A página de cada programa ganha automaticamente um gradiente com as cores da capa. Para isso funcionar com capas por link, prefira enviar a imagem pelo botão de arquivo.</p>
     <div class="btns"><button class="btn red">Salvar personalização</button></div></form>`;
-    const sync = () => Object.assign(draft, { nome: $('#bN').value.trim() || 'Sertão Plus', rodape: $('#bR').value, cor: $('#bC').value });
+    const sync = () => Object.assign(draft, { nome: $('#bN').value.trim() || 'QuiPlus', rodape: $('#bR').value, cor: $('#bC').value });
     $('#bL').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); draft.logo = await readImage(f, 480, 160, 'image/png'); draw(); };
     if ($('#bLx')) $('#bLx').onclick = () => { sync(); draft.logo = ''; draw(); };
     ab.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { $('#bC').value = b.dataset.cor; });
@@ -945,7 +953,7 @@ function admBrand() {
 /* ---------- assistente ---------- */
 const chat = { open: false, hist: [], model: null };
 const catalogText = () => DB.conteudos.map(c => `id=${c.id} | ${TIPOS[c.tipo]?.um} | "${c.titulo}" | gênero: ${c.genero || '-'} | classificação: ${c.classificacao} | ${String(c.sinopse || '').slice(0, 220).replace(/\s+/g, ' ')} | itens: ${(c.episodios || []).map(e => e.titulo).slice(0, 8).join('; ')}`).join('\n');
-const SYS = () => `Você é o Assistente do ${DB.config.nome || 'Sertão Plus'}, a plataforma de streaming gratuita do O Sertão é Notícia (sertão do Ceará). Fale português do Brasil, de forma calorosa, jovem e curta (no máximo 4 frases). Ajude a pessoa a encontrar o que assistir, ouvir ou ler, tire dúvidas sobre a plataforma (Início, Ao vivo com web TV, web rádio e grade de programação, Programas, Podcasts, Séries, Filmes, Especiais, Leituras com botão de ouvir o texto, Novidades) e converse sobre os conteúdos.
+const SYS = () => `Você é o Assistente do ${DB.config.nome || 'QuiPlus'}, a plataforma de streaming gratuita do O Sertão é Notícia (sertão do Ceará). Fale português do Brasil, de forma calorosa, jovem e curta (no máximo 4 frases). Ajude a pessoa a encontrar o que assistir, ouvir ou ler, tire dúvidas sobre a plataforma (Início, Ao vivo com web TV, web rádio e grade de programação, Programas, Podcasts, Séries, Filmes, Especiais, Leituras com botão de ouvir o texto, Novidades) e converse sobre os conteúdos.
 Só recomende títulos do catálogo abaixo. Para cada título recomendado, escreva a marca [[id]] com o id exato, que vira um botão. Se pedirem a TV ou a rádio, escreva [[ao-vivo]]. Respeite a classificação indicativa se a pessoa mencionar idade ou crianças. Se não houver nada adequado, diga com sinceridade e sugira o mais próximo.
 CATÁLOGO:
 ${catalogText() || '(vazio)'}
@@ -989,7 +997,7 @@ function renderMsg(text, who) {
 function openChat() {
   chat.open = !chat.open; $('#chat').classList.toggle('hide', !chat.open);
   if (chat.open && !$('#msgs').children.length) {
-    renderMsg(`Oi! Eu sou o assistente do ${DB.config.nome || 'Sertão Plus'}.`+'  Me diz o que você está a fim de ver, ouvir ou ler, que eu te levo direto lá.', 'ai');
+    renderMsg(`Oi! Eu sou o assistente do ${DB.config.nome || 'QuiPlus'}.`+'  Me diz o que você está a fim de ver, ouvir ou ler, que eu te levo direto lá.', 'ai');
     const ex = ['Quero algo de jornalismo', 'Tem documentário?', 'Quero ouvir a rádio', 'Algo livre para crianças'];
     $('#chips').innerHTML = ex.map(x => `<button type="button">${x}</button>`).join('');
   }
