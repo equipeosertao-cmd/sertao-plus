@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sertão Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — preencha com os dados do seu projeto Firebase.
+   Enquanto ficar vazio, a plataforma roda em MODO DEMONSTRAÇÃO
+   (os cadastros ficam só no navegador de quem cadastrou).
+   ===================================================================== */
+window.SERTAO_CONFIG = {
+  firebase: null,            // ex.: { apiKey:"...", authDomain:"...", projectId:"...", storageBucket:"...", messagingSenderId:"...", appId:"..." }
+  modeloIA: "gemini-2.5-flash" // modelo do assistente (pode trocar no painel)
+};
+</script>
+<style>
+/*
+VOICE: noite de cinema no sertão, confiante e jovem, como um app de streaming de verdade.
+IDEA: a vitrine de uma TV por streaming, com cartazes em fileiras e um palco grande no topo.
+PICTURE: o destaque gigante com a capa do programa, sol do sertão por trás, ao vivo pulsando.
+COLOUR and TYPE: base preto e branco; cada programa ganha o gradiente das cores da sua capa; vermelho só no ao vivo. Anton nos títulos, Archivo no texto.
+LAYOUT: barra fixa, palco, fileiras roláveis de cartazes, barra inferior no celular, assistente flutuante.
+*/
+:root{color-scheme:dark;--bg:#0a0a0a;--bg2:#151515;--card:#1e1e1e;--line:#2c2c2c;--ink:#f5f5f5;--mute:#a3a3a3;--red:#e0262b;--acc:#ffffff;--acc-ink:#0a0a0a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
+.hide{display:none!important}
+/* topo */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px max(4vw,14px);background:linear-gradient(#0a0a0af2,#0a0a0acc);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff10}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Anton,sans-serif;font-size:26px;white-space:nowrap}
+.logo b{background:var(--acc);color:var(--acc-ink);font-weight:400;padding:0 5px;border-radius:5px;margin-left:3px}
+.logo img{height:36px;width:auto;max-width:180px;object-fit:contain}
+.logo svg{width:34px;height:34px}
+.nav{display:flex;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav a{padding:8px 10px;border-radius:99px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap}
+.nav a.on,.nav a:hover{color:var(--ink);background:#ffffff12}
+.nav a.lv{color:#fff}.nav a.lv::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.sp{flex:1}
+.search{display:flex;align-items:center;background:#ffffff10;border-radius:99px;padding:0 12px;border:1px solid transparent}
+.search:focus-within{border-color:var(--acc)}
+.search input{background:none;border:0;outline:0;padding:9px 6px;width:180px;font-size:16px}
+.ibtn{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff10;display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.ibtn svg{width:20px;height:20px}
+/* barra inferior celular */
+.bnav{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:none;justify-content:space-around;background:#1f1c19f0;border:1px solid var(--line);border-radius:22px;padding:6px;backdrop-filter:blur(8px)}
+.bnav a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:16px;text-decoration:none;font-size:12px;color:var(--mute)}
+.bnav a.on{background:#ffffff14;color:var(--ink)}
+.bnav svg{width:22px;height:22px}
+@media(max-width:1100px){.search input{width:120px}}
+@media(max-width:900px){.nav{display:none}.bnav{display:flex}.search input{width:110px}}
+@media(max-width:480px){.search{display:none}.logo{font-size:22px}}
+/* palco */
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero .bgimg{position:absolute;inset:0;background-size:cover;background-position:center 25%;z-index:-2;transform:scale(1.04);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.1) translateY(-1.5%)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0a0a 0%,#0a0a0ad0 30%,#0a0a0a20 70%),linear-gradient(0deg,#0a0a0a 2%,transparent 45%)}
+.cover-grad{position:relative;isolation:isolate}
+.cover-grad::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,var(--c1,#333) 0%,var(--c2,#111) 55%,var(--bg) 100%);opacity:.85;transition:background .6s}
+.cover-grad::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg),transparent 40%)}
+.swatch{display:flex;gap:8px;align-items:center}.swatch input[type=color]{width:54px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
+.hero .in{padding:clamp(28px,5vw,72px) max(4vw,14px);max-width:640px}
+.hero h1{font-size:clamp(40px,7vw,78px);margin:10px 0}
+.hero p{color:#ddd5cb;max-width:52ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dots{display:flex;gap:8px;margin-top:22px}
+.dots button{width:28px;height:5px;border:0;border-radius:3px;background:#ffffff40;padding:0}
+.dots button.on{background:var(--acc)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.tag{padding:3px 9px;border-radius:6px;background:#ffffff14;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.tag.red{background:var(--acc);color:var(--acc-ink)}
+.ci{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:6px;font:800 14px Archivo,sans-serif;color:#fff}
+.ci.L{background:#00a54f}.ci.r10{background:#0090d0}.ci.r12{background:#f8c411;color:#111}.ci.r14{background:#e67824}.ci.r16{background:#db2827}.ci.r18{background:#000;border:1px solid #555}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:0;font-weight:800;text-decoration:none;background:#ffffff1c;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#111}
+.btn.red{background:var(--acc);color:var(--acc-ink)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:8px}
+.btn svg{width:20px;height:20px}
+/* fileiras */
+.band{padding:clamp(18px,3vw,34px) max(4vw,14px)}
+.rowh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rowh h2{font-size:clamp(24px,3vw,32px)}
+.rowh a{margin-left:auto;color:var(--mute);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.rowh .nb{display:flex;gap:6px}
+.rowh .nb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,15vw,190px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.poster{position:relative;display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:2/3;transition:transform .2s}
+.poster:hover{transform:translateY(-4px)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:Anton,sans-serif;font-size:22px;background:linear-gradient(160deg,#333,#111)}
+.poster .ci{position:absolute;top:8px;right:8px;transform:scale(.85)}
+.poster .new{position:absolute;top:8px;left:8px;background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px}
+.poster .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,#000d);font-weight:700;font-size:14px;line-height:1.25}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+/* página de conteúdo */
+.det{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
+.det .poster{aspect-ratio:2/3}
+.det h1{font-size:clamp(36px,5.5vw,64px);margin:6px 0 12px}
+.syn{color:#ddd5cb;max-width:68ch;white-space:pre-line}
+@media(max-width:640px){.det{grid-template-columns:1fr}.det .poster{max-width:220px}}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:18px}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.eps{display:grid;gap:10px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left;width:100%}
+.ep.on{border-color:var(--acc);background:#ffffff14}
+.ep .n{font-family:Anton,sans-serif;font-size:24px;color:var(--mute);text-align:center}
+.ep b{display:block}.ep small{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .k{font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap}
+/* ao vivo */
+.live{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.live{grid-template-columns:1fr}}
+.radio{border-radius:16px;padding:22px;background:radial-gradient(circle at 80% 0%,#ffffff22,transparent 60%),linear-gradient(160deg,#262626,#121212);border:1px solid var(--line)}
+.radio h3{font-size:30px;margin:8px 0}
+.eq{display:flex;gap:4px;align-items:flex-end;height:44px;margin:16px 0}
+.eq i{flex:1;background:var(--acc);border-radius:3px;height:20%;transition:height .2s}
+.eq.on i{animation:eq 1s infinite ease-in-out alternate}
+.eq i:nth-child(2n){animation-delay:-.4s}.eq i:nth-child(3n){animation-delay:-.7s}
+@keyframes eq{from{height:15%}to{height:100%}}
+.sched{margin-top:16px;display:grid;gap:8px}
+.sl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.sl.now{background:#ffffff12;border-color:var(--acc)}
+.sl .t{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl .l{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mute);display:block}
+.sl.now .l{color:var(--red)}
+.sl b{display:block}.sl small{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sl a{color:inherit}
+.radio .sl{background:#0000003a}
+.gtab{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.gtab button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:700}
+.gtab button.on{background:var(--acc);color:var(--acc-ink)}
+.grow{display:grid;grid-template-columns:70px 70px minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.grow .dias{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.grow .dias label{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.grow input[type=time]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:16px}
+@media(max-width:700px){.grow{grid-template-columns:1fr 1fr}.grow>label:nth-of-type(3),.grow>label:nth-of-type(4){grid-column:1/-1}}
+.onair{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:6px}
+.onair::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+/* novidades */
+.news{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.nw{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nw img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.nw div{padding:16px}
+.nw h3{font-size:24px;margin:4px 0 8px}
+.nw p{color:#ddd5cb;margin:0;white-space:pre-line}
+/* leitura */
+.reader{max-width:760px;margin:0 auto}
+.rbar{position:sticky;top:64px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin:16px 0}
+.rtext{font-size:var(--fs,19px);line-height:1.75;white-space:pre-line}
+.reader.hc{background:#000;color:#ff0}
+.rtext mark{background:var(--acc);color:#111;border-radius:3px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:14px}
+.box{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+/* assistente */
+.fab{position:fixed;right:18px;bottom:90px;z-index:40;height:58px;padding:0 20px 0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px #0009,0 0 0 1px #ffffff30}
+.fab svg{width:26px;height:26px}
+@media(min-width:901px){.fab{bottom:22px}}
+@media(max-width:600px){.fab{width:56px;padding:0;justify-content:center}.fab span{display:none}}
+.chat{position:fixed;right:18px;bottom:160px;z-index:41;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100vh - 190px));display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #000a}
+@media(min-width:901px){.chat{bottom:92px}}
+@media(max-width:480px){.chat{right:12px;left:12px;width:auto}}
+.chat header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#262626,#1a1a1a);border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-line;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.sug{display:flex;gap:8px;overflow-x:auto;margin-top:8px}
+.sug a{flex:none;width:86px;text-decoration:none;font-size:12px;font-weight:600}
+.sug img,.sug .ph{width:86px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:#2a2a2a;font-family:Anton;font-size:13px;text-align:center;padding:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 11px;font-size:13px;color:var(--mute)}
+.chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
+/* admin */
+.adm{max-width:1100px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 20px}
+.tabs button{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:9px 16px;font-weight:700}
+.tabs button.on{background:var(--ink);color:#111}
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.li img,.li .ph{width:52px;height:78px;object-fit:cover;border-radius:6px;background:#2a2a2a}
+.li .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.form{display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=url],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.types button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 8px;font-weight:800;display:grid;gap:4px;justify-items:center}
+.types button small{font-weight:400;color:var(--mute);font-size:12px}
+.types button.on{border-color:var(--acc);background:#ffffff14}
+.ratings{display:flex;gap:8px;flex-wrap:wrap}
+.ratings button{border:3px solid transparent;border-radius:9px;padding:2px;background:none}
+.ratings button.on{border-color:var(--ink)}
+.ratings .ci{width:40px;height:40px;font-size:16px}
+.coverbox{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.coverbox .prev{width:110px;aspect-ratio:2/3;border-radius:10px;background:var(--bg) center/cover;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
+.coverbox .prev.wide{width:190px;aspect-ratio:16/9}
+.epf{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:var(--bg)}
+.epf .h{display:flex;gap:8px;align-items:center}
+.epf .h b{font-family:Anton;font-size:20px;margin-right:auto}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.note{padding:12px 14px;border-radius:12px;background:#ffffff0d;border:1px solid #3a3a3a;color:#ddd;font-size:14px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#111;font-weight:700;padding:12px 18px;border-radius:12px}
+footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:30px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#inicio" aria-label="Sertão Plus, início">
+    <span id="brandLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="9" fill="#fff"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v5M7 10l4 3.5M33 10l-4 3.5M3 22h5M32 22h5"/></g><path d="M18 36V20a2 2 0 0 1 4 0v16M22 27h4v-4a1.6 1.6 0 0 1 3.2 0v5a2 2 0 0 1-2 2H22M18 30h-4a2 2 0 0 1-2-2v-6a1.6 1.6 0 0 1 3.2 0v4H18" fill="#8a8a8a" stroke="#0a0a0a" stroke-width="1"/></svg>
+    <span>SERTÃO<b>+</b></span></span>
+  </a>
+  <nav class="nav" id="nav"></nav>
+  <div class="sp"></div>
+  <label class="search" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar títulos"></label>
+  <a class="ibtn" href="#admin" title="Painel de administração" aria-label="Painel de administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</header>
+
+<main id="app"><div class="band"><p style="color:var(--mute)">Carregando o Sertão Plus…</p></div></main>
+
+<nav class="bnav" id="bnav"></nav>
+
+<button class="fab" id="fab" aria-label="Abrir assistente">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>
+  <span>Assistente</span>
+</button>
+<section class="chat hide" id="chat" aria-label="Assistente Sertão Plus">
+  <header><div class="disp" style="font-size:22px;flex:1">Assistente <span id="chatBrand">Sertão Plus</span></div><button class="ibtn" id="chatX" aria-label="Fechar">✕</button></header>
+  <div class="msgs" id="msgs"></div>
+  <div class="chips" id="chips"></div>
+  <form id="chatF"><input id="chatI" placeholder="Diga o que você quer ver ou ouvir…" autocomplete="off"><button class="btn red sm" aria-label="Enviar">Enviar</button></form>
+</section>
+
+<footer id="foot">Sertão Plus · uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+<script type="module">
+const CFG = window.SERTAO_CONFIG || {};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+
+/* ---------- tipos, classificação ---------- */
+const TIPOS = {
+  programa: {nome:'Programas', um:'Programa', ep:'Episódios', desc:'TV e rádio'},
+  podcast:  {nome:'Podcasts', um:'Podcast', ep:'Episódios', desc:'Áudio (Sua Música)'},
+  serie:    {nome:'Séries', um:'Série', ep:'Capítulos', desc:'Temporadas e capítulos'},
+  filme:    {nome:'Filmes', um:'Filme', ep:'Assistir', desc:'Longas e documentários'},
+  especial: {nome:'Especiais', um:'Especial', ep:'Transmissões', desc:'Ao vivo, eventos'},
+  leitura:  {nome:'Leituras', um:'Leitura', ep:'Capítulos', desc:'Textos com leitura em voz alta'}
+};
+const CLASS = {L:'Livre para todas as idades','10':'Não recomendado para menores de 10 anos','12':'Não recomendado para menores de 12 anos','14':'Não recomendado para menores de 14 anos','16':'Não recomendado para menores de 16 anos','18':'Não recomendado para menores de 18 anos'};
+const ci = c => `<span class="ci ${c === 'L' ? 'L' : 'r' + esc(c)}" title="${esc(CLASS[c] || '')}">${esc(c || 'L')}</span>`;
+
+/* ---------- links ---------- */
+function ytId(u) {
+  if (!u) return '';
+  const m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+function srcFromEmbed(u) { const m = String(u || '').match(/src=["']([^"']+)["']/); return m ? m[1] : String(u || '').trim(); }
+function embedUrl(ep) {
+  const link = srcFromEmbed(ep.link);
+  if (ep.tipo === 'video') {
+    const id = ytId(link);
+    if (id) return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+    const ch = link.match(/youtube\.com\/(?:channel\/)(UC[\w-]+)/);
+    if (ch) return `https://www.youtube.com/embed/live_stream?channel=${ch[1]}&autoplay=1`;
+  }
+  return link;
+}
+const thumbOf = ep => { const id = ytId(ep?.link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; };
+
+/* ---------- dados ---------- */
+let DB = { conteudos: [], novidades: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-2.5-flash', nome:'Sertão Plus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
+let FB = null; // {db, auth, fs, au, user}
+const DEMO = !CFG.firebase;
+const LS = 'sertaoplus-demo-v1';
+
+function seed() {
+  const svg = (t, a, b) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><circle cx="300" cy="170" r="90" fill="#fff" opacity=".18"/><path d="M0 470 Q100 420 200 450 T400 430 V600 H0Z" fill="#0b0a09" opacity=".7"/><text x="30" y="520" font-family="Impact,Anton,sans-serif" font-size="46" fill="#fff">${t}</text></svg>`);
+  const ep = (titulo, tipo = 'video', descricao = '') => ({ id: uid(), titulo, tipo, link: '', texto: '', descricao });
+  return {
+    conteudos: [
+      { id: uid(), tipo:'programa', titulo:'Energia 104', genero:'Música, Entretenimento', classificacao:'10', selo:'Exclusivo Osen', sinopse:'Programa da Rádio Antena Centro FM 104,9 com música, informação e entretenimento para acompanhar o seu dia. Também transmitido pela rádio e TV O Sertão é Notícia.', capa: svg('ENERGIA 104', '#7a1010', '#1a0a08'), destaque:true, criado: Date.now(), episodios:[ep('Programa do dia 21/11'), ep('Programa do dia 24/11')] },
+      { id: uid(), tipo:'serie', titulo:'Antônio: O Grande Conselheiro', genero:'Documentário, História', classificacao:'L', selo:'Original Osen', sinopse:'A trajetória de Antônio Conselheiro, das raízes em Quixeramobim à formação de Canudos.', capa: svg('O CONSELHEIRO', '#3a3a3a', '#0e0e0e'), destaque:true, criado: Date.now() - 1e8, episodios:[ep('Capítulo 1: As Raízes de Quixeramobim'), ep('Capítulo 2: O Caminho do Deserto'), ep('Capítulo 3: A República do Anticristo')] },
+      { id: uid(), tipo:'serie', titulo:'Quixeramobim: O Coração do Ceará', genero:'Documentário, História', classificacao:'L', selo:'Original Osen', sinopse:'A história da cidade contada em capítulos, das origens aos filhos ilustres.', capa: svg('QUIXERAMOBIM', '#1f3b2a', '#0b120d'), destaque:true, criado: Date.now() - 2e8, episodios:[ep('Capítulo 1: As Origens e os Primeiros Senhores da Terra'), ep('Capítulo 2: Santo Antônio do Campo Maior')] },
+      { id: uid(), tipo:'programa', titulo:'Sertão em Foco', genero:'Jornalismo', classificacao:'L', sinopse:'As principais notícias do sertão cearense, com reportagens e entrevistas.', capa: svg('SERTÃO EM FOCO', '#e8e2d8', '#5a544c'), criado: Date.now() - 3e8, episodios:[ep('Edição de estreia')] },
+      { id: uid(), tipo:'programa', titulo:'Sertão em Detalhes', genero:'Jornalismo, Entrevista', classificacao:'12', sinopse:'Conversas aprofundadas sobre os temas que movem a região.', capa: svg('EM DETALHES', '#b0161b', '#2a0606'), criado: Date.now() - 4e8, episodios:[ep('Episódio 1')] },
+      { id: uid(), tipo:'especial', titulo:'Quixeramobim x Banabuiú', genero:'Esporte, Ao vivo', classificacao:'L', sinopse:'Final da Taça Ouroguia Ceará, ao vivo e na íntegra.', capa: svg('A FINAL', '#0d3d6b', '#081626'), criado: Date.now() - 5e7, episodios:[ep('Transmissão completa')] },
+      { id: uid(), tipo:'especial', titulo:'Siará Tech Summit', genero:'Tecnologia, Evento', classificacao:'L', sinopse:'Cobertura especial do evento de tecnologia e inovação do Ceará.', capa: svg('TECH SUMMIT', '#5b1a6e', '#14081a'), criado: Date.now() - 6e8, episodios:[ep('Abertura')] },
+      { id: uid(), tipo:'filme', titulo:'Sertão de Dentro', genero:'Documentário', classificacao:'14', sinopse:'Documentário sobre a vida e a resistência no semiárido.', capa: svg('SERTÃO DE DENTRO', '#6b4a12', '#1a1206'), criado: Date.now() - 7e8, episodios:[ep('Filme completo')] },
+      { id: uid(), tipo:'podcast', titulo:'Papo de Sertão', genero:'Entrevista, Cultura', classificacao:'L', sinopse:'Podcast de conversas com quem faz a cultura do sertão.', capa: svg('PAPO DE SERTÃO', '#4a2b6b', '#120a1a'), criado: Date.now() - 2e7, episodios:[ep('Episódio 1: Forró de raiz', 'audio'), ep('Episódio 2: Vaqueiros', 'audio')] },
+      { id: uid(), tipo:'leitura', titulo:'Contos do Sertão', genero:'Literatura, Cultura', classificacao:'L', sinopse:'Pequenas histórias da cultura sertaneja para ler ou ouvir.', capa: svg('CONTOS', '#2b5a5a', '#0a1616'), criado: Date.now() - 8e8, episodios:[{ id: uid(), titulo:'O mandacaru e a chuva', tipo:'texto', link:'', descricao:'', texto:'Quando a chuva demorava, o velho mandacaru da beira da estrada era quem avisava. Florescia de madrugada, branco e silencioso, e quem passava cedo para a roça sabia: o inverno vinha.\n\nEste é um texto de exemplo. No painel de administração você cadastra suas próprias leituras, e qualquer pessoa pode tocar em "Ouvir" para escutar o texto em voz alta.' }] }
+    ],
+    config: { grade: { tv: [
+      { inicio:'06:00', fim:'08:00', titulo:'Bom Dia Sertão', descricao:'Notícias e serviço para começar o dia', dias:[1,2,3,4,5], conteudoId:'' },
+      { inicio:'08:00', fim:'10:00', titulo:'Energia 104', descricao:'Música e informação ao vivo', dias:[1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'10:00', fim:'12:00', titulo:'Sertão em Foco', descricao:'Jornalismo regional', dias:[1,2,3,4,5], conteudoId:'' },
+      { inicio:'12:00', fim:'13:00', titulo:'Jornal do Meio-Dia', descricao:'', dias:[1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'13:00', fim:'18:00', titulo:'Tarde Sertaneja', descricao:'Clipes e reprises', dias:[0,1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'18:00', fim:'20:00', titulo:'Sertão em Detalhes', descricao:'Entrevistas', dias:[1,2,3,4,5], conteudoId:'' },
+      { inicio:'20:00', fim:'06:00', titulo:'Madrugada no Sertão', descricao:'Reprises da programação', dias:[0,1,2,3,4,5,6], conteudoId:'' }],
+      radio: [
+      { inicio:'06:00', fim:'09:00', titulo:'Acorda Sertão', descricao:'', dias:[1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'09:00', fim:'12:00', titulo:'Energia 104', descricao:'', dias:[1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'12:00', fim:'18:00', titulo:'Seleção do Sertão', descricao:'Só música', dias:[0,1,2,3,4,5,6], conteudoId:'' },
+      { inicio:'18:00', fim:'06:00', titulo:'Noite do Forró', descricao:'', dias:[0,1,2,3,4,5,6], conteudoId:'' }] } },
+    novidades: [
+      { id: uid(), titulo:'Bem-vindo ao novo Sertão Plus', texto:'Programas, séries, filmes, especiais e leituras, tudo num só lugar e de graça. Este é um aviso de exemplo: publique as suas novidades pelo painel.', imagem:'', data: new Date().toLocaleDateString('pt-BR') }
+    ]
+  };
+}
+
+async function loadAll() {
+  if (DEMO) {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
+    const s = saved || seed();
+    DB.conteudos = s.conteudos || []; DB.novidades = s.novidades || []; Object.assign(DB.config, s.config || {});
+    return;
+  }
+  const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [{ initializeApp }, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
+  const fapp = initializeApp(CFG.firebase);
+  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null };
+  au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (location.hash === '#admin') route(); });
+  const [c, n, g] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')), fs.getDoc(fs.doc(FB.db, 'config', 'geral'))]);
+  DB.conteudos = c.docs.map(d => ({ id: d.id, ...d.data() }));
+  DB.novidades = n.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (g.exists()) Object.assign(DB.config, g.data());
+}
+function saveDemo() { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) { toast('Não foi possível salvar neste navegador (espaço cheio?)'); } }
+async function put(col, obj) {
+  if (DEMO) { const arr = DB[col]; const i = arr.findIndex(x => x.id === obj.id); i >= 0 ? arr[i] = obj : arr.push(obj); saveDemo(); return; }
+  const { id, ...data } = obj; await FB.fs.setDoc(FB.fs.doc(FB.db, col, id), data);
+  const arr = DB[col]; const i = arr.findIndex(x => x.id === id); i >= 0 ? arr[i] = obj : arr.push(obj);
+}
+async function del(col, id) {
+  if (!DEMO) await FB.fs.deleteDoc(FB.fs.doc(FB.db, col, id));
+  DB[col] = DB[col].filter(x => x.id !== id); if (DEMO) saveDemo();
+}
+async function saveConfig() {
+  if (DEMO) return saveDemo();
+  await FB.fs.setDoc(FB.fs.doc(FB.db, 'config', 'geral'), DB.config);
+}
+
+/* ---------- personalização ---------- */
+function applyBrand() {
+  const c = DB.config, nome = c.nome || 'Sertão Plus';
+  document.title = nome;
+  const parts = nome.trim().split(/\s+/); const last = parts.length > 1 ? parts.pop() : '';
+  $('#brandLogo').innerHTML = c.logo ? `<img src="${esc(c.logo)}" alt="${esc(nome)}">` : `<span>${esc(parts.join(' ').toUpperCase())}${last ? `<b>${esc(/^(plus|\+)$/i.test(last) ? '+' : last.toUpperCase())}</b>` : ''}</span>`;
+  $('.logo').setAttribute('aria-label', nome + ', início');
+  $('#chatBrand').textContent = nome;
+  $('#foot').textContent = nome + ' · ' + (c.rodape || '');
+  const hex = /^#[0-9a-f]{6}$/i.test(c.cor || '') ? c.cor : '#ffffff';
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  document.documentElement.style.setProperty('--acc', hex);
+  document.documentElement.style.setProperty('--acc-ink', (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0a0a0a' : '#ffffff');
+}
+/* cores da capa → gradiente da página do programa */
+const colorCache = {};
+function coverColors(src) {
+  if (!src) return Promise.resolve(null);
+  if (colorCache[src]) return Promise.resolve(colorCache[src]);
+  return new Promise(res => {
+    const im = new Image(); if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 24, 36);
+        const d = x.getImageData(0, 0, 24, 36).data, bins = {};
+        for (let i = 0; i < d.length; i += 4) {
+          const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const sat = mx ? (mx - mn) / mx : 0;
+          if (mx < 25) continue; const k = [r >> 5, g >> 5, b >> 5].join(',');
+          const w = 0.3 + sat * 2; (bins[k] ||= { n: 0, r: 0, g: 0, b: 0 }); const o = bins[k]; o.n += w; o.r += r * w; o.g += g * w; o.b += b * w;
+        }
+        const top = Object.values(bins).sort((a, b) => b.n - a.n).map(o => [o.r / o.n, o.g / o.n, o.b / o.n]);
+        if (!top.length) return res(null);
+        const far = top.find(c => Math.hypot(c[0] - top[0][0], c[1] - top[0][1], c[2] - top[0][2]) > 90) || top[0].map(v => v * 0.35);
+        const dark = c => '#' + c.map(v => Math.round(v * 0.62).toString(16).padStart(2, '0')).join('');
+        res(colorCache[src] = [dark(top[0]), dark(far)]);
+      } catch { res(null); }
+    };
+    im.onerror = () => res(null); im.src = src;
+  });
+}
+function paintGrad(el, cores) { if (el && cores) { el.style.setProperty('--c1', cores[0]); el.style.setProperty('--c2', cores[1]); } }
+
+/* ---------- navegação ---------- */
+const ICON = {
+  inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  'ao-vivo':'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 2l4 4 4-4"/>',
+  explorar:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  novidades:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  leituras:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>'
+};
+function drawNav(cur) {
+  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['leituras','Leituras'],['novidades','Novidades']];
+  $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
+  const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['explorar','Explorar','explorar'],['leituras','Leituras','leituras'],['novidades','Novidades','novidades']];
+  const isExp = ['explorar','programas','podcasts','series','filmes','especiais'].includes(cur);
+  $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
+}
+const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura' };
+
+let heroTimer = null, hls = null;
+function cleanup() { clearInterval(heroTimer); if (hls) { hls.destroy(); hls = null; } speechSynthesis?.cancel?.(); }
+
+function route() {
+  cleanup();
+  const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
+  drawNav(h);
+  if (h === 'inicio') viewHome();
+  else if (h === 'ao-vivo') viewLive();
+  else if (h === 'novidades') viewNews();
+  else if (h === 'explorar') viewExplore();
+  else if (PLURAL[h]) viewType(PLURAL[h]);
+  else if (h.startsWith('c-')) viewItem(h.slice(2));
+  else if (h.startsWith('play-')) { viewItem(h.slice(5)); const c = DB.conteudos.find(x => x.id === h.slice(5)); if (c?.episodios?.length) setTimeout(() => play(c, 0), 50); }
+  else if (h.startsWith('ler-')) viewRead(h.slice(4));
+  else if (h === 'admin') viewAdmin();
+  else if (h === 'busca') viewSearch($('#q').value);
+  else viewHome();
+  if (!h.startsWith('ler-')) window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('#q').addEventListener('input', e => { if (location.hash !== '#busca') location.hash = 'busca'; else viewSearch(e.target.value); });
+
+/* ---------- componentes ---------- */
+const isNew = c => Date.now() - (c.criado || 0) < 14 * 864e5;
+const coverHTML = c => c.capa ? `<img src="${esc(c.capa)}" alt="" loading="lazy">` : `<div class="ph">${esc(c.titulo)}</div>`;
+const poster = c => `<a class="poster" href="#c-${esc(c.id)}" aria-label="${esc(c.titulo)}">${coverHTML(c)}${isNew(c) ? '<span class="new">NOVO</span>' : ''}${ci(c.classificacao)}${c.capa ? '' : ''}<span class="cap">${esc(c.titulo)}</span></a>`;
+const sorted = arr => [...arr].sort((a, b) => (b.criado || 0) - (a.criado || 0));
+function rail(title, items, more) {
+  if (!items.length) return '';
+  const rid = 'r' + uid();
+  return `<section class="band"><div class="rowh"><h2>${esc(title)}</h2>${more ? `<a href="#${more}">Ver todos</a>` : ''}<div class="nb"><button aria-label="Anterior" data-rail="${rid}" data-d="-1">‹</button><button aria-label="Próximo" data-rail="${rid}" data-d="1">›</button></div></div><div class="rail" id="${rid}" tabindex="0">${items.map(poster).join('')}</div></section>`;
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-rail]'); if (!b) return;
+  const r = document.getElementById(b.dataset.rail); r.scrollBy({ left: r.clientWidth * 0.85 * +b.dataset.d, behavior: 'smooth' });
+});
+app.addEventListener('keydown', e => {
+  if (!e.target.classList?.contains('rail')) return;
+  if (e.key === 'ArrowRight') e.target.scrollBy({ left: 300, behavior: 'smooth' });
+  if (e.key === 'ArrowLeft') e.target.scrollBy({ left: -300, behavior: 'smooth' });
+});
+const genres = () => [...new Set(DB.conteudos.flatMap(c => String(c.genero || '').split(',').map(s => s.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt'));
+
+/* ---------- telas ---------- */
+function viewHome() {
+  const all = sorted(DB.conteudos);
+  let feat = all.filter(c => c.destaque); if (!feat.length) feat = all.slice(0, 5);
+  if (!all.length) { app.innerHTML = `<section class="band"><div class="empty"><h2 style="font-size:34px;margin-bottom:10px">O Sertão Plus está quase no ar</h2><p>Ainda não há conteúdos cadastrados. Entre no <a href="#admin">painel de administração</a> e clique em “Adicionar conteúdo”.</p></div></section>`; return; }
+  let i = 0;
+  const heroHTML = c => `<div class="bgimg" style="background-image:url('${esc(c.banner || c.capa || '')}')"></div><div class="in"><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span>${ci(c.classificacao)}<span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><p>${esc(c.sinopse || '')}</p><div class="btns"><a class="btn pri" href="#play-${esc(c.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Assistir</a><a class="btn" href="#c-${esc(c.id)}">Mais informações</a></div>${feat.length > 1 ? `<div class="dots">${feat.map((_, k) => `<button aria-label="Destaque ${k + 1}" data-k="${k}" class="${k === i ? 'on' : ''}"></button>`).join('')}</div>` : ''}</div>`;
+  let rows = rail('Novidades na plataforma', all.slice(0, 12));
+  for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
+  for (const g of genres()) { const its = all.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())); if (its.length >= 2) rows += rail(g, its); }
+  app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${liveStrip()}${rows}`;
+  const hero = $('#hero');
+  const show = k => { i = (k + feat.length) % feat.length; hero.innerHTML = heroHTML(feat[i]); };
+  hero.addEventListener('click', e => { const d = e.target.closest('[data-k]'); if (d) { show(+d.dataset.k); clearInterval(heroTimer); } });
+  if (feat.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => show(i + 1), 7000);
+}
+function liveStrip() {
+  const c = DB.config; if (!c.tvUrl && !c.radioUrl) return '';
+  return `<section class="band" style="padding-bottom:0"><a href="#ao-vivo" class="radio" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;text-decoration:none"><span class="onair">AO VIVO</span><span class="disp" style="font-size:26px;flex:1">${esc(c.tvNome)} e ${esc(c.radioNome)}</span><span class="btn sm pri">Assistir e ouvir agora</span></a></section>`;
+}
+function viewType(t) {
+  const items = sorted(DB.conteudos.filter(c => c.tipo === t));
+  const gs = [...new Set(items.flatMap(c => String(c.genero || '').split(',').map(s => s.trim()).filter(Boolean)))];
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">${TIPOS[t].nome}</h1><div class="tabs" id="gf"><button class="on" data-g="">Todos</button>${gs.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="grid" id="tg">${items.map(poster).join('') || `<div class="empty">Nenhum conteúdo em ${TIPOS[t].nome.toLowerCase()} ainda.</div>`}</div></section>`;
+  $('#gf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; document.querySelectorAll('#gf button').forEach(x => x.classList.toggle('on', x === b)); const g = b.dataset.g.toLowerCase(); $('#tg').innerHTML = items.filter(c => !g || String(c.genero || '').toLowerCase().includes(g)).map(poster).join(''); });
+}
+function viewExplore() {
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px);margin-bottom:16px">Explorar</h1><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<a class="btn" style="justify-content:center;min-height:70px;font-size:18px" href="#${Object.keys(PLURAL).find(p => PLURAL[p] === k)}">${v.nome}</a>`).join('')}</div></section>` + Object.keys(TIPOS).map(t => rail(TIPOS[t].nome, sorted(DB.conteudos.filter(c => c.tipo === t)))).join('');
+}
+function viewSearch(q) {
+  q = String(q || '').trim().toLowerCase();
+  const items = q ? DB.conteudos.filter(c => [c.titulo, c.genero, c.sinopse, TIPOS[c.tipo]?.um, ...(c.episodios || []).map(e => e.titulo)].join(' ').toLowerCase().includes(q)) : [];
+  app.innerHTML = `<section class="band"><h1 style="font-size:40px;margin-bottom:16px">${q ? `Resultados para “${esc(q)}”` : 'Digite para buscar'}</h1><div class="grid">${items.map(poster).join('') || (q ? '<div class="empty">Nada encontrado. Tente o assistente no canto da tela.</div>' : '')}</div></section>`;
+}
+function viewNews() {
+  const ns = [...DB.novidades].reverse();
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px);margin-bottom:18px">Novidades</h1><div class="news">${ns.map(n => `<article class="nw">${n.imagem ? `<img src="${esc(n.imagem)}" alt="">` : ''}<div><div class="meta">${esc(n.data || '')}</div><h3>${esc(n.titulo)}</h3><p>${esc(n.texto)}</p>${n.link ? `<p style="margin-top:12px"><a class="btn sm red" href="${esc(n.link)}">Ver agora</a></p>` : ''}</div></article>`).join('') || '<div class="empty">Nenhuma novidade publicada ainda.</div>'}</div></section>`;
+}
+/* ---------- grade de programação ---------- */
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DIAS_L = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+function gradeDia(canal, d) { return (DB.config.grade?.[canal] || []).filter(x => (x.dias || []).includes(d)).sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); }
+function proximos(canal, n = 4) {
+  const now = new Date(), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), out = [];
+  for (const x of gradeDia(canal, (d + 6) % 7)) { const i = toMin(x.inicio), f = toMin(x.fim); if (x.fim && f <= i && m < f) out.push({ ...x, dia: (d + 6) % 7, agora: true, k: 0 }); }
+  for (let k = 0; k < 7 && out.length < n; k++) {
+    const dd = (d + k) % 7;
+    for (const x of gradeDia(canal, dd)) {
+      const ini = toMin(x.inicio), fim = toMin(x.fim) || 1440, fimR = fim <= ini ? fim + 1440 : fim;
+      if (k === 0 && fimR <= m) continue;
+      out.push({ ...x, dia: dd, agora: k === 0 && ini <= m && m < fimR, k });
+      if (out.length >= n) break;
+    }
+  }
+  return out;
+}
+function slotHTML(x, label) {
+  const c = x.conteudoId && DB.conteudos.find(y => y.id === x.conteudoId);
+  const nome = c ? `<a href="#c-${esc(c.id)}">${esc(x.titulo || c.titulo)}</a>` : esc(x.titulo);
+  return `<div class="sl ${x.agora ? 'now' : ''}"><span class="t"><span class="l">${esc(label)}</span>${esc(x.inicio)}${x.fim ? '–' + esc(x.fim) : ''}</span><span><b>${nome}</b>${x.descricao ? `<small>${esc(x.descricao)}</small>` : ''}</span></div>`;
+}
+function schedBlock(canal) {
+  const ps = proximos(canal, 4);
+  if (!ps.length) return `<div class="sched"><p style="color:var(--mute);margin:0">A programação ainda não foi cadastrada.</p></div>`;
+  const lab = (x, i) => x.agora ? 'AGORA' : (i === 0 || (i === 1 && ps[0].agora)) ? 'A SEGUIR' : (x.k === 0 ? 'DEPOIS' : DIAS[x.dia].toUpperCase());
+  return `<div class="sched">${ps.map((x, i) => slotHTML(x, lab(x, i))).join('')}<button class="btn sm" data-grade="${canal}" style="justify-self:start">Ver programação completa</button></div>`;
+}
+function gradeModal(canal) {
+  const nome = canal === 'tv' ? DB.config.tvNome : DB.config.radioNome; let d = new Date().getDay();
+  const m = document.createElement('div'); m.className = 'modal';
+  const draw = () => { const its = gradeDia(canal, d); m.innerHTML = `<div class="box"><div class="rowh"><h2>Programação · ${esc(nome)}</h2><button class="ibtn" data-x style="margin-left:auto" aria-label="Fechar">✕</button></div><div class="gtab">${DIAS_L.map((n, k) => `<button data-d="${k}" class="${k === d ? 'on' : ''}">${n}</button>`).join('')}</div><div class="sched">${its.map(x => slotHTML({ ...x, agora: k0(x) }, '')).join('') || '<p style="color:var(--mute)">Sem programação cadastrada para este dia.</p>'}</div></div>`; };
+  const k0 = x => { const n = new Date(); if (n.getDay() !== d) return false; const mm = n.getHours() * 60 + n.getMinutes(); const i = toMin(x.inicio), f = toMin(x.fim) || 1440; return i <= mm && mm < (f <= i ? f + 1440 : f); };
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) return m.remove(); const b = e.target.closest('[data-d]'); if (b) { d = +b.dataset.d; draw(); } if (e.target.closest('a')) m.remove(); };
+  draw(); document.body.append(m);
+}
+
+function viewLive() {
+  const c = DB.config;
+  app.innerHTML = `<section class="band"><div class="rowh"><h1 style="font-size:clamp(34px,5vw,54px)">Ao vivo</h1><span class="onair">NO AR</span></div>
+  <div class="live"><div><div class="player" id="tvp">${c.tvUrl ? '' : '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link da TV ainda não foi cadastrado no painel.</div>'}</div><h2 style="font-size:30px">${esc(c.tvNome)}</h2>${schedBlock('tv')}</div>
+  <aside class="radio"><span class="onair">AO VIVO</span><h3>${esc(c.radioNome)}</h3><p style="color:#ddd5cb;margin:0">Ouça a web rádio enquanto navega.</p><div class="eq" id="eq">${'<i></i>'.repeat(14)}</div>${c.radioUrl ? `<audio id="rad" preload="none" src="${esc(c.radioUrl)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Ouvir rádio</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link da rádio ainda não foi cadastrado no painel.</p>'}${schedBlock('radio')}</aside></div></section>${rail('Especiais e transmissões', sorted(DB.conteudos.filter(x => x.tipo === 'especial')), 'especiais')}`;
+  if (c.tvUrl) mountTV($('#tvp'), c.tvUrl);
+  app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
+  const a = $('#rad');
+  if (a && /\.m3u8(\?|$)/i.test(c.radioUrl) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(c.radioUrl); hls.attachMedia(a); }
+  if (a) {
+    const b = $('#radB');
+    b.onclick = async () => { try { if (a.paused) { await a.play(); } else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
+    a.onplay = () => { b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
+    a.onpause = () => { b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
+    $('#vol').oninput = e => a.volume = +e.target.value;
+  }
+}
+function mountTV(box, url) {
+  url = srcFromEmbed(url);
+  if (ytId(url) || /youtube\.com\//.test(url)) { box.innerHTML = `<iframe src="${esc(embedUrl({ tipo:'video', link:url }))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
+  if (!/\.m3u8(\?|$)/i.test(url)) { box.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; return; }
+  const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true; box.innerHTML = ''; box.append(v);
+  if (v.canPlayType('application/vnd.apple.mpegurl')) v.src = url;
+  else if (window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) box.insertAdjacentHTML('beforeend', '<div class="note" style="position:absolute;left:10px;right:10px;bottom:10px">Sinal indisponível no momento. Tente novamente em instantes.</div>'); }); }
+  else box.innerHTML = '<div class="empty">Seu navegador não toca esta transmissão.</div>';
+}
+function viewItem(id) {
+  const c = DB.conteudos.find(x => x.id === id);
+  if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
+  const eps = c.episodios || [];
+  const epKind = e => e.tipo === 'audio' ? 'Ouvir' : e.tipo === 'texto' ? 'Ler' : 'Assistir';
+  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span></div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${epKind(eps[0])}${eps.length > 1 ? ' o 1º' : ''}</button></div>` : ''}</div></div></section>
+  <section class="band" id="watch"><div id="stage"></div>${eps.length ? `<div class="rowh"><h2>${esc(TIPOS[c.tipo]?.ep || 'Episódios')} disponíveis</h2></div><div class="eps">${eps.map((e, k) => `<button class="ep" data-ep="${k}"><span class="n">${k + 1}</span><span><b>${esc(e.titulo || 'Episódio ' + (k + 1))}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span><span class="k">${epKind(e)}</span></button>`).join('')}</div>` : '<div class="empty">Os episódios deste título ainda não foram cadastrados.</div>'}</section>
+  ${rail('Você também pode gostar', DB.conteudos.filter(x => x.id !== c.id && (x.tipo === c.tipo || String(x.genero).split(',').some(g => g.trim() && String(c.genero).includes(g.trim())))).slice(0, 12))}`;
+  app.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => play(c, +b.dataset.ep)));
+  if (c.cores) paintGrad($('#cg'), c.cores); else coverColors(c.capa).then(k => paintGrad($('#cg'), k));
+}
+function play(c, k) {
+  const e = c.episodios[k]; if (!e) return;
+  if (e.tipo === 'texto') { location.hash = `ler-${c.id}~${k}`; return; }
+  document.querySelectorAll('.ep').forEach((b, j) => b.classList.toggle('on', j === k));
+  const st = $('#stage'); const url = embedUrl(e);
+  if (!url) { st.innerHTML = '<div class="note" style="margin-bottom:18px">O link deste episódio ainda não foi cadastrado.</div>'; }
+  else if (e.tipo === 'audio') {
+    const direct = /\.(mp3|aac|m4a|ogg|wav)(\?|$)/i.test(url);
+    const hm = String(e.link).match(/height=["']?(\d+)/); const hh = Math.min(Math.max(hm ? +hm[1] : 380, 120), 600);
+    st.innerHTML = `<div class="radio" style="margin-bottom:18px"><h3>${esc(e.titulo)}</h3>${e.descricao ? `<p class="syn" style="margin:0 0 12px">${esc(e.descricao)}</p>` : ''}${direct ? `<audio controls autoplay src="${esc(url)}" style="width:100%"></audio>` : `<iframe src="${esc(url)}" style="width:100%;height:${hh}px;border:0;border-radius:10px;background:#000" allow="autoplay; encrypted-media" title="${esc(e.titulo)}"></iframe>`}</div>`;
+  } else st.innerHTML = `<div class="player"><iframe src="${esc(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(e.titulo)}"></iframe></div><h2 style="font-size:28px">${esc(e.titulo)}</h2>${e.descricao ? `<p class="syn">${esc(e.descricao)}</p>` : ''}`;
+  $('#watch').scrollIntoView({ behavior: 'smooth' });
+}
+/* leitura com voz */
+function viewRead(key) {
+  const [id, k] = key.split('~'); const c = DB.conteudos.find(x => x.id === id); const e = c?.episodios?.[+k || 0];
+  if (!e) { app.innerHTML = '<section class="band"><div class="empty">Texto não encontrado.</div></section>'; return; }
+  const txt = e.texto || e.descricao || '';
+  app.innerHTML = `<section class="band"><div class="reader" id="rd"><a href="#c-${esc(c.id)}" style="color:var(--mute);text-decoration:none">‹ ${esc(c.titulo)}</a><h1 style="font-size:clamp(32px,5vw,50px);margin-top:10px">${esc(e.titulo)}</h1><div class="meta" style="margin-top:10px">${ci(c.classificacao)}<span>${esc(c.genero || '')}</span></div>
+  <div class="rbar" role="toolbar" aria-label="Acessibilidade"><button class="btn sm red" id="tts">▶ Ouvir texto</button><button class="btn sm" id="ttsStop">■ Parar</button><label style="display:flex;align-items:center;gap:6px;font-size:14px">Velocidade<select id="rate" style="width:auto;padding:6px"><option value=".8">0,8x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option></select></label><button class="btn sm" id="fsm" aria-label="Diminuir letra">A−</button><button class="btn sm" id="fsp" aria-label="Aumentar letra">A+</button><button class="btn sm" id="hc">Alto contraste</button></div>
+  <div class="rtext" id="rt">${esc(txt)}</div>${e.link ? `<p><a class="btn sm" href="${esc(e.link)}" target="_blank" rel="noopener">Abrir arquivo original</a></p>` : ''}</div></section>`;
+  let fs = 19; const rt = $('#rt'); const ok = 'speechSynthesis' in window;
+  $('#fsm').onclick = () => { fs = Math.max(14, fs - 2); rt.style.setProperty('--fs', fs + 'px'); };
+  $('#fsp').onclick = () => { fs = Math.min(32, fs + 2); rt.style.setProperty('--fs', fs + 'px'); };
+  $('#hc').onclick = () => $('#rd').classList.toggle('hc');
+  if (!ok) { $('#tts').disabled = true; $('#tts').textContent = 'Leitura em voz indisponível neste navegador'; return; }
+  let state = 'idle';
+  const btn = $('#tts');
+  const start = () => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = +$('#rate').value;
+    const v = speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('pt')); if (v) u.voice = v;
+    u.onboundary = ev => { if (ev.name !== 'word') return; const s = ev.charIndex; const len = (txt.slice(s).match(/^\S+/) || [''])[0].length; rt.innerHTML = esc(txt.slice(0, s)) + '<mark>' + esc(txt.slice(s, s + len)) + '</mark>' + esc(txt.slice(s + len)); };
+    u.onend = () => { state = 'idle'; btn.textContent = '▶ Ouvir texto'; rt.textContent = txt; };
+    speechSynthesis.speak(u); state = 'play'; btn.textContent = '❚❚ Pausar';
+  };
+  btn.onclick = () => {
+    if (state === 'idle') start();
+    else if (state === 'play') { speechSynthesis.pause(); state = 'pause'; btn.textContent = '▶ Continuar'; }
+    else { speechSynthesis.resume(); state = 'play'; btn.textContent = '❚❚ Pausar'; }
+  };
+  $('#ttsStop').onclick = () => { speechSynthesis.cancel(); state = 'idle'; btn.textContent = '▶ Ouvir texto'; rt.textContent = txt; };
+}
+
+/* ---------- painel de administração ---------- */
+let admTab = 'conteudos';
+function viewAdmin() {
+  let ss = {}; try { ss = sessionStorage; } catch {}
+  const logged = DEMO ? (ss.getItem?.('sp-adm') === '1' || window.__adm) : !!FB?.user;
+  if (!logged) {
+    app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:420px"><h1 style="font-size:38px">Painel do Sertão Plus</h1><p style="color:var(--mute)">Área exclusiva da administração.</p>${DEMO ? '<p class="note">Modo demonstração: clique em Entrar, sem senha. Depois de ligar o Firebase, o acesso passa a exigir seu e-mail e senha.</p>' : ''}<form class="form" id="lg">${DEMO ? '<button class="btn red">Entrar</button>' : '<button type="button" class="btn red" id="lgG">Entrar com Google</button><details><summary style="cursor:pointer;color:var(--mute)">Entrar com e-mail e senha</summary><div class="form" style="margin-top:10px"><label>E-mail<input type="email" id="lgE" autocomplete="username"></label><label>Senha<input type="password" id="lgP" autocomplete="current-password"></label><button class="btn">Entrar</button></div></details>'}<p id="lgErr" style="color:#ff8080;margin:0"></p></form></div></section>`;
+    $('#lg').onsubmit = async ev => {
+      ev.preventDefault();
+      if (DEMO) { window.__adm = true; try { sessionStorage.setItem('sp-adm', '1'); } catch {} return viewAdmin(); }
+      try { await FB.au.signInWithEmailAndPassword(FB.auth, $('#lgE').value, $('#lgP').value); } catch { $('#lgErr').textContent = 'E-mail ou senha incorretos.'; }
+    };
+    if ($('#lgG')) $('#lgG').onclick = async () => {
+      const prov = new FB.au.GoogleAuthProvider();
+      try { await FB.au.signInWithPopup(FB.auth, prov); }
+      catch (e) { if (/popup/.test(e.code || '')) { try { await FB.au.signInWithRedirect(FB.auth, prov); } catch {} } else $('#lgErr').textContent = 'Não foi possível entrar. Se o site estiver dentro do Google Sites, abra o link direto da plataforma para usar o painel.'; }
+    };
+    return;
+  }
+  app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
+  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['novidades','Novidades'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
+  $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
+  ({ conteudos: admList, novidades: admNews, aovivo: admLive, visual: admBrand })[admTab]();
+}
+function admList() {
+  const ab = $('#ab');
+  let filt = '';
+  const draw = () => {
+    const items = sorted(DB.conteudos).filter(c => !filt || c.tipo === filt);
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${DB.conteudos.length})</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
+    $('#add').onclick = () => editor();
+    $('#flt').onchange = e => { filt = e.target.value; draw(); };
+    ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editor(DB.conteudos.find(c => c.id === b.dataset.ed)));
+    ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar este conteúdo? Esta ação não pode ser desfeita.', async () => { await del('conteudos', b.dataset.del); toast('Conteúdo apagado'); draw(); }));
+  };
+  draw();
+}
+function confirmBox(msg, yes) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box" style="max-width:420px"><p style="font-size:18px">${esc(msg)}</p><div class="btns"><button class="btn red" id="cy">Sim, apagar</button><button class="btn" id="cn">Cancelar</button></div></div>`;
+  document.body.append(m); m.querySelector('#cn').onclick = () => m.remove(); m.querySelector('#cy').onclick = async () => { m.remove(); await yes(); };
+}
+/* imagem: reduz e converte para guardar junto do cadastro */
+function readImage(file, maxW, maxH, type = 'image/jpeg') {
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const s = Math.min(1, maxW / im.width, maxH / im.height); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL(type, 0.78)); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function editor(orig) {
+  const c = orig ? structuredClone(orig) : { id: uid(), tipo: 'programa', titulo: '', genero: '', classificacao: 'L', selo: '', sinopse: '', capa: '', banner: '', destaque: false, criado: Date.now(), episodios: [] };
+  const ab = $('#ab');
+  const defTipo = () => c.tipo === 'leitura' ? 'texto' : c.tipo === 'podcast' ? 'audio' : 'video';
+  const epForm = (e, k) => `<div class="epf" data-k="${k}"><div class="h"><b>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo' : TIPOS[c.tipo].ep.replace(/s$/, ''))} ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Descer">↓</button><button type="button" class="btn sm" data-rm aria-label="Remover">Remover</button></div>
+    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label><label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio (Sua Música)</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
+    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'No Sua Música, use Compartilhar › Incorporar e cole aqui o código inteiro (começa com &lt;iframe). Assim o áudio toca dentro da plataforma.' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
+    <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
+    <label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label></div>`;
+  const draw = () => {
+    ab.innerHTML = `<form class="form" id="ef"><div class="rowh"><h2>${orig ? 'Editar conteúdo' : 'Adicionar conteúdo'}</h2><button type="button" class="btn sm" id="back" style="margin-left:auto">Voltar</button></div>
+    <label>Qual tipo de conteúdo?</label><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<button type="button" data-tp="${k}" class="${k === c.tipo ? 'on' : ''}">${v.um}<small>${v.desc}</small></button>`).join('')}</div>
+    <div class="f2"><label>Nome do ${esc(TIPOS[c.tipo].um.toLowerCase())}<input type="text" id="fT" required value="${esc(c.titulo)}"></label><label>Gênero <small>separe por vírgula</small><input type="text" id="fG" list="glist" value="${esc(c.genero)}" placeholder="Ex.: Jornalismo, Esporte"><datalist id="glist">${genres().map(g => `<option value="${esc(g)}">`).join('')}</datalist></label><label>Selo <small>opcional</small><input type="text" id="fS" value="${esc(c.selo)}" placeholder="Ex.: Original Osen, Exclusivo"></label></div>
+    <label>Classificação indicativa</label><div class="ratings" id="fR">${Object.keys(CLASS).map(k => `<button type="button" data-r="${k}" class="${k === c.classificacao ? 'on' : ''}" title="${CLASS[k]}">${ci(k)}</button>`).join('')}</div><small style="color:var(--mute);margin-top:-8px">${esc(CLASS[c.classificacao])}</small>
+    <label>Sobre o ${esc(TIPOS[c.tipo].um.toLowerCase())}<textarea id="fY">${esc(c.sinopse)}</textarea></label>
+    <div class="f2"><div class="coverbox"><div class="prev" id="pv" style="${c.capa ? `background-image:url('${esc(c.capa)}')` : ''}">${c.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:180px">Capa <small>envie uma imagem em pé ou cole um link</small><input type="file" accept="image/*" id="fCf"><input type="url" id="fCu" placeholder="https:// (opcional)" value="${c.capa?.startsWith('data:') ? '' : esc(c.capa)}"></label></div>
+    <div class="coverbox"><div class="prev wide" id="pb" style="${c.banner ? `background-image:url('${esc(c.banner)}')` : ''}">${c.banner ? '' : 'Banner deitado<br>16:9 (opcional)'}</div><label style="flex:1;min-width:180px">Banner do destaque <small>aparece no topo da página inicial</small><input type="file" accept="image/*" id="fBf"></label></div></div>
+    <label class="chk"><input type="checkbox" id="fD" ${c.destaque ? 'checked' : ''}> Mostrar em destaque no topo da página inicial</label>
+    <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div><div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
+    <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red" id="sv">Salvar e publicar</button><button type="button" class="btn" id="cx">Cancelar</button></div></form>`;
+    const sync = () => {
+      c.titulo = $('#fT').value.trim(); c.genero = $('#fG').value.trim(); c.selo = $('#fS').value.trim(); c.sinopse = $('#fY').value; c.destaque = $('#fD').checked;
+      const u = $('#fCu').value.trim(); if (u) c.capa = u;
+      ab.querySelectorAll('.epf').forEach(f => { const e = c.episodios[+f.dataset.k]; f.querySelectorAll('[data-f]').forEach(i => e[i.dataset.f] = i.value); });
+    };
+    $('#back').onclick = $('#cx').onclick = () => admList();
+    ab.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { sync(); c.tipo = b.dataset.tp; draw(); });
+    ab.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { sync(); c.classificacao = b.dataset.r; draw(); });
+    $('#addEp').onclick = () => { sync(); c.episodios.push({ id: uid(), titulo: '', tipo: defTipo(), link: '', texto: '', descricao: '' }); draw(); ab.querySelector('.epf:last-of-type input')?.focus(); };
+    $('#eps').onclick = e => {
+      const f = e.target.closest('.epf'); if (!f) return; const k = +f.dataset.k;
+      if (e.target.closest('[data-rm]')) { sync(); c.episodios.splice(k, 1); draw(); }
+      const mv = e.target.closest('[data-mv]'); if (mv) { sync(); const j = k + +mv.dataset.mv; if (j >= 0 && j < c.episodios.length) { [c.episodios[k], c.episodios[j]] = [c.episodios[j], c.episodios[k]]; draw(); } }
+    };
+    $('#eps').onchange = e => { if (e.target.dataset.f === 'tipo') { sync(); draw(); } };
+    $('#fCf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.capa = await readImage(f, 500, 750); $('#fCu').value = ''; draw(); };
+    $('#fBf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.banner = await readImage(f, 1280, 720); draw(); };
+    $('#ef').onsubmit = async ev => {
+      ev.preventDefault(); sync();
+      if (!c.titulo) return toast('Preencha o nome');
+      const b = $('#sv'); b.disabled = true; b.textContent = 'Salvando…';
+      try { c.cores = await coverColors(c.capa) || c.cores || null; await put('conteudos', c); toast('Publicado!'); admList(); } catch (err) { console.error(err); b.disabled = false; b.textContent = 'Salvar e publicar'; toast('Erro ao salvar. Verifique a conexão e o login.'); }
+    };
+  };
+  draw(); scrollTo(0, 0);
+}
+function admNews() {
+  const ab = $('#ab');
+  const draw = (n) => {
+    if (n) {
+      ab.innerHTML = `<form class="form" id="nf"><h2>${n._new ? 'Nova novidade' : 'Editar novidade'}</h2><label>Título<input type="text" id="nT" required value="${esc(n.titulo)}"></label><label>Texto<textarea id="nX">${esc(n.texto)}</textarea></label><div class="f2"><label>Data<input type="text" id="nD" value="${esc(n.data)}"></label><label>Link do botão <small>opcional, ex.: #c-… ou https://</small><input type="text" id="nL" value="${esc(n.link || '')}"></label></div><div class="coverbox"><div class="prev wide" style="${n.imagem ? `background-image:url('${esc(n.imagem)}')` : ''}">${n.imagem ? '' : 'Imagem 16:9'}</div><label style="flex:1">Imagem <small>opcional</small><input type="file" accept="image/*" id="nI"></label></div><div class="btns"><button class="btn red">Publicar</button><button type="button" class="btn" id="nc">Cancelar</button></div></form>`;
+      const sync = () => Object.assign(n, { titulo: $('#nT').value.trim(), texto: $('#nX').value, data: $('#nD').value, link: $('#nL').value.trim() });
+      $('#nc').onclick = () => draw();
+      $('#nI').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); n.imagem = await readImage(f, 1280, 720); draw(n); };
+      $('#nf').onsubmit = async ev => { ev.preventDefault(); sync(); delete n._new; try { await put('novidades', n); toast('Novidade publicada'); draw(); } catch { toast('Erro ao salvar'); } };
+      return;
+    }
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="nadd">+ Nova novidade</button></div><div class="list">${[...DB.novidades].reverse().map(x => `<div class="li">${x.imagem ? `<img src="${esc(x.imagem)}" alt="" style="height:52px;width:52px">` : '<div class="ph" style="height:52px"></div>'}<div><b>${esc(x.titulo)}</b><div class="meta">${esc(x.data || '')}</div></div><div class="act"><button class="btn sm" data-ed="${esc(x.id)}">Editar</button><button class="btn sm" data-del="${esc(x.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhuma novidade ainda.</div>'}</div>`;
+    $('#nadd').onclick = () => draw({ id: uid(), _new: true, titulo: '', texto: '', imagem: '', link: '', data: new Date().toLocaleDateString('pt-BR') });
+    ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => draw(structuredClone(DB.novidades.find(x => x.id === b.dataset.ed))));
+    ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar esta novidade?', async () => { await del('novidades', b.dataset.del); draw(); }));
+  };
+  draw();
+}
+function admLive() {
+  const c = DB.config, ab = $('#ab');
+  ab.innerHTML = `<form class="form" id="lf"><h2>Web TV</h2><div class="f2"><label>Nome da TV<input type="text" id="tN" value="${esc(c.tvNome)}"></label><label>Link da transmissão <small>link .m3u8 (ou link de live do YouTube)</small><input type="text" id="tU" value="${esc(c.tvUrl)}" placeholder="https://…/playlist.m3u8"></label></div><p class="note">O navegador não toca RTMP diretamente. Use aqui o link M3U8 da sua TV; o RTMP continua servindo para você transmitir.</p>
+  <h2>Web rádio</h2><div class="f2"><label>Nome da rádio<input type="text" id="rN" value="${esc(c.radioNome)}"></label><label>Link do áudio da rádio <small>link direto do stream (mp3/aac ou .m3u8)</small><input type="text" id="rU" value="${esc(c.radioUrl)}" placeholder="https://…/stream"></label></div>
+  <h2>Programação da TV</h2><div id="gTv" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="tv" style="justify-self:start">+ Adicionar horário na TV</button>
+  <h2>Programação da rádio</h2><div id="gRadio" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="radio" style="justify-self:start">+ Adicionar horário na rádio</button>
+  <h2>Assistente de IA</h2><label>Modelo do Gemini <small>só troque se o Google aposentar o atual</small><input type="text" id="mI" value="${esc(c.modeloIA)}"></label>
+  <div class="btns"><button class="btn red">Salvar ajustes</button></div></form>
+  <h2 style="margin-top:30px">Cópia de segurança</h2><p style="color:var(--mute)">Copie todo o catálogo em texto para guardar ou mudar de lugar.</p><div class="btns"><button class="btn" id="bk">Copiar catálogo</button>${DEMO ? '<button class="btn" id="rs">Restaurar exemplos</button>' : ''}</div>`;
+  const G = structuredClone(c.grade || { tv: [], radio: [] }); G.tv ||= []; G.radio ||= [];
+  const opts = sorted(DB.conteudos).map(x => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('');
+  const gRow = (x, k) => `<div class="grow" data-k="${k}"><label>Início<input type="time" data-g="inicio" value="${esc(x.inicio)}"></label><label>Fim<input type="time" data-g="fim" value="${esc(x.fim)}"></label><label>Programa<input type="text" data-g="titulo" value="${esc(x.titulo)}"></label><label>Ligar a um conteúdo <small>opcional</small><select data-g="conteudoId"><option value="">Nenhum</option>${opts}</select></label><button type="button" class="btn sm" data-rmg>Remover</button><label style="grid-column:1/-1">Descrição <small>opcional</small><input type="text" data-g="descricao" value="${esc(x.descricao || '')}"></label><div class="dias">${DIAS.map((n, i) => `<label><input type="checkbox" data-dia="${i}" ${(x.dias || []).includes(i) ? 'checked' : ''}>${n}</label>`).join('')}<button type="button" class="btn sm" data-todos>Todos os dias</button><button type="button" class="btn sm" data-uteis>Seg a Sex</button></div></div>`;
+  const syncG = () => { for (const [canal, id] of [['tv', '#gTv'], ['radio', '#gRadio']]) ab.querySelectorAll(id + ' .grow').forEach(r => { const x = G[canal][+r.dataset.k]; r.querySelectorAll('[data-g]').forEach(i => x[i.dataset.g] = i.value); x.dias = [...r.querySelectorAll('[data-dia]')].filter(i => i.checked).map(i => +i.dataset.dia); }); };
+  const drawG = () => { for (const [canal, id] of [['tv', '#gTv'], ['radio', '#gRadio']]) { G[canal].sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); $(id).innerHTML = G[canal].map(gRow).join('') || '<p style="color:var(--mute);margin:0">Nenhum horário ainda.</p>'; $(id).querySelectorAll('.grow').forEach(r => r.querySelector('[data-g="conteudoId"]').value = G[canal][+r.dataset.k].conteudoId || ''); } };
+  drawG();
+  ab.onclick = e => {
+    const add = e.target.closest('[data-addg]'); if (add) { syncG(); G[add.dataset.addg].push({ inicio: '', fim: '', titulo: '', descricao: '', conteudoId: '', dias: [1, 2, 3, 4, 5] }); drawG(); return; }
+    const r = e.target.closest('.grow'); if (!r) return; const canal = r.closest('#gTv') ? 'tv' : 'radio';
+    if (e.target.closest('[data-rmg]')) { syncG(); G[canal].splice(+r.dataset.k, 1); drawG(); }
+    if (e.target.closest('[data-todos]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = true);
+    if (e.target.closest('[data-uteis]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = +i.dataset.dia >= 1 && +i.dataset.dia <= 5);
+  };
+  $('#lf').onsubmit = async ev => { ev.preventDefault(); syncG(); c.grade = G; Object.assign(c, { tvNome: $('#tN').value.trim(), tvUrl: $('#tU').value.trim(), radioNome: $('#rN').value.trim(), radioUrl: $('#rU').value.trim(), modeloIA: $('#mI').value.trim() || c.modeloIA }); try { await saveConfig(); toast('Ajustes salvos'); } catch { toast('Erro ao salvar'); } };
+  $('#bk').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ conteudos: DB.conteudos, novidades: DB.novidades, config: DB.config })); toast('Catálogo copiado'); } catch { toast('Não foi possível copiar'); } };
+  if ($('#rs')) $('#rs').onclick = () => confirmBox('Apagar tudo deste navegador e voltar aos exemplos?', async () => { try { localStorage.removeItem(LS); } catch {} await loadAll(); toast('Exemplos restaurados'); viewAdmin(); });
+}
+
+function admBrand() {
+  const c = DB.config, ab = $('#ab'); const draft = { nome: c.nome, logo: c.logo, cor: c.cor || '#ffffff', rodape: c.rodape };
+  const draw = () => {
+    ab.innerHTML = `<form class="form" id="bf"><h2>Personalizar a plataforma</h2>
+    <div class="f2"><label>Nome da plataforma<input type="text" id="bN" required value="${esc(draft.nome)}"></label><label>Texto do rodapé<input type="text" id="bR" value="${esc(draft.rodape)}"></label></div>
+    <div class="coverbox"><div class="prev wide" style="background:#000 center/contain no-repeat;${draft.logo ? `background-image:url('${esc(draft.logo)}')` : ''}">${draft.logo ? '' : 'Sem logo:<br>usa o nome'}</div><label style="flex:1;min-width:200px">Logo <small>PNG com fundo transparente fica melhor; aparece no topo de todas as telas</small><input type="file" accept="image/*" id="bL">${draft.logo ? '<button type="button" class="btn sm" id="bLx" style="justify-self:start">Remover logo e usar o nome</button>' : ''}</label></div>
+    <label>Cor de destaque <small>botões e marcações. O padrão é branco, sobre a base preta</small></label><div class="swatch"><input type="color" id="bC" value="${esc(draft.cor)}"><button type="button" class="btn sm" data-cor="#ffffff">Branco</button><button type="button" class="btn sm" data-cor="#e0262b">Vermelho</button><button type="button" class="btn sm" data-cor="#f5b400">Amarelo</button></div>
+    <p class="note">A página de cada programa ganha automaticamente um gradiente com as cores da capa. Para isso funcionar com capas por link, prefira enviar a imagem pelo botão de arquivo.</p>
+    <div class="btns"><button class="btn red">Salvar personalização</button></div></form>`;
+    const sync = () => Object.assign(draft, { nome: $('#bN').value.trim() || 'Sertão Plus', rodape: $('#bR').value, cor: $('#bC').value });
+    $('#bL').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); draft.logo = await readImage(f, 480, 160, 'image/png'); draw(); };
+    if ($('#bLx')) $('#bLx').onclick = () => { sync(); draft.logo = ''; draw(); };
+    ab.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { $('#bC').value = b.dataset.cor; });
+    $('#bf').onsubmit = async ev => { ev.preventDefault(); sync(); Object.assign(c, draft); try { await saveConfig(); applyBrand(); toast('Personalização salva'); } catch { toast('Erro ao salvar'); } };
+  };
+  draw();
+}
+
+/* ---------- assistente ---------- */
+const chat = { open: false, hist: [], model: null };
+const catalogText = () => DB.conteudos.map(c => `id=${c.id} | ${TIPOS[c.tipo]?.um} | "${c.titulo}" | gênero: ${c.genero || '-'} | classificação: ${c.classificacao} | ${String(c.sinopse || '').slice(0, 220).replace(/\s+/g, ' ')} | itens: ${(c.episodios || []).map(e => e.titulo).slice(0, 8).join('; ')}`).join('\n');
+const SYS = () => `Você é o Assistente do ${DB.config.nome || 'Sertão Plus'}, a plataforma de streaming gratuita do O Sertão é Notícia (sertão do Ceará). Fale português do Brasil, de forma calorosa, jovem e curta (no máximo 4 frases). Ajude a pessoa a encontrar o que assistir, ouvir ou ler, tire dúvidas sobre a plataforma (Início, Ao vivo com web TV, web rádio e grade de programação, Programas, Podcasts, Séries, Filmes, Especiais, Leituras com botão de ouvir o texto, Novidades) e converse sobre os conteúdos.
+Só recomende títulos do catálogo abaixo. Para cada título recomendado, escreva a marca [[id]] com o id exato, que vira um botão. Se pedirem a TV ou a rádio, escreva [[ao-vivo]]. Respeite a classificação indicativa se a pessoa mencionar idade ou crianças. Se não houver nada adequado, diga com sinceridade e sugira o mais próximo.
+CATÁLOGO:
+${catalogText() || '(vazio)'}
+AO VIVO: TV "${DB.config.tvNome}" e rádio "${DB.config.radioNome}".`;
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function localAnswer(q) {
+  const t = norm(q);
+  if (/(ao vivo|tv|radio|live|transmiss)/.test(t)) return 'A web TV e a web rádio estão juntinhas na aba Ao vivo. É só tocar aqui: [[ao-vivo]]';
+  const words = t.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !['quero','assistir','ver','ouvir','algo','alguma','coisa','tem','voce','pra','para','sobre','uma','um','com','que','mim','gostaria','recomenda','indica'].includes(w));
+  const typeHit = Object.entries(TIPOS).find(([k, v]) => t.includes(norm(v.um)) || t.includes(norm(v.nome)) || (k === 'leitura' && /\bler\b|leitur/.test(t)));
+  const scored = DB.conteudos.map(c => { const hay = norm([c.titulo, c.genero, c.sinopse, TIPOS[c.tipo]?.um].join(' ')); let s = words.reduce((a, w) => a + (hay.includes(w.slice(0, Math.max(4, w.length - 2))) ? (norm(c.genero).includes(w.slice(0, 4)) ? 3 : 1) : 0), 0); if (typeHit && c.tipo === typeHit[0]) s += 3; if (/crian|famil|livre/.test(t) && c.classificacao === 'L') s += 2; return [s, c]; }).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, 4);
+  if (scored.length) return `Separei isso pra você:\n${scored.map(([, c]) => `[[${c.id}]]`).join(' ')}`;
+  const gs = genres().slice(0, 6).join(', ');
+  return `Não achei nada com essas palavras. Temos conteúdos de ${gs || 'vários gêneros'}. Me diz um gênero ou um tipo (programa, podcast, série, filme, especial, leitura) que eu procuro!`;
+}
+async function aiAnswer(q) {
+  if (DEMO) return localAnswer(q);
+  try {
+    if (!chat.model) {
+      const { getAI, getGenerativeModel, GoogleAIBackend } = await import(FB.base + 'firebase-ai.js');
+      const ai = getAI(FB.app, { backend: new GoogleAIBackend() });
+      chat.model = getGenerativeModel(ai, { model: DB.config.modeloIA || CFG.modeloIA, systemInstruction: SYS() });
+      chat.session = chat.model.startChat({ history: [] });
+    }
+    const r = await chat.session.sendMessage(q);
+    return r.response.text();
+  } catch (e) { console.warn('IA indisponível, usando busca local', e); return localAnswer(q); }
+}
+function renderMsg(text, who) {
+  const box = document.createElement('div'); box.className = 'msg ' + who;
+  const ids = [];
+  box.textContent = String(text).replace(/\[\[([\w~-]+)\]\]/g, (_, id) => { ids.push(id); return ''; }).replace(/\*\*/g, '').trim();
+  if (ids.length) {
+    const s = document.createElement('div'); s.className = 'sug';
+    s.innerHTML = ids.map(id => { if (id === 'ao-vivo') return `<a href="#ao-vivo"><div class="ph">AO VIVO</div>TV e rádio</a>`; const c = DB.conteudos.find(x => x.id === id); return c ? `<a href="#c-${esc(c.id)}">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : `<div class="ph">${esc(c.titulo)}</div>`}${esc(c.titulo)}</a>` : ''; }).join('');
+    box.append(s);
+  }
+  $('#msgs').append(box); $('#msgs').scrollTop = 1e6;
+}
+function openChat() {
+  chat.open = !chat.open; $('#chat').classList.toggle('hide', !chat.open);
+  if (chat.open && !$('#msgs').children.length) {
+    renderMsg(`Oi! Eu sou o assistente do ${DB.config.nome || 'Sertão Plus'}.`+'  Me diz o que você está a fim de ver, ouvir ou ler, que eu te levo direto lá.', 'ai');
+    const ex = ['Quero algo de jornalismo', 'Tem documentário?', 'Quero ouvir a rádio', 'Algo livre para crianças'];
+    $('#chips').innerHTML = ex.map(x => `<button type="button">${x}</button>`).join('');
+  }
+  if (chat.open) $('#chatI').focus();
+}
+$('#fab').onclick = openChat; $('#chatX').onclick = openChat;
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { $('#chatI').value = b.textContent; $('#chatF').requestSubmit(); } };
+$('#msgs').addEventListener('click', e => { if (e.target.closest('a') && matchMedia('(max-width:600px)').matches) openChat(); });
+$('#chatF').onsubmit = async e => {
+  e.preventDefault(); const q = $('#chatI').value.trim(); if (!q) return;
+  $('#chatI').value = ''; $('#chips').innerHTML = ''; renderMsg(q, 'me');
+  const typing = document.createElement('div'); typing.className = 'msg ai'; typing.textContent = 'Pensando…'; $('#msgs').append(typing);
+  const a = await aiAnswer(q); typing.remove(); renderMsg(a, 'ai');
+};
+
+/* ---------- iniciar ---------- */
+try { await loadAll(); } catch (e) { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e a configuração do Firebase.</div></section>'; }
+applyBrand();
+route();
+</script>
+</body>
+</html>
