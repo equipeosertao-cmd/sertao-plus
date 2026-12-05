@@ -15,7 +15,7 @@
 window.SERTAO_CONFIG = {
   firebase: { apiKey: "AIzaSyBz06Yg_QkZIdRSiJomJ9nAX2KYSM4Bk3A", authDomain: "sertaoplus.firebaseapp.com", projectId: "sertaoplus", storageBucket: "sertaoplus.firebasestorage.app", messagingSenderId: "968593324721", appId: "1:968593324721:web:55682e27ce081846e20090" },
   recaptchaSiteKey: "6Le-HUAuAAAAADfGC0PE5W6OARK3SSiXN5T8qAw7", // App Check (protege a IA contra abuso)
-  modeloIA: "gemini-2.5-flash" // modelo do assistente (pode trocar no painel)
+  modeloIA: "gemini-3.5-flash-lite" // modelo do assistente (pode trocar no painel)
 };
 </script>
 <style>
@@ -291,7 +291,7 @@ function embedUrl(ep) {
 const thumbOf = ep => { const id = ytId(ep?.link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; };
 
 /* ---------- dados ---------- */
-let DB = { conteudos: [], novidades: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-2.5-flash', nome:'Sertão Plus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
+let DB = { conteudos: [], novidades: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'Sertão Plus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
 let FB = null; // {db, auth, fs, au, user}
 const DEMO = !CFG.firebase;
 const LS = 'sertaoplus-demo-v1';
