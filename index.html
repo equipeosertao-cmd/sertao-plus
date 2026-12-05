@@ -185,6 +185,8 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 /* assistente */
 .fab{position:fixed;right:18px;bottom:90px;z-index:40;height:58px;padding:0 20px 0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px #0009,0 0 0 1px #ffffff30}
 .fab svg{width:26px;height:26px}
+.fbk{position:fixed;right:18px;bottom:158px;z-index:40;height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);color:var(--fg,#fff);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 24px #0008}.fbk svg{width:18px;height:18px}
+@media(min-width:901px){.fbk{bottom:90px}}@media(max-width:600px){.fbk{width:44px;padding:0;justify-content:center;right:24px}.fbk span{display:none}}
 @media(min-width:901px){.fab{bottom:22px}}
 @media(max-width:600px){.fab{width:56px;padding:0;justify-content:center}.fab span{display:none}}
 .chat{position:fixed;right:18px;bottom:160px;z-index:41;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100vh - 190px));display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #000a}
@@ -265,6 +267,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>
   <span>Assistente</span>
 </button>
+<button class="fbk" id="fbk" aria-label="Enviar feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Feedback</span></button>
 <section class="chat hide" id="chat" aria-label="Assistente QuiPlus">
   <header><div class="disp" style="font-size:22px;flex:1">Assistente <span id="chatBrand">QuiPlus</span></div><button class="ibtn" id="chatX" aria-label="Fechar">✕</button></header>
   <div class="msgs" id="msgs"></div>
@@ -545,7 +548,13 @@ function viewNews() {
 const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DIAS_L = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-function gradeDia(canal, d) { return (DB.config.grade?.[canal] || []).filter(x => (x.dias || []).includes(d)).sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); }
+function gradeOf(key) {
+  if (key === 'tv' || key === 'radio') return DB.config.grade?.[key] || [];
+  const ch = findCanal(key)[0]; if (!ch) return [];
+  if (Array.isArray(ch.grade) && ch.grade.length) return ch.grade;
+  return ch.principal ? (DB.config.grade?.[ch.tipo] || []) : [];
+}
+function gradeDia(canal, d) { return gradeOf(canal).filter(x => (x.dias || []).includes(d)).sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); }
 function proximos(canal, n = 4) {
   const now = new Date(), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), out = [];
   for (const x of gradeDia(canal, (d + 6) % 7)) { const i = toMin(x.inicio), f = toMin(x.fim); if (x.fim && f <= i && m < f) out.push({ ...x, dia: (d + 6) % 7, agora: true, k: 0 }); }
@@ -572,7 +581,7 @@ function schedBlock(canal) {
   return `<div class="sched">${ps.map((x, i) => slotHTML(x, lab(x, i))).join('')}<button class="btn sm" data-grade="${canal}" style="justify-self:start">Ver programação completa</button></div>`;
 }
 function gradeModal(canal) {
-  const nome = principal(canal)?.nome || ''; let d = new Date().getDay();
+  const nome = (canal === 'tv' || canal === 'radio' ? principal(canal) : findCanal(canal)[0])?.nome || ''; let d = new Date().getDay();
   const m = document.createElement('div'); m.className = 'modal';
   const draw = () => { const its = gradeDia(canal, d); m.innerHTML = `<div class="box"><div class="rowh"><h2>Programação · ${esc(nome)}</h2><button class="ibtn" data-x style="margin-left:auto" aria-label="Fechar">✕</button></div><div class="gtab">${DIAS_L.map((n, k) => `<button data-d="${k}" class="${k === d ? 'on' : ''}">${n}</button>`).join('')}</div><div class="sched">${its.map(x => slotHTML({ ...x, agora: k0(x) }, '')).join('') || '<p style="color:var(--mute)">Sem programação cadastrada para este dia.</p>'}</div></div>`; };
   const k0 = x => { const n = new Date(); if (n.getDay() !== d) return false; const mm = n.getHours() * 60 + n.getMinutes(); const i = toMin(x.inicio), f = toMin(x.fim) || 1440; return i <= mm && mm < (f <= i ? f + 1440 : f); };
@@ -636,10 +645,10 @@ function viewLive(sub = 'tv') {
   const shown = g ? list.filter(x => String(x.genero || '').split(',').map(v => v.trim()).includes(g)) : list;
   const side = l => `${gs.length ? `<div class="gchips" role="group" aria-label="Filtrar por gênero"><button data-gen="" class="${g ? '' : 'on'}">Todos</button>${gs.map(v => `<button data-gen="${esc(v)}" class="${v === g ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>` : ''}<div class="chs">${l.map(x => `<a class="ch ${x.id === cur?.id ? 'on' : ''}" style="text-decoration:none" href="#canal-${esc(x.id)}">${chLogo(x)}<span><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome)}</b><small>${[x.principal ? 'Principal' : '', x.genero].filter(Boolean).map(esc).join(' · ') || (sub === 'tv' ? 'Canal de TV' : 'Rádio')}</small></span><span class="dot" aria-label="ao vivo"></span></a>`).join('')}</div><a class="btn sm" href="#enviar" style="margin-top:12px">+ Enviar seu canal</a>`;
   if (sub === 'tv') {
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span></div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || 'TV')}</h2></div><div class="ls">${cur?.principal ? schedBlock('tv') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Canais de TV</h3>${side(shown)}</aside></div></section>`;
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span></div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || 'TV')}</h2></div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('tv') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Canais de TV</h3>${side(shown)}</aside></div></section>`;
     if (cur?.url) preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
   } else {
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown)}</aside></div></section>`;
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown)}</aside></div></section>`;
     const a = $('#rad');
     if (a && /\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); }
     if (a) {
@@ -662,7 +671,7 @@ function viewCanal(id) {
   const outros = canais(t).filter(y => y.id !== x.id && (y.nome || y.url));
   const cardOf = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(y.capa)}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(y.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${esc(y.nome)}</span></a>`;
   app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : x.logo ? `<img src="${esc(x.logo)}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button></div></div></div></section>
-  <section class="band" id="stage2"></section>${adSlot('aovivo')}${x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(t)}</section>` : ''}
+  <section class="band" id="stage2"></section>${adSlot('aovivo')}${gradeOf(x.id).length || x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(gradeOf(x.id).length ? x.id : t)}</section>` : ''}
   ${outros.length ? `<section class="band"><div class="rowh"><h2>${t === 'tv' ? 'Outros canais' : t === 'radio' ? 'Outras rádios' : 'Outras lives'}</h2></div><div class="rail">${outros.map(cardOf).join('')}</div></section>` : ''}`;
   if (!x.banner && !x.bannerM && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
   app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
@@ -689,19 +698,21 @@ function viewEnviar(t0) {
     app.innerHTML = `<section class="band"><div style="max-width:820px;margin:0 auto"><h1 style="font-size:clamp(32px,5vw,50px)">Envie seu canal</h1><p style="color:var(--mute);max-width:60ch">Tem uma TV ou rádio online, ou uma live especial acontecendo no YouTube? Mande para o ${esc(DB.config.nome || 'QuiPlus')}. A nossa equipe avalia e, se aprovado, entra na plataforma de graça.</p>
     <form class="form" id="sf" style="margin-top:18px"><label>O que você quer enviar?</label><div class="types" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-tp="tv" class="${tipo === 'tv' ? 'on' : ''}">Canal de TV<small>link .m3u8</small></button><button type="button" data-tp="radio" class="${tipo === 'radio' ? 'on' : ''}">Rádio<small>link do stream de áudio</small></button><button type="button" data-tp="especial" class="${tipo === 'especial' ? 'on' : ''}">Live especial<small>link do YouTube</small></button></div>
     ${CH_FIELDS(x, tipo, true)}
+    ${tipo === 'especial' ? '' : `<label>Programação <small>opcional: horários dos programas, para aparecer o "agora" e "a seguir"</small></label><div id="sGr"></div>`}
     <label>Seu e-mail para contato <small>só a nossa equipe vê, para falar com você sobre o canal</small><input type="email" id="sE" required value="${esc(x.email || '')}"></label>
     <label style="position:absolute;left:-9999px" aria-hidden="true">Não preencha<input type="text" id="sHp" tabindex="-1" autocomplete="off"></label>
     <label class="chk" style="font-weight:400"><input type="checkbox" id="sOk" required> Confirmo que tenho direito de divulgar este canal e que o link é público.</label>
     <div class="btns"><button class="btn red" id="sB">Enviar ${CHL[tipo].curto}</button></div><p id="sMsg" style="margin:0"></p></form></div></section>`;
     bindChImages(x);
-    app.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { readChFields(x); x.email = $('#sE').value; tipo = b.dataset.tp; draw(); });
+    x.grade ||= []; const getG = $('#sGr') ? gradeEditor($('#sGr'), x.grade, false) : () => [];
+    app.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { readChFields(x); getG(); x.email = $('#sE').value; tipo = b.dataset.tp; draw(); });
     $('#sf').onsubmit = async ev => {
       ev.preventDefault(); readChFields(x); const email = $('#sE').value.trim();
       if ($('#sHp').value) return;
       if (!x.nome || !/^https?:\/\//i.test(x.url)) { $('#sMsg').textContent = 'Preencha o nome e um link que comece com https://'; return; }
       const b = $('#sB'); b.disabled = true; b.textContent = 'Enviando…';
       try {
-        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', criado: Date.now() });
+        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: getG().slice(0, 80), criado: Date.now() });
         app.innerHTML = `<section class="band"><div class="empty" style="max-width:640px;margin:30px auto"><h2 style="font-size:32px;margin-bottom:10px">Recebemos seu envio!</h2><p>Obrigado! A nossa equipe vai avaliar e, se precisar, entra em contato pelo e-mail ${esc(email)}.</p><p><a class="btn" href="#ao-vivo">Voltar ao Ao vivo</a></p></div></section>`;
       } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Enviar'; $('#sMsg').textContent = 'Não foi possível enviar. Tente imagens menores ou tente de novo.'; }
     };
@@ -792,10 +803,10 @@ function viewAdmin() {
     return;
   }
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
-  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['novidades','Novidades'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['feedback','Mensagens'],['novidades','Novidades'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
-  ({ conteudos: admList, canais: admCanais, envios: admEnvios, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand })[admTab]();
+  ({ conteudos: admList, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand })[admTab]();
 }
 function admList() {
   const ab = $('#ab');
@@ -809,6 +820,42 @@ function admList() {
     ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar este conteúdo? Esta ação não pode ser desfeita.', async () => { await del('conteudos', b.dataset.del); toast('Conteúdo apagado'); draw(); }));
   };
   draw();
+}
+const FB_TIPOS = ['Sugestão', 'Reclamação', 'Problema técnico', 'Elogio', 'Outro'];
+function feedbackBox() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box" style="max-width:520px"><div class="rowh"><h2>Fale com a gente</h2><button class="ibtn" data-x style="margin-left:auto" aria-label="Fechar">✕</button></div><p style="color:var(--mute);margin-top:0">Sugestão, reclamação, problema no site ou um elogio: a equipe do ${esc(DB.config.nome || 'QuiPlus')} lê todas as mensagens.</p>
+  <form class="form" id="fbF"><label>Assunto</label><div class="gchips" id="fbT">${FB_TIPOS.map((t, i) => `<button type="button" data-t="${esc(t)}" class="${i ? '' : 'on'}">${esc(t)}</button>`).join('')}</div>
+  <label>Mensagem<textarea id="fbM" required maxlength="3000" placeholder="Escreva aqui"></textarea></label>
+  <label>Seu e-mail <small>opcional, se quiser resposta</small><input type="email" id="fbE" maxlength="200"></label>
+  <label style="position:absolute;left:-9999px" aria-hidden="true">Não preencha<input type="text" id="fbH" tabindex="-1" autocomplete="off"></label>
+  <div class="btns"><button class="btn red" id="fbB">Enviar</button></div><p id="fbS" style="margin:0"></p></form></div>`;
+  document.body.append(m);
+  let tipo = FB_TIPOS[0];
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) return m.remove(); const b = e.target.closest('#fbT [data-t]'); if (b) { tipo = b.dataset.t; m.querySelectorAll('#fbT button').forEach(x => x.classList.toggle('on', x === b)); } };
+  m.querySelector('#fbF').onsubmit = async ev => {
+    ev.preventDefault(); if (m.querySelector('#fbH').value) return;
+    const msg = m.querySelector('#fbM').value.trim(); if (!msg) return;
+    const b = m.querySelector('#fbB'); b.disabled = true; b.textContent = 'Enviando…';
+    const obj = { id: uid(), tipo, mensagem: msg.slice(0, 3000), email: m.querySelector('#fbE').value.trim().slice(0, 200), pagina: location.hash.slice(0, 200), criado: Date.now() };
+    try {
+      if (DEMO) { let l = []; try { l = JSON.parse(localStorage.getItem(LS + '-feedback')) || []; } catch {} l.push(obj); localStorage.setItem(LS + '-feedback', JSON.stringify(l)); }
+      else { const { id, ...data } = obj; await FB.fs.setDoc(FB.fs.doc(FB.db, 'feedback', id), data); }
+      m.querySelector('.box').innerHTML = `<h2>Mensagem enviada!</h2><p>Obrigado por falar com a gente.</p><div class="btns"><button class="btn" data-x>Fechar</button></div>`;
+    } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Enviar'; m.querySelector('#fbS').textContent = 'Não foi possível enviar agora. Tente de novo.'; }
+  };
+  setTimeout(() => m.querySelector('#fbM')?.focus(), 50);
+}
+async function admFeedback() {
+  const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando mensagens…</p>';
+  let list = [];
+  try { list = DEMO ? (JSON.parse(localStorage.getItem(LS + '-feedback')) || []) : (await FB.fs.getDocs(FB.fs.collection(FB.db, 'feedback'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.error(e); ab.innerHTML = '<div class="empty">Não foi possível carregar as mensagens.</div>'; return; }
+  list.sort((a, b) => (b.criado || 0) - (a.criado || 0));
+  ab.innerHTML = `<p style="color:var(--mute);margin-top:0">Mensagens enviadas pelo botão "Feedback" que fica em todas as telas.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="tag ${x.tipo === 'Reclamação' || x.tipo === 'Problema técnico' ? 'red' : ''}">${esc(x.tipo || 'Mensagem')}</span> <span class="meta" style="display:inline">${esc(new Date(x.criado || 0).toLocaleString('pt-BR'))}${x.pagina ? ' · na tela ' + esc(x.pagina) : ''}</span><p style="white-space:pre-line;margin:8px 0">${esc(x.mensagem)}</p>${x.email ? `<div style="font-size:14px">Responder para: <a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div>` : '<div style="font-size:13px;color:var(--mute)">Sem e-mail</div>'}</div><div class="act"><button class="btn sm" data-del="${esc(x.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhuma mensagem por enquanto.</div>'}</div>`;
+  ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar esta mensagem?', async () => {
+    if (DEMO) localStorage.setItem(LS + '-feedback', JSON.stringify(list.filter(x => x.id !== b.dataset.del))); else await FB.fs.deleteDoc(FB.fs.doc(FB.db, 'feedback', b.dataset.del));
+    toast('Apagada'); admFeedback();
+  }));
 }
 function confirmBox(msg, yes) {
   const m = document.createElement('div'); m.className = 'modal';
@@ -951,6 +998,22 @@ function admLive() {
   if ($('#rs')) $('#rs').onclick = () => confirmBox('Apagar tudo deste navegador e voltar aos exemplos?', async () => { try { localStorage.removeItem(LS); } catch {} await loadAll(); toast('Exemplos restaurados'); viewAdmin(); });
 }
 
+/* editor de programação reutilizável (painel e envio do público) */
+function gradeEditor(el, G, full) {
+  const opts = full ? sorted(DB.conteudos).map(x => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('') : '';
+  const row = (x, k) => `<div class="grow" data-k="${k}" ${full ? '' : 'style="grid-template-columns:90px 90px minmax(0,1fr) auto"'}><label>Início<input type="time" data-g="inicio" value="${esc(x.inicio)}"></label><label>Fim<input type="time" data-g="fim" value="${esc(x.fim)}"></label><label>Programa<input type="text" data-g="titulo" value="${esc(x.titulo)}"></label>${full ? `<label>Ligar a um conteúdo <small>opcional</small><select data-g="conteudoId"><option value="">Nenhum</option>${opts}</select></label>` : ''}<button type="button" class="btn sm" data-rmg>Remover</button><label style="grid-column:1/-1">Descrição <small>opcional</small><input type="text" data-g="descricao" value="${esc(x.descricao || '')}"></label><div class="dias">${DIAS.map((n, i) => `<label><input type="checkbox" data-dia="${i}" ${(x.dias || []).includes(i) ? 'checked' : ''}>${n}</label>`).join('')}<button type="button" class="btn sm" data-todos>Todos os dias</button><button type="button" class="btn sm" data-uteis>Seg a Sex</button></div></div>`;
+  const sync = () => { el.querySelectorAll('.grow').forEach(r => { const x = G[+r.dataset.k]; r.querySelectorAll('[data-g]').forEach(i => x[i.dataset.g] = i.value); x.dias = [...r.querySelectorAll('[data-dia]')].filter(i => i.checked).map(i => +i.dataset.dia); }); return G; };
+  const draw = () => { G.sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); el.innerHTML = `<div style="display:grid;gap:8px">${G.map(row).join('') || '<p style="color:var(--mute);margin:0">Nenhum horário ainda.</p>'}</div><button type="button" class="btn sm" data-addg style="margin-top:8px">+ Adicionar horário</button>`; if (full) el.querySelectorAll('.grow').forEach(r => r.querySelector('[data-g="conteudoId"]').value = G[+r.dataset.k].conteudoId || ''); };
+  el.onclick = e => {
+    if (e.target.closest('[data-addg]')) { sync(); G.push({ inicio: '', fim: '', titulo: '', descricao: '', conteudoId: '', dias: [1, 2, 3, 4, 5] }); draw(); return; }
+    const r = e.target.closest('.grow'); if (!r) return;
+    if (e.target.closest('[data-rmg]')) { sync(); G.splice(+r.dataset.k, 1); draw(); }
+    if (e.target.closest('[data-todos]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = true);
+    if (e.target.closest('[data-uteis]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = +i.dataset.dia >= 1 && +i.dataset.dia <= 5);
+  };
+  draw();
+  return () => sync().filter(x => x.inicio && x.titulo).map(({ inicio, fim, titulo, descricao, conteudoId, dias }) => ({ inicio, fim: fim || '', titulo: String(titulo).slice(0, 120), descricao: String(descricao || '').slice(0, 300), conteudoId: conteudoId || '', dias: dias || [] }));
+}
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
   <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
@@ -966,18 +1029,20 @@ const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), gene
 function admCanais() {
   const c = DB.config, ab = $('#ab');
   const draw = () => {
-    ab.innerHTML = ['tv', 'radio', 'especial'].map(t => `<div class="rowh" style="margin-top:10px"><h2>${CHL[t].pl}</h2><button class="btn red sm" data-new="${t}" style="margin-left:auto">+ Adicionar ${CHL[t].curto}</button></div>${t === 'especial' ? '<p style="color:var(--mute);margin:-4px 0 10px">Lives do YouTube que aparecem em Ao vivo › Especiais. Apague quando a live acabar.</p>' : ''}<div class="list">${canais(t).map(x => `<div class="li">${x.capa || x.logo ? `<img src="${esc(x.capa || x.logo)}" alt="">` : '<div class="ph"></div>'}<div><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome || 'Sem nome')}</b><div class="meta">${x.principal ? '<span class="tag red">Principal</span>' : ''}${x.destaque ? '<span class="tag">No início</span>' : ''}<span>${esc(x.genero || '')}</span>${x.url ? '' : '<span style="color:#ff8080">sem link</span>'}</div></div><div class="act"><a class="btn sm" href="#canal-${esc(x.id)}">Ver</a><button class="btn sm" data-ed="${t}|${esc(x.id)}">Editar</button>${x.principal ? '' : `${t === 'especial' ? '' : `<button class="btn sm" data-pr="${t}|${esc(x.id)}">Tornar principal</button>`}<button class="btn sm" data-del="${t}|${esc(x.id)}">Apagar</button>`}</div></div>`).join('') || '<div class="empty">Nenhum ainda.</div>'}</div>`).join('');
+    ab.innerHTML = ['tv', 'radio', 'especial'].map(t => `<div class="rowh" style="margin-top:10px"><h2>${CHL[t].pl}</h2><button class="btn red sm" data-new="${t}" style="margin-left:auto">+ Adicionar ${CHL[t].curto}</button></div>${t === 'especial' ? '<p style="color:var(--mute);margin:-4px 0 10px">Lives do YouTube que aparecem em Ao vivo › Especiais. Apague quando a live acabar.</p>' : ''}<div class="list">${canais(t).map(x => `<div class="li">${x.capa || x.logo ? `<img src="${esc(x.capa || x.logo)}" alt="">` : '<div class="ph"></div>'}<div><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome || 'Sem nome')}</b><div class="meta">${x.principal ? '<span class="tag red">Principal</span>' : ''}${x.destaque ? '<span class="tag">No início</span>' : ''}<span>${esc(x.genero || '')}</span>${x.url ? '' : '<span style="color:#ff8080">sem link</span>'}</div></div><div class="act"><a class="btn sm" href="#canal-${esc(x.id)}">Ver</a><button class="btn sm" data-ed="${t}|${esc(x.id)}">Editar</button><button class="btn sm" data-hl="${t}|${esc(x.id)}">${x.destaque ? 'Tirar do destaque' : 'Destacar no início'}</button>${x.principal ? '' : `${t === 'especial' ? '' : `<button class="btn sm" data-pr="${t}|${esc(x.id)}">Tornar principal</button>`}<button class="btn sm" data-del="${t}|${esc(x.id)}">Apagar</button>`}</div></div>`).join('') || '<div class="empty">Nenhum ainda.</div>'}</div>`).join('');
     ab.querySelectorAll('[data-new]').forEach(b => b.onclick = () => edit(b.dataset.new));
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.ed.split('|'); edit(t, canais(t).find(x => x.id === id)); });
+    ab.querySelectorAll('[data-hl]').forEach(b => b.onclick = async () => { const [t, id] = b.dataset.hl.split('|'); const x = structuredClone(canais(t).find(y => y.id === id)); x.destaque = !x.destaque; if (x.destaque && !x.banner && !x.bannerM && !x.capa) toast('Dica: envie um banner para o destaque ficar bonito'); try { await putCanal(x); toast(x.destaque ? 'Canal em destaque no início' : 'Canal tirado do destaque'); } catch { toast('Erro ao salvar'); } draw(); });
     ab.querySelectorAll('[data-pr]').forEach(b => b.onclick = async () => { const [t, id] = b.dataset.pr.split('|'); try { for (const x of canais(t)) { const was = !!x.principal; x.principal = x.id === id; if (was !== x.principal || x._novo) await putCanal(x); } toast('Canal principal alterado'); } catch (e) { console.error(e); toast('Erro ao salvar'); } draw(); });
     ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar este canal?', async () => { const [t, id] = b.dataset.del.split('|'); try { await flushCanais(t, id); await del('canais', id); toast('Apagado'); } catch { toast('Erro ao apagar'); } draw(); }));
   };
   const edit = (t, orig) => {
     const x = orig ? structuredClone(orig) : { id: uid(), tipo: t, ordem: Date.now(), nome: '', url: '', logo: '', capa: '', banner: '', genero: '', descricao: '', principal: false, destaque: false };
-    ab.innerHTML = `<form class="form" id="kf"><div class="rowh"><h2>${orig ? 'Editar' : 'Adicionar'} ${CHL[t].um}</h2><button type="button" class="btn sm" id="kx" style="margin-left:auto">Voltar</button></div>${CH_FIELDS(x, t)}<label class="chk"><input type="checkbox" id="kH" ${x.destaque ? 'checked' : ''}> Mostrar em destaque no início (usa o banner)</label><div class="btns"><button class="btn red">Salvar</button></div></form>`;
+    ab.innerHTML = `<form class="form" id="kf"><div class="rowh"><h2>${orig ? 'Editar' : 'Adicionar'} ${CHL[t].um}</h2><button type="button" class="btn sm" id="kx" style="margin-left:auto">Voltar</button></div>${CH_FIELDS(x, t)}<label class="chk"><input type="checkbox" id="kH" ${x.destaque ? 'checked' : ''}> Mostrar em destaque no topo da página inicial (pode marcar quantos canais quiser)</label>${t === 'especial' ? '' : `<h3 style="margin:10px 0 0">Programação deste ${CHL[t].curto} <small style="font-weight:400;color:var(--mute)">opcional${x.principal ? '. Se ficar vazia, usa a programação de "Ao vivo e ajustes"' : ''}</small></h3><div id="kGr"></div>`}<div class="btns"><button class="btn red">Salvar</button></div></form>`;
     bindChImages(x);
+    const KG = structuredClone(x.grade || []); const getG = $('#kGr') ? gradeEditor($('#kGr'), KG, true) : () => [];
     $('#kx').onclick = draw;
-    $('#kf').onsubmit = async ev => { ev.preventDefault(); readChFields(x); x.destaque = $('#kH').checked; if (!x.nome) return toast('Preencha o nome'); x.tipo = t; try { await putCanal(x); toast('Salvo'); draw(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
+    $('#kf').onsubmit = async ev => { ev.preventDefault(); readChFields(x); x.destaque = $('#kH').checked; x.grade = getG(); if (!x.nome) return toast('Preencha o nome'); x.tipo = t; try { await putCanal(x); toast('Salvo'); draw(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
     scrollTo(0, 0);
   };
   draw();
@@ -993,8 +1058,8 @@ async function delEnvio(id, list) {
 async function admEnvios() {
   const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando envios…</p>';
   let list = []; try { list = (await loadEnvios()).sort((a, b) => (b.criado || 0) - (a.criado || 0)); } catch (e) { console.error(e); ab.innerHTML = '<div class="empty">Não foi possível carregar os envios.</div>'; return; }
-  ab.innerHTML = `<p style="color:var(--mute)">Canais, rádios e lives especiais enviados pelo público na aba "Enviar canal". Aprovar coloca na plataforma; recusar apaga o envio.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:52px minmax(0,1fr)">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(x.nome)}</b> <span class="tag">${(CHL[x.tipo] || CHL.tv).Um}</span><div class="meta" style="margin:4px 0">${esc(x.genero || '')} · enviado em ${esc(new Date(x.criado || 0).toLocaleDateString('pt-BR'))}</div><div style="font-size:14px">Contato: <b>${esc(x.email)}</b><br>Link: <span style="overflow-wrap:anywhere">${esc(x.url)}</span></div>${x.descricao ? `<p style="color:#ddd;font-size:14px;margin:6px 0 0;white-space:pre-line">${esc(x.descricao)}</p>` : ''}<div class="btns" style="margin-top:10px"><button class="btn red sm" data-ok="${esc(x.id)}">Aprovar e publicar</button><button class="btn sm" data-no="${esc(x.id)}">Recusar</button></div></div></div>`).join('') || '<div class="empty">Nenhum envio por enquanto.</div>'}</div>`;
-  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, logo: '', capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
+  ab.innerHTML = `<p style="color:var(--mute)">Canais, rádios e lives especiais enviados pelo público na aba "Enviar canal". Aprovar coloca na plataforma; recusar apaga o envio.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:52px minmax(0,1fr)">${x.capa ? `<img src="${esc(x.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(x.nome)}</b> <span class="tag">${(CHL[x.tipo] || CHL.tv).Um}</span><div class="meta" style="margin:4px 0">${esc(x.genero || '')} · enviado em ${esc(new Date(x.criado || 0).toLocaleDateString('pt-BR'))}</div><div style="font-size:14px">Contato: <b>${esc(x.email)}</b><br>Link: <span style="overflow-wrap:anywhere">${esc(x.url)}</span></div>${x.descricao ? `<p style="color:#ddd;font-size:14px;margin:6px 0 0;white-space:pre-line">${esc(x.descricao)}</p>` : ''}${x.grade?.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">Programação enviada (${x.grade.length} horários)</summary><div style="font-size:13px;color:#ddd;margin-top:4px">${x.grade.map(g => `${esc(g.inicio)}${g.fim ? '–' + esc(g.fim) : ''} · <b>${esc(g.titulo)}</b> · ${(g.dias || []).map(d => DIAS[d]).join(', ')}`).join('<br>')}</div></details>` : ''}<div class="btns" style="margin-top:10px"><button class="btn red sm" data-ok="${esc(x.id)}">Aprovar e publicar</button><button class="btn sm" data-no="${esc(x.id)}">Recusar</button></div></div></div>`).join('') || '<div class="empty">Nenhum envio por enquanto.</div>'}</div>`;
+  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, logo: '', capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: Array.isArray(x.grade) ? x.grade : [], genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
   ab.querySelectorAll('[data-no]').forEach(b => b.onclick = () => confirmBox('Recusar e apagar este envio?', async () => { await delEnvio(b.dataset.no, list); toast('Envio recusado'); admEnvios(); }));
 }
 
@@ -1069,6 +1134,7 @@ function openChat() {
   }
   if (chat.open) $('#chatI').focus();
 }
+$('#fbk').onclick = () => feedbackBox();
 $('#fab').onclick = openChat; $('#chatX').onclick = openChat;
 $('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { $('#chatI').value = b.textContent; $('#chatF').requestSubmit(); } };
 $('#msgs').addEventListener('click', e => { if (e.target.closest('a') && matchMedia('(max-width:600px)').matches) openChat(); });
