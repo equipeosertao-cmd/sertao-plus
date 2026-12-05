@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sertão Plus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 /* =====================================================================
    CONFIGURAÇÃO — preencha com os dados do seu projeto Firebase.
@@ -23,22 +23,22 @@ window.SERTAO_CONFIG = {
 VOICE: noite de cinema no sertão, confiante e jovem, como um app de streaming de verdade.
 IDEA: a vitrine de uma TV por streaming, com cartazes em fileiras e um palco grande no topo.
 PICTURE: o destaque gigante com a capa do programa, sol do sertão por trás, ao vivo pulsando.
-COLOUR and TYPE: base preto e branco; cada programa ganha o gradiente das cores da sua capa; vermelho só no ao vivo. Anton nos títulos, Archivo no texto.
+COLOUR and TYPE: base preto e branco; cada programa ganha o gradiente das cores da sua capa; vermelho só no ao vivo. Poppins em tudo (pedido do dono): 800 nos títulos, 400/600 no texto.
 LAYOUT: barra fixa, palco, fileiras roláveis de cartazes, barra inferior no celular, assistente flutuante.
 */
 :root{color-scheme:dark;--bg:#0a0a0a;--bg2:#151515;--card:#1e1e1e;--line:#2c2c2c;--ink:#f5f5f5;--mute:#a3a3a3;--red:#e0262b;--acc:#ffffff;--acc-ink:#0a0a0a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
 .hide{display:none!important}
 /* topo */
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px max(4vw,14px);background:linear-gradient(#0a0a0af2,#0a0a0acc);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff10}
-.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Anton,sans-serif;font-size:26px;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Poppins,sans-serif;font-weight:800;font-size:26px;white-space:nowrap}
 .logo b{background:var(--acc);color:var(--acc-ink);font-weight:400;padding:0 5px;border-radius:5px;margin-left:3px}
 .logo img{height:36px;width:auto;max-width:180px;object-fit:contain}
 .logo svg{width:34px;height:34px}
@@ -71,7 +71,7 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg),transparent 40%)}
 .swatch{display:flex;gap:8px;align-items:center}.swatch input[type=color]{width:54px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
 .hero .in{padding:clamp(28px,5vw,72px) max(4vw,14px);max-width:640px}
-.hero h1{font-size:clamp(40px,7vw,78px);margin:10px 0}
+.hero h1{font-size:clamp(34px,5.5vw,64px);margin:10px 0}
 .hero p{color:#ddd5cb;max-width:52ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .dots{display:flex;gap:8px;margin-top:22px}
 .dots button{width:28px;height:5px;border:0;border-radius:3px;background:#ffffff40;padding:0}
@@ -79,7 +79,7 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 .tag{padding:3px 9px;border-radius:6px;background:#ffffff14;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
 .tag.red{background:var(--acc);color:var(--acc-ink)}
-.ci{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:6px;font:800 14px Archivo,sans-serif;color:#fff}
+.ci{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:6px;font:800 14px Poppins,sans-serif;color:#fff}
 .ci.L{background:#00a54f}.ci.r10{background:#0090d0}.ci.r12{background:#f8c411;color:#111}.ci.r14{background:#e67824}.ci.r16{background:#db2827}.ci.r18{background:#000;border:1px solid #555}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:0;font-weight:800;text-decoration:none;background:#ffffff1c;color:var(--ink)}
@@ -100,7 +100,7 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .poster{position:relative;display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:2/3;transition:transform .2s}
 .poster:hover{transform:translateY(-4px)}
 .poster img{width:100%;height:100%;object-fit:cover;display:block}
-.poster .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:Anton,sans-serif;font-size:22px;background:linear-gradient(160deg,#333,#111)}
+.poster .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:Poppins,sans-serif;font-weight:800;font-size:22px;background:linear-gradient(160deg,#333,#111)}
 .poster .ci{position:absolute;top:8px;right:8px;transform:scale(.85)}
 .poster .new{position:absolute;top:8px;left:8px;background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:800;padding:2px 7px;border-radius:5px}
 .poster .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,#000d);font-weight:700;font-size:14px;line-height:1.25}
@@ -116,7 +116,7 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .eps{display:grid;gap:10px}
 .ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left;width:100%}
 .ep.on{border-color:var(--acc);background:#ffffff14}
-.ep .n{font-family:Anton,sans-serif;font-size:24px;color:var(--mute);text-align:center}
+.ep .n{font-family:Poppins,sans-serif;font-weight:800;font-size:24px;color:var(--mute);text-align:center}
 .ep b{display:block}.ep small{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ep .k{font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap}
 /* ao vivo */
@@ -146,6 +146,20 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .grow .dias label{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 .grow input[type=time]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:16px}
 @media(max-width:700px){.grow{grid-template-columns:1fr 1fr}.grow>label:nth-of-type(3),.grow>label:nth-of-type(4){grid-column:1/-1}}
+.live2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:'p a' 's a';gap:18px;align-items:start}.live2>.lp{grid-area:p}.live2>.la{grid-area:a}.live2>.ls{grid-area:s}.live2>.ls:empty{display:none}
+@media(max-width:860px){.live2{grid-template-columns:1fr;grid-template-areas:'p' 'a' 's'}}
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 20px}
+.ltabs a{padding:10px 18px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-weight:800;background:var(--bg2)}
+.ltabs a.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chs{display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left;width:100%}
+.ch.on{border-color:var(--acc);background:#ffffff12}
+.ch .lg{width:52px;height:52px;border-radius:10px;background:#2a2a2a center/contain no-repeat;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:20px}
+.ch b{display:block}.ch small{color:var(--mute)}
+.ch .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+.chrow{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.chrow .lg{width:64px;height:64px;border-radius:10px;background:#2a2a2a center/contain no-repeat;display:grid;place-items:center;font-size:11px;color:var(--mute);cursor:pointer;text-align:center}
+@media(max-width:700px){.chrow{grid-template-columns:64px minmax(0,1fr)}.chrow>*:nth-child(n+3){grid-column:1/-1}}
 .onair{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:6px}
 .onair::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
 /* novidades */
@@ -179,7 +193,7 @@ h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacin
 .msg.ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
 .sug{display:flex;gap:8px;overflow-x:auto;margin-top:8px}
 .sug a{flex:none;width:86px;text-decoration:none;font-size:12px;font-weight:600}
-.sug img,.sug .ph{width:86px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:#2a2a2a;font-family:Anton;font-size:13px;text-align:center;padding:4px}
+.sug img,.sug .ph{width:86px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:#2a2a2a;font-family:Poppins;font-weight:800;font-size:13px;text-align:center;padding:4px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
 .chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 11px;font-size:13px;color:var(--mute)}
 .chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
@@ -212,7 +226,7 @@ textarea{min-height:96px;resize:vertical}
 .coverbox .prev.wide{width:190px;aspect-ratio:16/9}
 .epf{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:var(--bg)}
 .epf .h{display:flex;gap:8px;align-items:center}
-.epf .h b{font-family:Anton;font-size:20px;margin-right:auto}
+.epf .h b{font-family:Poppins;font-weight:800;font-size:20px;margin-right:auto}
 .chk{display:flex;align-items:center;gap:10px;font-weight:600}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 .note{padding:12px 14px;border-radius:12px;background:#ffffff0d;border:1px solid #3a3a3a;color:#ddd;font-size:14px}
@@ -297,7 +311,7 @@ const DEMO = !CFG.firebase;
 const LS = 'sertaoplus-demo-v1';
 
 function seed() {
-  const svg = (t, a, b) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><circle cx="300" cy="170" r="90" fill="#fff" opacity=".18"/><path d="M0 470 Q100 420 200 450 T400 430 V600 H0Z" fill="#0b0a09" opacity=".7"/><text x="30" y="520" font-family="Impact,Anton,sans-serif" font-size="46" fill="#fff">${t}</text></svg>`);
+  const svg = (t, a, b) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><circle cx="300" cy="170" r="90" fill="#fff" opacity=".18"/><path d="M0 470 Q100 420 200 450 T400 430 V600 H0Z" fill="#0b0a09" opacity=".7"/><text x="30" y="520" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="46" fill="#fff">${t}</text></svg>`);
   const ep = (titulo, tipo = 'video', descricao = '') => ({ id: uid(), titulo, tipo, link: '', texto: '', descricao });
   return {
     conteudos: [
@@ -312,7 +326,7 @@ function seed() {
       { id: uid(), tipo:'podcast', titulo:'Papo de Sertão', genero:'Entrevista, Cultura', classificacao:'L', sinopse:'Podcast de conversas com quem faz a cultura do sertão.', capa: svg('PAPO DE SERTÃO', '#4a2b6b', '#120a1a'), criado: Date.now() - 2e7, episodios:[ep('Episódio 1: Forró de raiz', 'audio'), ep('Episódio 2: Vaqueiros', 'audio')] },
       { id: uid(), tipo:'leitura', titulo:'Contos do Sertão', genero:'Literatura, Cultura', classificacao:'L', sinopse:'Pequenas histórias da cultura sertaneja para ler ou ouvir.', capa: svg('CONTOS', '#2b5a5a', '#0a1616'), criado: Date.now() - 8e8, episodios:[{ id: uid(), titulo:'O mandacaru e a chuva', tipo:'texto', link:'', descricao:'', texto:'Quando a chuva demorava, o velho mandacaru da beira da estrada era quem avisava. Florescia de madrugada, branco e silencioso, e quem passava cedo para a roça sabia: o inverno vinha.\n\nEste é um texto de exemplo. No painel de administração você cadastra suas próprias leituras, e qualquer pessoa pode tocar em "Ouvir" para escutar o texto em voz alta.' }] }
     ],
-    config: { grade: { tv: [
+    config: { tvs: [{ id:'tv-principal', nome:'TV O Sertão é Notícia', url:'', logo:'', principal:true }, { id:'tv-2', nome:'Canal Cultura do Sertão', url:'', logo:'', principal:false }], radios: [{ id:'radio-principal', nome:'Rádio O Sertão é Notícia', url:'', logo:'', principal:true }, { id:'radio-2', nome:'Antena Centro FM 104,9', url:'', logo:'', principal:false }], grade: { tv: [
       { inicio:'06:00', fim:'08:00', titulo:'Bom Dia Sertão', descricao:'Notícias e serviço para começar o dia', dias:[1,2,3,4,5], conteudoId:'' },
       { inicio:'08:00', fim:'10:00', titulo:'Energia 104', descricao:'Música e informação ao vivo', dias:[1,2,3,4,5,6], conteudoId:'' },
       { inicio:'10:00', fim:'12:00', titulo:'Sertão em Foco', descricao:'Jornalismo regional', dias:[1,2,3,4,5], conteudoId:'' },
@@ -416,10 +430,10 @@ const ICON = {
 };
 function drawNav(cur) {
   const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['leituras','Leituras'],['novidades','Novidades']];
-  $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
+  $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
   const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['explorar','Explorar','explorar'],['leituras','Leituras','leituras'],['novidades','Novidades','novidades']];
   const isExp = ['explorar','programas','podcasts','series','filmes','especiais'].includes(cur);
-  $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
+  $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
 }
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura' };
 
@@ -431,7 +445,9 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   drawNav(h);
   if (h === 'inicio') viewHome();
-  else if (h === 'ao-vivo') viewLive();
+  else if (h === 'ao-vivo') viewLive('tv');
+  else if (h === 'ao-vivo-radio') viewLive('radio');
+  else if (h === 'ao-vivo-especiais') viewLive('especiais');
   else if (h === 'novidades') viewNews();
   else if (h === 'explorar') viewExplore();
   else if (PLURAL[h]) viewType(PLURAL[h]);
@@ -484,8 +500,8 @@ function viewHome() {
   if (feat.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => show(i + 1), 7000);
 }
 function liveStrip() {
-  const c = DB.config; if (!c.tvUrl && !c.radioUrl) return '';
-  return `<section class="band" style="padding-bottom:0"><a href="#ao-vivo" class="radio" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;text-decoration:none"><span class="onair">AO VIVO</span><span class="disp" style="font-size:26px;flex:1">${esc(c.tvNome)} e ${esc(c.radioNome)}</span><span class="btn sm pri">Assistir e ouvir agora</span></a></section>`;
+  const t = principal('tv'), r = principal('radio'); if (!t?.url && !r?.url) return '';
+  return `<section class="band" style="padding-bottom:0"><a href="#ao-vivo" class="radio" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;text-decoration:none"><span class="onair">AO VIVO</span><span class="disp" style="font-size:26px;flex:1">${esc(t?.nome)} e ${esc(r?.nome)}</span><span class="btn sm pri">Assistir e ouvir agora</span></a></section>`;
 }
 function viewType(t) {
   const items = sorted(DB.conteudos.filter(c => c.tipo === t));
@@ -536,7 +552,7 @@ function schedBlock(canal) {
   return `<div class="sched">${ps.map((x, i) => slotHTML(x, lab(x, i))).join('')}<button class="btn sm" data-grade="${canal}" style="justify-self:start">Ver programação completa</button></div>`;
 }
 function gradeModal(canal) {
-  const nome = canal === 'tv' ? DB.config.tvNome : DB.config.radioNome; let d = new Date().getDay();
+  const nome = principal(canal)?.nome || ''; let d = new Date().getDay();
   const m = document.createElement('div'); m.className = 'modal';
   const draw = () => { const its = gradeDia(canal, d); m.innerHTML = `<div class="box"><div class="rowh"><h2>Programação · ${esc(nome)}</h2><button class="ibtn" data-x style="margin-left:auto" aria-label="Fechar">✕</button></div><div class="gtab">${DIAS_L.map((n, k) => `<button data-d="${k}" class="${k === d ? 'on' : ''}">${n}</button>`).join('')}</div><div class="sched">${its.map(x => slotHTML({ ...x, agora: k0(x) }, '')).join('') || '<p style="color:var(--mute)">Sem programação cadastrada para este dia.</p>'}</div></div>`; };
   const k0 = x => { const n = new Date(); if (n.getDay() !== d) return false; const mm = n.getHours() * 60 + n.getMinutes(); const i = toMin(x.inicio), f = toMin(x.fim) || 1440; return i <= mm && mm < (f <= i ? f + 1440 : f); };
@@ -544,22 +560,44 @@ function gradeModal(canal) {
   draw(); document.body.append(m);
 }
 
-function viewLive() {
-  const c = DB.config;
-  app.innerHTML = `<section class="band"><div class="rowh"><h1 style="font-size:clamp(34px,5vw,54px)">Ao vivo</h1><span class="onair">NO AR</span></div>
-  <div class="live"><div><div class="player" id="tvp">${c.tvUrl ? '' : '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link da TV ainda não foi cadastrado no painel.</div>'}</div><h2 style="font-size:30px">${esc(c.tvNome)}</h2>${schedBlock('tv')}</div>
-  <aside class="radio"><span class="onair">AO VIVO</span><h3>${esc(c.radioNome)}</h3><p style="color:#ddd5cb;margin:0">Ouça a web rádio enquanto navega.</p><div class="eq" id="eq">${'<i></i>'.repeat(14)}</div>${c.radioUrl ? `<audio id="rad" preload="none" src="${esc(c.radioUrl)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Ouvir rádio</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link da rádio ainda não foi cadastrado no painel.</p>'}${schedBlock('radio')}</aside></div></section>${rail('Especiais e transmissões', sorted(DB.conteudos.filter(x => x.tipo === 'especial')), 'especiais')}`;
-  if (c.tvUrl) mountTV($('#tvp'), c.tvUrl);
-  app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
-  const a = $('#rad');
-  if (a && /\.m3u8(\?|$)/i.test(c.radioUrl) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(c.radioUrl); hls.attachMedia(a); }
-  if (a) {
-    const b = $('#radB');
-    b.onclick = async () => { try { if (a.paused) { await a.play(); } else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
-    a.onplay = () => { b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
-    a.onpause = () => { b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
-    $('#vol').oninput = e => a.volume = +e.target.value;
+/* ---------- canais ao vivo ---------- */
+function canais(tipo) {
+  const c = DB.config, k = tipo === 'tv' ? 'tvs' : 'radios';
+  if (!Array.isArray(c[k])) c[k] = [{ id: tipo + '-principal', nome: tipo === 'tv' ? (c.tvNome || 'TV O Sertão é Notícia') : (c.radioNome || 'Rádio O Sertão é Notícia'), url: tipo === 'tv' ? (c.tvUrl || '') : (c.radioUrl || ''), logo: '', principal: true }];
+  return c[k];
+}
+const principal = tipo => { const l = canais(tipo); return l.find(x => x.principal) || l[0]; };
+const chLogo = x => x.logo ? `<span class="lg" style="background-image:url('${esc(x.logo)}')"></span>` : `<span class="lg">${esc((x.nome || '?').trim()[0] || '?')}</span>`;
+const sel = { tv: null, radio: null };
+function viewLive(sub = 'tv') {
+  const tabs = [['ao-vivo', 'TV', 'tv'], ['ao-vivo-radio', 'Rádio', 'radio'], ['ao-vivo-especiais', 'Especiais', 'especiais']];
+  const head = `<div class="rowh"><h1 style="font-size:clamp(34px,5vw,54px)">Ao vivo</h1><span class="onair">NO AR</span></div><nav class="ltabs" aria-label="Ao vivo">${tabs.map(([h, t, k]) => `<a href="#${h}" class="${k === sub ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
+  if (sub === 'especiais') {
+    const its = sorted(DB.conteudos.filter(x => x.tipo === 'especial'));
+    app.innerHTML = `<section class="band">${head}<div class="grid">${its.map(poster).join('') || '<div class="empty">Nenhum especial cadastrado ainda.</div>'}</div></section>`;
+    return;
   }
+  const list = canais(sub).filter(x => x.nome || x.url); const p = principal(sub);
+  let cur = list.find(x => x.id === sel[sub]) || p;
+  const side = l => `<div class="chs">${l.map(x => `<button class="ch ${x.id === cur?.id ? 'on' : ''}" data-ch="${esc(x.id)}">${chLogo(x)}<span><b>${esc(x.nome)}</b><small>${x.principal ? 'Canal principal' : sub === 'tv' ? 'Canal de TV' : 'Rádio'}</small></span><span class="dot" aria-label="ao vivo"></span></button>`).join('')}</div>`;
+  if (sub === 'tv') {
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span></div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || 'TV')}</h2></div><div class="ls">${cur?.principal ? schedBlock('tv') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Canais de TV</h3>${side(list)}</aside></div></section>`;
+    if (cur?.url) mountTV($('#tvp'), cur.url); else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
+  } else {
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(list)}</aside></div></section>`;
+    const a = $('#rad');
+    if (a && /\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); }
+    if (a) {
+      const b = $('#radB');
+      b.onclick = async () => { try { if (a.paused) await a.play(); else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
+      a.onplay = () => { b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
+      a.onpause = () => { b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
+      $('#vol').oninput = e => a.volume = +e.target.value;
+      if (sel.autoplay) { sel.autoplay = false; a.play().catch(() => {}); }
+    }
+  }
+  app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
+  app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { cleanup(); sel[sub] = b.dataset.ch; if (sub === 'radio') sel.autoplay = true; viewLive(sub); if (matchMedia('(max-width:860px)').matches) scrollTo({ top: 0, behavior: 'smooth' }); });
 }
 function mountTV(box, url) {
   url = srcFromEmbed(url);
@@ -742,13 +780,19 @@ function admNews() {
 }
 function admLive() {
   const c = DB.config, ab = $('#ab');
-  ab.innerHTML = `<form class="form" id="lf"><h2>Web TV</h2><div class="f2"><label>Nome da TV<input type="text" id="tN" value="${esc(c.tvNome)}"></label><label>Link da transmissão <small>link .m3u8 (ou link de live do YouTube)</small><input type="text" id="tU" value="${esc(c.tvUrl)}" placeholder="https://…/playlist.m3u8"></label></div><p class="note">O navegador não toca RTMP diretamente. Use aqui o link M3U8 da sua TV; o RTMP continua servindo para você transmitir.</p>
-  <h2>Web rádio</h2><div class="f2"><label>Nome da rádio<input type="text" id="rN" value="${esc(c.radioNome)}"></label><label>Link do áudio da rádio <small>link direto do stream (mp3/aac ou .m3u8)</small><input type="text" id="rU" value="${esc(c.radioUrl)}" placeholder="https://…/stream"></label></div>
-  <h2>Programação da TV</h2><div id="gTv" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="tv" style="justify-self:start">+ Adicionar horário na TV</button>
-  <h2>Programação da rádio</h2><div id="gRadio" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="radio" style="justify-self:start">+ Adicionar horário na rádio</button>
+  ab.innerHTML = `<form class="form" id="lf"><h2>Canais de TV</h2><p style="color:var(--mute);margin:0">Marque qual é o canal principal: ele fica em destaque e mostra a programação. Toque no quadrado para enviar a logo.</p><div id="cTv" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addc="tv" style="justify-self:start">+ Adicionar canal de TV</button><p class="note">Link da TV: use o .m3u8 (ou um link de live do YouTube). O navegador não toca RTMP; o RTMP continua servindo para você transmitir.</p>
+  <h2>Rádios</h2><div id="cRadio" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addc="radio" style="justify-self:start">+ Adicionar rádio</button><p class="note">Link da rádio: o endereço direto do stream (mp3, aac ou .m3u8), começando com https://.</p>
+  <h2>Programação da TV principal</h2><div id="gTv" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="tv" style="justify-self:start">+ Adicionar horário na TV</button>
+  <h2>Programação da rádio principal</h2><div id="gRadio" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="radio" style="justify-self:start">+ Adicionar horário na rádio</button>
   <h2>Assistente de IA</h2><label>Modelo do Gemini <small>só troque se o Google aposentar o atual</small><input type="text" id="mI" value="${esc(c.modeloIA)}"></label>
   <div class="btns"><button class="btn red">Salvar ajustes</button></div></form>
   <h2 style="margin-top:30px">Cópia de segurança</h2><p style="color:var(--mute)">Copie todo o catálogo em texto para guardar ou mudar de lugar.</p><div class="btns"><button class="btn" id="bk">Copiar catálogo</button>${DEMO ? '<button class="btn" id="rs">Restaurar exemplos</button>' : ''}</div>`;
+  const C = { tv: structuredClone(canais('tv')), radio: structuredClone(canais('radio')) };
+  const cRow = (x, k, tipo) => `<div class="chrow" data-k="${k}" data-t="${tipo}"><label class="lg" style="${x.logo ? `background-image:url('${esc(x.logo)}')` : ''}">${x.logo ? '' : 'Logo'}<input type="file" accept="image/*" data-logo hidden></label><label>Nome<input type="text" data-c="nome" value="${esc(x.nome)}"></label><label>Link<input type="text" data-c="url" value="${esc(x.url)}" placeholder="https://"></label><label class="chk" style="font-size:13px"><input type="radio" name="pr-${tipo}" data-pr ${x.principal ? 'checked' : ''}> Principal</label><button type="button" class="btn sm" data-rmc>Remover</button></div>`;
+  const syncC = () => { for (const t of ['tv', 'radio']) ab.querySelectorAll(`.chrow[data-t="${t}"]`).forEach(r => { const x = C[t][+r.dataset.k]; r.querySelectorAll('[data-c]').forEach(i => x[i.dataset.c] = i.value.trim()); x.principal = r.querySelector('[data-pr]').checked; }); };
+  const drawC = () => { for (const [t, id] of [['tv', '#cTv'], ['radio', '#cRadio']]) { if (C[t].length && !C[t].some(x => x.principal)) C[t][0].principal = true; $(id).innerHTML = C[t].map((x, k) => cRow(x, k, t)).join('') || '<p style="color:var(--mute);margin:0">Nenhum canal ainda.</p>'; } };
+  drawC();
+  ab.addEventListener('change', async e => { const f = e.target.closest('[data-logo]'); if (!f || !f.files[0]) return; const r = f.closest('.chrow'); syncC(); C[r.dataset.t][+r.dataset.k].logo = await readImage(f.files[0], 240, 240, 'image/png'); drawC(); });
   const G = structuredClone(c.grade || { tv: [], radio: [] }); G.tv ||= []; G.radio ||= [];
   const opts = sorted(DB.conteudos).map(x => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('');
   const gRow = (x, k) => `<div class="grow" data-k="${k}"><label>Início<input type="time" data-g="inicio" value="${esc(x.inicio)}"></label><label>Fim<input type="time" data-g="fim" value="${esc(x.fim)}"></label><label>Programa<input type="text" data-g="titulo" value="${esc(x.titulo)}"></label><label>Ligar a um conteúdo <small>opcional</small><select data-g="conteudoId"><option value="">Nenhum</option>${opts}</select></label><button type="button" class="btn sm" data-rmg>Remover</button><label style="grid-column:1/-1">Descrição <small>opcional</small><input type="text" data-g="descricao" value="${esc(x.descricao || '')}"></label><div class="dias">${DIAS.map((n, i) => `<label><input type="checkbox" data-dia="${i}" ${(x.dias || []).includes(i) ? 'checked' : ''}>${n}</label>`).join('')}<button type="button" class="btn sm" data-todos>Todos os dias</button><button type="button" class="btn sm" data-uteis>Seg a Sex</button></div></div>`;
@@ -756,13 +800,15 @@ function admLive() {
   const drawG = () => { for (const [canal, id] of [['tv', '#gTv'], ['radio', '#gRadio']]) { G[canal].sort((a, b) => toMin(a.inicio) - toMin(b.inicio)); $(id).innerHTML = G[canal].map(gRow).join('') || '<p style="color:var(--mute);margin:0">Nenhum horário ainda.</p>'; $(id).querySelectorAll('.grow').forEach(r => r.querySelector('[data-g="conteudoId"]').value = G[canal][+r.dataset.k].conteudoId || ''); } };
   drawG();
   ab.onclick = e => {
+    const ac = e.target.closest('[data-addc]'); if (ac) { syncC(); C[ac.dataset.addc].push({ id: uid(), nome: '', url: '', logo: '', principal: !C[ac.dataset.addc].length }); drawC(); return; }
+    const rc = e.target.closest('[data-rmc]'); if (rc) { syncC(); const r = rc.closest('.chrow'); C[r.dataset.t].splice(+r.dataset.k, 1); drawC(); return; }
     const add = e.target.closest('[data-addg]'); if (add) { syncG(); G[add.dataset.addg].push({ inicio: '', fim: '', titulo: '', descricao: '', conteudoId: '', dias: [1, 2, 3, 4, 5] }); drawG(); return; }
     const r = e.target.closest('.grow'); if (!r) return; const canal = r.closest('#gTv') ? 'tv' : 'radio';
     if (e.target.closest('[data-rmg]')) { syncG(); G[canal].splice(+r.dataset.k, 1); drawG(); }
     if (e.target.closest('[data-todos]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = true);
     if (e.target.closest('[data-uteis]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = +i.dataset.dia >= 1 && +i.dataset.dia <= 5);
   };
-  $('#lf').onsubmit = async ev => { ev.preventDefault(); syncG(); c.grade = G; Object.assign(c, { tvNome: $('#tN').value.trim(), tvUrl: $('#tU').value.trim(), radioNome: $('#rN').value.trim(), radioUrl: $('#rU').value.trim(), modeloIA: $('#mI').value.trim() || c.modeloIA }); try { await saveConfig(); toast('Ajustes salvos'); } catch { toast('Erro ao salvar'); } };
+  $('#lf').onsubmit = async ev => { ev.preventDefault(); syncG(); syncC(); c.grade = G; c.tvs = C.tv.filter(x => x.nome || x.url); c.radios = C.radio.filter(x => x.nome || x.url); Object.assign(c, { modeloIA: $('#mI').value.trim() || c.modeloIA }); try { await saveConfig(); toast('Ajustes salvos'); } catch { toast('Erro ao salvar'); } };
   $('#bk').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ conteudos: DB.conteudos, novidades: DB.novidades, config: DB.config })); toast('Catálogo copiado'); } catch { toast('Não foi possível copiar'); } };
   if ($('#rs')) $('#rs').onclick = () => confirmBox('Apagar tudo deste navegador e voltar aos exemplos?', async () => { try { localStorage.removeItem(LS); } catch {} await loadAll(); toast('Exemplos restaurados'); viewAdmin(); });
 }
@@ -792,11 +838,12 @@ const SYS = () => `Você é o Assistente do ${DB.config.nome || 'Sertão Plus'},
 Só recomende títulos do catálogo abaixo. Para cada título recomendado, escreva a marca [[id]] com o id exato, que vira um botão. Se pedirem a TV ou a rádio, escreva [[ao-vivo]]. Respeite a classificação indicativa se a pessoa mencionar idade ou crianças. Se não houver nada adequado, diga com sinceridade e sugira o mais próximo.
 CATÁLOGO:
 ${catalogText() || '(vazio)'}
-AO VIVO: TV "${DB.config.tvNome}" e rádio "${DB.config.radioNome}".`;
+AO VIVO (aba Ao vivo, com subabas TV, Rádio e Especiais): canais de TV: ${canais('tv').map(x => x.nome).join(', ')}; rádios: ${canais('radio').map(x => x.nome).join(', ')}. Para a TV escreva [[ao-vivo]], para rádio [[ao-vivo-radio]].`;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function localAnswer(q) {
   const t = norm(q);
-  if (/(ao vivo|tv|radio|live|transmiss)/.test(t)) return 'A web TV e a web rádio estão juntinhas na aba Ao vivo. É só tocar aqui: [[ao-vivo]]';
+  if (/radio/.test(t)) return 'As rádios estão na aba Ao vivo, em Rádio. É só tocar aqui: [[ao-vivo-radio]]';
+  if (/(ao vivo|tv|live|transmiss|canal)/.test(t)) return 'Os canais de TV estão na aba Ao vivo. É só tocar aqui: [[ao-vivo]]';
   const words = t.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !['quero','assistir','ver','ouvir','algo','alguma','coisa','tem','voce','pra','para','sobre','uma','um','com','que','mim','gostaria','recomenda','indica'].includes(w));
   const typeHit = Object.entries(TIPOS).find(([k, v]) => t.includes(norm(v.um)) || t.includes(norm(v.nome)) || (k === 'leitura' && /\bler\b|leitur/.test(t)));
   const scored = DB.conteudos.map(c => { const hay = norm([c.titulo, c.genero, c.sinopse, TIPOS[c.tipo]?.um].join(' ')); let s = words.reduce((a, w) => a + (hay.includes(w.slice(0, Math.max(4, w.length - 2))) ? (norm(c.genero).includes(w.slice(0, 4)) ? 3 : 1) : 0), 0); if (typeHit && c.tipo === typeHit[0]) s += 3; if (/crian|famil|livre/.test(t) && c.classificacao === 'L') s += 2; return [s, c]; }).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, 4);
@@ -823,7 +870,7 @@ function renderMsg(text, who) {
   box.textContent = String(text).replace(/\[\[([\w~-]+)\]\]/g, (_, id) => { ids.push(id); return ''; }).replace(/\*\*/g, '').trim();
   if (ids.length) {
     const s = document.createElement('div'); s.className = 'sug';
-    s.innerHTML = ids.map(id => { if (id === 'ao-vivo') return `<a href="#ao-vivo"><div class="ph">AO VIVO</div>TV e rádio</a>`; const c = DB.conteudos.find(x => x.id === id); return c ? `<a href="#c-${esc(c.id)}">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : `<div class="ph">${esc(c.titulo)}</div>`}${esc(c.titulo)}</a>` : ''; }).join('');
+    s.innerHTML = ids.map(id => { if (id === 'ao-vivo') return `<a href="#ao-vivo"><div class="ph">AO VIVO</div>TV ao vivo</a>`; if (id === 'ao-vivo-radio') return `<a href="#ao-vivo-radio"><div class="ph">RÁDIO</div>Rádio ao vivo</a>`; const c = DB.conteudos.find(x => x.id === id); return c ? `<a href="#c-${esc(c.id)}">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : `<div class="ph">${esc(c.titulo)}</div>`}${esc(c.titulo)}</a>` : ''; }).join('');
     box.append(s);
   }
   $('#msgs').append(box); $('#msgs').scrollTop = 1e6;
