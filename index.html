@@ -735,21 +735,30 @@ function mountTV(box, url) {
   else if (window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) box.insertAdjacentHTML('beforeend', '<div class="note" style="position:absolute;left:10px;right:10px;bottom:10px">Sinal indisponível no momento. Tente novamente em instantes.</div>'); }); }
   else box.innerHTML = '<div class="empty">Seu navegador não toca esta transmissão.</div>';
 }
+const TEMP = t => ['serie', 'programa', 'podcast', 'leitura'].includes(t);
+const tNum = e => Math.max(1, Math.round(+e?.temporada) || 1);
+const seasons = c => [...new Set((c.episodios || []).map(tNum))].sort((a, b) => a - b);
 function viewItem(id) {
   const c = DB.conteudos.find(x => x.id === id);
   if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
   const eps = c.episodios || [];
   const epKind = e => e.tipo === 'audio' ? 'Ouvir' : e.tipo === 'texto' ? 'Ler' : 'Assistir';
-  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span></div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${epKind(eps[0])}${eps.length > 1 ? ' o 1º' : ''}</button></div>` : ''}</div></div></section>
-  ${adSlot('conteudo')}<section class="band" id="watch"><div id="stage"></div>${eps.length ? `<div class="rowh"><h2>${esc(TIPOS[c.tipo]?.ep || 'Episódios')} disponíveis</h2></div><div class="eps">${eps.map((e, k) => `<button class="ep" data-ep="${k}"><span class="n">${k + 1}</span><span><b>${esc(e.titulo || 'Episódio ' + (k + 1))}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span><span class="k">${epKind(e)}</span></button>`).join('')}</div>` : '<div class="empty">Os episódios deste título ainda não foram cadastrados.</div>'}</section>
+  const temps = TEMP(c.tipo) ? seasons(c) : [];
+  const multi = temps.length > 1;
+  let tsel = temps[0] || 1;
+  const epList = () => { let n = 0; return eps.map((e, k) => (!multi || tNum(e) === tsel) ? `<button class="ep" data-ep="${k}"><span class="n">${++n}</span><span><b>${esc(e.titulo || 'Episódio ' + n)}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span><span class="k">${epKind(e)}</span></button>` : '').join(''); };
+  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span>${temps.length ? `<span>${temps.length} temporada${multi ? 's' : ''}</span>` : ''}</div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${epKind(eps[0])}${eps.length > 1 ? ' o 1º' : ''}</button></div>` : ''}</div></div></section>
+  ${adSlot('conteudo')}<section class="band" id="watch"><div id="stage"></div>${eps.length ? `<div class="rowh"><h2>${esc(TIPOS[c.tipo]?.ep || 'Episódios')} disponíveis</h2></div>${multi ? `<div class="gchips" id="tch">${temps.map(t => `<button type="button" class="${t === tsel ? 'on' : ''}" data-t="${t}">${t}ª temporada</button>`).join('')}</div>` : ''}<div class="eps" id="epl">${epList()}</div>` : '<div class="empty">Os episódios deste título ainda não foram cadastrados.</div>'}</section>
   ${rail('Você também pode gostar', DB.conteudos.filter(x => x.id !== c.id && (x.tipo === c.tipo || String(x.genero).split(',').some(g => g.trim() && String(c.genero).includes(g.trim())))).slice(0, 12))}`;
-  app.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => play(c, +b.dataset.ep)));
+  app.querySelectorAll('#cg [data-ep]').forEach(b => b.addEventListener('click', () => play(c, +b.dataset.ep)));
+  $('#epl')?.addEventListener('click', ev => { const b = ev.target.closest('[data-ep]'); if (b) play(c, +b.dataset.ep); });
+  $('#tch')?.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (!b) return; tsel = +b.dataset.t; $('#tch').querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); $('#epl').innerHTML = epList(); });
   if (c.cores) paintGrad($('#cg'), c.cores); else coverColors(c.capa).then(k => paintGrad($('#cg'), k));
 }
 function play(c, k) {
   const e = c.episodios[k]; if (!e) return;
   if (e.tipo === 'texto') { location.hash = `ler-${c.id}~${k}`; return; }
-  document.querySelectorAll('.ep').forEach((b, j) => b.classList.toggle('on', j === k));
+  document.querySelectorAll('.ep').forEach(b => b.classList.toggle('on', +b.dataset.ep === k));
   const st = $('#stage'); const url = embedUrl(e);
   if (!url) { st.innerHTML = '<div class="note" style="margin-bottom:18px">O link deste episódio ainda não foi cadastrado.</div>'; }
   else if (e.tipo === 'audio') {
@@ -820,7 +829,7 @@ function admList() {
   let filt = '';
   const draw = () => {
     const items = sorted(DB.conteudos).filter(c => !filt || c.tipo === filt);
-    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${DB.conteudos.length})</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${DB.conteudos.length})</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(c.capa)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
     $('#add').onclick = () => editor();
     $('#flt').onchange = e => { filt = e.target.value; draw(); };
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editor(DB.conteudos.find(c => c.id === b.dataset.ed)));
@@ -882,7 +891,7 @@ function editor(orig) {
   const ab = $('#ab');
   const defTipo = () => c.tipo === 'leitura' ? 'texto' : c.tipo === 'podcast' ? 'audio' : 'video';
   const epForm = (e, k) => `<div class="epf" data-k="${k}"><div class="h"><b>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo' : TIPOS[c.tipo].ep.replace(/s$/, ''))} ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Descer">↓</button><button type="button" class="btn sm" data-rm aria-label="Remover">Remover</button></div>
-    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label><label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio (Sua Música)</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
+    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio (Sua Música)</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
     <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'No Sua Música, use Compartilhar › Incorporar e cole aqui o código inteiro (começa com &lt;iframe). Assim o áudio toca dentro da plataforma.' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
     <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
     <label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label></div>`;
@@ -901,12 +910,12 @@ function editor(orig) {
     const sync = () => {
       c.titulo = $('#fT').value.trim(); c.genero = $('#fG').value.trim(); c.selo = $('#fS').value.trim(); c.sinopse = $('#fY').value; c.destaque = $('#fD').checked;
       const u = $('#fCu').value.trim(); if (u) c.capa = u;
-      ab.querySelectorAll('.epf').forEach(f => { const e = c.episodios[+f.dataset.k]; f.querySelectorAll('[data-f]').forEach(i => e[i.dataset.f] = i.value); });
+      ab.querySelectorAll('.epf').forEach(f => { const e = c.episodios[+f.dataset.k]; f.querySelectorAll('[data-f]').forEach(i => e[i.dataset.f] = i.dataset.f === 'temporada' ? Math.max(1, Math.round(+i.value) || 1) : i.value); });
     };
     $('#back').onclick = $('#cx').onclick = () => admList();
     ab.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { sync(); c.tipo = b.dataset.tp; draw(); });
     ab.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { sync(); c.classificacao = b.dataset.r; draw(); });
-    $('#addEp').onclick = () => { sync(); c.episodios.push({ id: uid(), titulo: '', tipo: defTipo(), link: '', texto: '', descricao: '' }); draw(); ab.querySelector('.epf:last-of-type input')?.focus(); };
+    $('#addEp').onclick = () => { sync(); c.episodios.push({ id: uid(), titulo: '', tipo: defTipo(), link: '', texto: '', descricao: '', temporada: tNum(c.episodios[c.episodios.length - 1] || {}) }); draw(); ab.querySelector('.epf:last-of-type input')?.focus(); };
     $('#eps').onclick = e => {
       const f = e.target.closest('.epf'); if (!f) return; const k = +f.dataset.k;
       if (e.target.closest('[data-rm]')) { sync(); c.episodios.splice(k, 1); draw(); }
