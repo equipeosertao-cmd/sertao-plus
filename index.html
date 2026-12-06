@@ -256,7 +256,6 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   <nav class="nav" id="nav"></nav>
   <div class="sp"></div>
   <label class="search" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar títulos"></label>
-  <a class="ibtn" href="#admin" title="Painel de administração" aria-label="Painel de administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
 </header>
 
 <main id="app"><div class="band"><p style="color:var(--mute)">Carregando o QuiPlus…</p></div></main>
@@ -444,9 +443,9 @@ const ICON = {
   leituras:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>'
 };
 function drawNav(cur) {
-  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['leituras','Leituras'],['novidades','Novidades'],['enviar','Enviar canal']];
+  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['leituras','Leituras'],['enviar','Enviar canal']];
   $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
-  const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['explorar','Explorar','explorar'],['leituras','Leituras','leituras'],['novidades','Novidades','novidades']];
+  const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['explorar','Explorar','explorar'],['leituras','Leituras','leituras']];
   const isExp = ['explorar','programas','podcasts','series','filmes','especiais'].includes(cur);
   $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
 }
@@ -465,7 +464,7 @@ function route() {
   else if (h === 'ao-vivo-especiais') viewLive('especiais');
   else if (h.startsWith('canal-')) viewCanal(h.slice(6));
   else if (h === 'enviar' || h.startsWith('enviar~')) viewEnviar(h.split('~')[1]);
-  else if (h === 'novidades') viewNews();
+  else if (h === 'novidades') { location.replace('#inicio'); return; }
   else if (h === 'explorar') viewExplore();
   else if (PLURAL[h]) viewType(PLURAL[h]);
   else if (h.startsWith('c-')) viewItem(h.slice(2));
@@ -512,7 +511,7 @@ function viewHome() {
   const usedAds = new Set();
   let rows = chs.length ? `<section class="band"><div class="rowh"><h2>Ao vivo agora</h2><a href="#ao-vivo">Ver todos</a></div><div class="rail">${chs.map(chCard).join('')}</div></section>` : '';
   rows += adSlot('inicio', usedAds);
-  rows += rail('Novidades na plataforma', all.slice(0, 12));
+  rows += rail('Lançamentos', all.slice(0, 12));
   for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
   rows += adSlot('inicio', usedAds);
   for (const g of genres()) { const its = all.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())); if (its.length >= 2) rows += rail(g, its); }
@@ -800,9 +799,33 @@ function viewRead(key) {
 
 /* ---------- painel de administração ---------- */
 let admTab = 'conteudos';
-function viewAdmin() {
+async function isAdmin() {
+  try { await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, 'feedback'), FB.fs.limit(1))); return true; }
+  catch (e) { return false; }
+}
+async function admAccess() {
+  const ab = $('#ab');
+  if (DEMO) { ab.innerHTML = '<p class="note">No modo demonstração não há controle de acesso.</p>'; return; }
+  ab.innerHTML = '<p style="color:var(--mute)">Carregando…</p>';
+  let list = [];
+  try { list = (await FB.fs.getDocs(FB.fs.collection(FB.db, 'admins'))).docs.map(d => d.id); } catch (e) { ab.innerHTML = '<div class="empty">Não foi possível carregar a lista de acesso.</div>'; return; }
+  ab.innerHTML = `<p style="color:var(--mute);margin-top:0">O painel só abre para o e-mail do dono da plataforma e para os e-mails desta lista. Qualquer outra conta que tentar entrar é desconectada na hora. O link do painel é este endereço terminado em <b>#admin</b>; ele não aparece em nenhum lugar do site.</p>
+  <form class="form" id="axf" style="max-width:560px"><label>Autorizar outro e-mail (conta Google)<input type="email" id="axE" required placeholder="nome@gmail.com"></label><button class="btn red">Autorizar</button></form>
+  <div class="list" style="margin-top:16px">${list.map(e => `<div class="li"><div><b>${esc(e)}</b></div><div class="act"><button class="btn sm" data-rm="${esc(e)}">Remover acesso</button></div></div>`).join('') || '<div class="empty">Nenhum e-mail extra autorizado. Só você entra no painel.</div>'}</div>`;
+  $('#axf').onsubmit = async ev => { ev.preventDefault(); const em = $('#axE').value.trim().toLowerCase(); if (!em) return; try { await FB.fs.setDoc(FB.fs.doc(FB.db, 'admins', em), { criado: Date.now() }); toast('Acesso liberado para ' + em); admAccess(); } catch { toast('Erro ao salvar'); } };
+  ab.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => confirmBox('Tirar o acesso de ' + b.dataset.rm + '?', async () => { await FB.fs.deleteDoc(FB.fs.doc(FB.db, 'admins', b.dataset.rm)); admAccess(); }));
+}
+async function viewAdmin() {
   let ss = {}; try { ss = sessionStorage; } catch {}
   const logged = DEMO ? (ss.getItem?.('sp-adm') === '1' || window.__adm) : !!FB?.user;
+  if (logged && !DEMO) {
+    if (FB.okUid !== FB.user.uid) {
+      app.innerHTML = '<section class="band"><p style="color:var(--mute)">Verificando acesso…</p></section>';
+      const ok = await isAdmin();
+      if (!ok) { const em = FB.user.email || ''; await FB.au.signOut(FB.auth); app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:440px"><h1 style="font-size:34px">Sem acesso</h1><p style="color:var(--mute)">A conta ${esc(em)} não tem permissão para usar o painel. Só os e-mails autorizados pelo dono da plataforma entram aqui.</p><a class="btn" href="#inicio">Voltar ao início</a></div></section>`; return; }
+      FB.okUid = FB.user.uid; if (location.hash !== '#admin') return;
+    }
+  }
   if (!logged) {
     app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:420px"><h1 style="font-size:38px">Painel do QuiPlus</h1><p style="color:var(--mute)">Área exclusiva da administração.</p>${DEMO ? '<p class="note">Modo demonstração: clique em Entrar, sem senha. Depois de ligar o Firebase, o acesso passa a exigir seu e-mail e senha.</p>' : ''}<form class="form" id="lg">${DEMO ? '<button class="btn red">Entrar</button>' : '<button type="button" class="btn red" id="lgG">Entrar com Google</button><details><summary style="cursor:pointer;color:var(--mute)">Entrar com e-mail e senha</summary><div class="form" style="margin-top:10px"><label>E-mail<input type="email" id="lgE" autocomplete="username"></label><label>Senha<input type="password" id="lgP" autocomplete="current-password"></label><button class="btn">Entrar</button></div></details>'}<p id="lgErr" style="color:#ff8080;margin:0"></p></form></div></section>`;
     $('#lg').onsubmit = async ev => {
@@ -818,10 +841,10 @@ function viewAdmin() {
     return;
   }
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
-  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['feedback','Mensagens'],['novidades','Novidades'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar'],['acesso','Acesso ao painel']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
-  ({ conteudos: admList, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand })[admTab]();
+  (({ conteudos: admList, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand, acesso: admAccess })[admTab] || admList)();
 }
 function admList() {
   const ab = $('#ab');
