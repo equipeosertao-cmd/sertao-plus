@@ -540,7 +540,7 @@ function viewHome() {
   for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
   rows += adSlot('inicio', usedAds);
   for (const g of genres()) { const its = all.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())); if (its.length >= 2) rows += rail(g, its, its.length > RAIL_MAX ? 'genero~' + encodeURIComponent(g) : ''); }
-  app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${liveStrip()}${rows}`;
+  app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${rows}`;
   const hero = $('#hero');
   const show = k => { i = (k + feat.length) % feat.length; hero.innerHTML = heroHTML(feat[i]); };
   hero.addEventListener('click', e => { const d = e.target.closest('[data-k]'); if (d) { show(+d.dataset.k); clearInterval(heroTimer); } });
