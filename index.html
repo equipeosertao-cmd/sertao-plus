@@ -540,7 +540,7 @@ function viewHome() {
   for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
   rows += adSlot('inicio', usedAds);
   for (const g of genres()) { const its = all.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())); if (its.length >= 2) rows += rail(g, its, its.length > RAIL_MAX ? 'genero~' + encodeURIComponent(g) : ''); }
-  app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${rows}`;
+  app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${DB.config.faixaAoVivo ? liveStrip() : ''}${rows}`;
   const hero = $('#hero');
   const show = k => { i = (k + feat.length) % feat.length; hero.innerHTML = heroHTML(feat[i]); };
   hero.addEventListener('click', e => { const d = e.target.closest('[data-k]'); if (d) { show(+d.dataset.k); clearInterval(heroTimer); } });
@@ -1042,6 +1042,7 @@ function admAds() {
 function admLive() {
   const c = DB.config, ab = $('#ab');
   ab.innerHTML = `<form class="form" id="lf"><p class="note">Os canais de TV e as rádios agora ficam na aba Canais.</p>
+  <label class="chk"><input type="checkbox" id="fAv" ${c.faixaAoVivo ? 'checked' : ''}> Mostrar a faixa “Ao vivo” (TV e rádio principais) na página inicial</label>
   <h2>Programação da TV principal</h2><div id="gTv" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="tv" style="justify-self:start">+ Adicionar horário na TV</button>
   <h2>Programação da rádio principal</h2><div id="gRadio" style="display:grid;gap:8px"></div><button type="button" class="btn sm" data-addg="radio" style="justify-self:start">+ Adicionar horário na rádio</button>
   <h2>Assistente de IA</h2><label>Modelo do Gemini <small>só troque se o Google aposentar o atual</small><input type="text" id="mI" value="${esc(c.modeloIA)}"></label>
@@ -1060,7 +1061,7 @@ function admLive() {
     if (e.target.closest('[data-todos]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = true);
     if (e.target.closest('[data-uteis]')) r.querySelectorAll('[data-dia]').forEach(i => i.checked = +i.dataset.dia >= 1 && +i.dataset.dia <= 5);
   };
-  $('#lf').onsubmit = async ev => { ev.preventDefault(); syncG(); c.grade = G; Object.assign(c, { modeloIA: $('#mI').value.trim() || c.modeloIA }); try { await saveConfig(); toast('Ajustes salvos'); } catch { toast('Erro ao salvar'); } };
+  $('#lf').onsubmit = async ev => { ev.preventDefault(); syncG(); c.grade = G; Object.assign(c, { modeloIA: $('#mI').value.trim() || c.modeloIA, faixaAoVivo: $('#fAv').checked }); try { await saveConfig(); toast('Ajustes salvos'); } catch { toast('Erro ao salvar'); } };
   $('#bk').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ conteudos: DB.conteudos, novidades: DB.novidades, canais: DB.canais.map(cleanCh), anuncios: DB.anuncios, config: DB.config })); toast('Catálogo copiado'); } catch { toast('Não foi possível copiar'); } };
   if ($('#rs')) $('#rs').onclick = () => confirmBox('Apagar tudo deste navegador e voltar aos exemplos?', async () => { try { localStorage.removeItem(LS); } catch {} await loadAll(); toast('Exemplos restaurados'); viewAdmin(); });
 }
