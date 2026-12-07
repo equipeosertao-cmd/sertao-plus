@@ -1026,6 +1026,7 @@ function editor(orig, isNew) {
     <div class="coverbox"><div class="prev tall" id="pbm" style="${c.bannerM ? `background-image:url('${esc(c.bannerM)}')` : ''}">${c.bannerM ? '' : 'Banner<br>9:16'}</div><label style="flex:1;min-width:180px">Banner para celular <small>em pé, 1080×1920 (9:16). Se não enviar, o celular usa o deitado</small><input type="file" accept="image/*" id="fMf"></label></div></div>
     <label class="chk"><input type="checkbox" id="fD" ${c.destaque ? 'checked' : ''}> Mostrar em destaque no topo da página inicial</label>
     <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div><div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
+    ${c.episodios.length > 1 ? '<button type="button" class="btn sm" id="revEp" style="justify-self:start;margin-top:8px">Inverter a ordem dos episódios</button>' : ''}
     <details class="epf" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Trazer episódios de uma playlist do YouTube</summary><p style="color:var(--mute);margin:8px 0">Bom para adicionar uma temporada nova. Os vídeos entram no fim da lista.</p><div class="f2"><label>Link da playlist<input type="text" id="yU2" placeholder="https://www.youtube.com/playlist?list=..."></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" id="yT2" min="1" max="99" value="${Math.max(0, ...c.episodios.map(tNum)) + (c.episodios.length ? 1 : 1)}"></label>` : ''}</div><button type="button" class="btn sm" id="yG2" style="justify-self:start">Trazer episódios</button><small id="yM2" style="color:var(--mute)"></small></details>
     <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red" id="sv">Salvar e publicar</button><button type="button" class="btn" id="cx">Cancelar</button></div></form>`;
     const sync = () => {
@@ -1042,6 +1043,7 @@ function editor(orig, isNew) {
       if (e.target.closest('[data-rm]')) { sync(); c.episodios.splice(k, 1); draw(); }
       const mv = e.target.closest('[data-mv]'); if (mv) { sync(); const j = k + +mv.dataset.mv; if (j >= 0 && j < c.episodios.length) { [c.episodios[k], c.episodios[j]] = [c.episodios[j], c.episodios[k]]; draw(); } }
     };
+    if ($('#revEp')) $('#revEp').onclick = () => { sync(); c.episodios.reverse(); draw(); toast('Ordem invertida. Confira e salve.'); };
     $('#yG2').onclick = async () => {
       const id = ytListId($('#yU2').value); if (!id) return toast('Link de playlist inválido');
       const b = $('#yG2'); b.disabled = true; b.textContent = 'Buscando…';
