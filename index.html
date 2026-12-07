@@ -489,6 +489,7 @@ function route() {
   else if (h === 'novidades') { location.replace('#inicio'); return; }
   else if (h === 'explorar') viewExplore();
   else if (h.startsWith('genero~')) viewGenre(h.slice(7));
+  else if (h.startsWith('fileira~')) viewFileira(h.slice(8));
   else if (PLURAL[h]) viewType(PLURAL[h]);
   else if (h.startsWith('c-')) viewItem(h.slice(2));
   else if (h.startsWith('play-')) { viewItem(h.slice(5)); const c = DB.conteudos.find(x => x.id === h.slice(5)); if (c?.episodios?.length) setTimeout(() => play(c, 0), 50); }
@@ -537,9 +538,10 @@ function viewHome() {
   let rows = chs.length ? `<section class="band"><div class="rowh"><h2>Ao vivo agora</h2><a href="#ao-vivo">Ver todos</a></div><div class="rail">${chs.map(chCard).join('')}</div></section>` : '';
   rows += adSlot('inicio', usedAds);
   rows += rail('Lançamentos', all.slice(0, 12));
+  const byId = new Map(DB.conteudos.map(c => [c.id, c]));
+  for (const f of DB.config.fileiras || []) { if (f.ativo === false || !f.titulo) continue; const its = (f.ids || []).map(id => byId.get(id)).filter(Boolean); if (its.length) rows += rail(f.titulo, its, its.length > RAIL_MAX ? 'fileira~' + f.id : ''); }
   for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
   rows += adSlot('inicio', usedAds);
-  for (const g of genres()) { const its = all.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())); if (its.length >= 2) rows += rail(g, its, its.length > RAIL_MAX ? 'genero~' + encodeURIComponent(g) : ''); }
   app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${DB.config.faixaAoVivo ? liveStrip() : ''}${rows}`;
   const hero = $('#hero');
   const show = k => { i = (k + feat.length) % feat.length; hero.innerHTML = heroHTML(feat[i]); };
@@ -549,6 +551,11 @@ function viewHome() {
 function liveStrip() {
   const t = principal('tv'), r = principal('radio'); if (!t?.url && !r?.url) return '';
   return `<section class="band" style="padding-bottom:0"><a href="#ao-vivo" class="radio" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;text-decoration:none"><span class="onair">AO VIVO</span><span class="disp" style="font-size:26px;flex:1">${esc(t?.nome)} e ${esc(r?.nome)}</span><span class="btn sm pri">Assistir e ouvir agora</span></a></section>`;
+}
+function viewFileira(id) {
+  const f = (DB.config.fileiras || []).find(x => x.id === id); if (!f) { location.replace('#inicio'); return; }
+  const byId = new Map(DB.conteudos.map(c => [c.id, c])); const items = (f.ids || []).map(i => byId.get(i)).filter(Boolean);
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">${esc(f.titulo)}</h1><div class="grid">${items.map(poster).join('')}</div></section>`;
 }
 function viewGenre(g) {
   const items = sorted(DB.conteudos.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())));
@@ -1146,7 +1153,48 @@ function admBrand() {
     if ($('#bLx')) $('#bLx').onclick = () => { sync(); draft.logo = ''; draw(); };
     ab.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { $('#bC').value = b.dataset.cor; });
     $('#bf').onsubmit = async ev => { ev.preventDefault(); sync(); Object.assign(c, draft); try { await saveConfig(); applyBrand(); toast('Personalização salva'); } catch { toast('Erro ao salvar'); } };
+    ab.insertAdjacentHTML('beforeend', '<div id="fil" style="margin-top:34px"></div>'); admRails($('#fil'));
   };
+  draw();
+}
+function admRails(box) {
+  const c = DB.config; const F = structuredClone(c.fileiras || []);
+  const byId = new Map(DB.conteudos.map(x => [x.id, x]));
+  let q = {};
+  const card = (f, k) => {
+    const its = (f.ids || []).filter(id => byId.has(id));
+    const term = norm(q[k] || '');
+    const res = term ? DB.conteudos.filter(x => !its.includes(x.id) && norm(x.titulo).includes(term)).slice(0, 8) : [];
+    return `<div class="epf" data-k="${k}"><div class="h"><b>Fileira ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" ${k ? '' : 'disabled'} aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" ${k < F.length - 1 ? '' : 'disabled'} aria-label="Descer">↓</button><button type="button" class="btn sm" data-del>Apagar</button></div>
+    <label>Nome da fileira<input type="text" data-tt value="${esc(f.titulo)}" placeholder="Ex.: Para maratonar"></label>
+    <label class="chk"><input type="checkbox" data-on ${f.ativo === false ? '' : 'checked'}> Mostrar no início</label>
+    <div><small style="color:var(--mute)">Títulos nesta fileira, na ordem em que aparecem (${its.length})</small>
+    <div style="display:grid;gap:6px;margin-top:6px">${its.map((id, j) => `<div style="display:flex;gap:6px;align-items:center;background:#ffffff08;border:1px solid var(--line);border-radius:10px;padding:6px 8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(byId.get(id).titulo)} <small style="color:var(--mute)">${esc(TIPOS[byId.get(id).tipo]?.um || '')}</small></span><button type="button" class="btn sm" data-iu="${j}" ${j ? '' : 'disabled'} aria-label="Subir">↑</button><button type="button" class="btn sm" data-id="${j}" ${j < its.length - 1 ? '' : 'disabled'} aria-label="Descer">↓</button><button type="button" class="btn sm" data-ix="${j}" aria-label="Tirar">✕</button></div>`).join('') || '<p style="color:var(--mute);margin:0">Nenhum título ainda.</p>'}</div></div>
+    <label>Adicionar título <small>digite parte do nome e toque no título</small><input type="text" data-q value="${esc(q[k] || '')}" placeholder="Buscar no catálogo"></label>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${res.map(x => `<button type="button" class="btn sm" data-add="${esc(x.id)}">+ ${esc(x.titulo)}</button>`).join('')}${term && !res.length ? '<small style="color:var(--mute)">Nada encontrado.</small>' : ''}</div></div>`;
+  };
+  const sync = () => box.querySelectorAll('.epf[data-k]').forEach(el => { const f = F[+el.dataset.k]; f.titulo = el.querySelector('[data-tt]').value.trim(); f.ativo = el.querySelector('[data-on]').checked; f.ids = (f.ids || []).filter(id => byId.has(id)); });
+  const draw = (focusK) => {
+    box.innerHTML = `<form class="form" id="ff"><h2>Fileiras do início</h2><p style="color:var(--mute);margin-top:0">Crie fileiras com os títulos que você escolher. Elas aparecem no início logo depois de "Lançamentos", na ordem desta lista.</p>
+    <div style="display:grid;gap:12px">${F.map(card).join('') || '<p style="color:var(--mute);margin:0">Nenhuma fileira personalizada ainda.</p>'}</div>
+    <div class="btns"><button type="button" class="btn" id="fNew">+ Nova fileira</button><button class="btn red">Salvar fileiras</button></div></form>`;
+    if (focusK != null) { const i = box.querySelector(`.epf[data-k="${focusK}"] [data-q]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  };
+  box.oninput = e => { const i = e.target.closest('[data-q]'); if (!i) return; const k = +i.closest('.epf').dataset.k; sync(); q[k] = i.value; draw(k); };
+  box.onclick = e => {
+    if (e.target.closest('#fNew')) { sync(); F.push({ id: uid(), titulo: '', ids: [], ativo: true }); draw(F.length - 1); return; }
+    const el = e.target.closest('.epf[data-k]'); if (!el) return; const k = +el.dataset.k; const t = e.target.closest('button'); if (!t) return;
+    sync(); const f = F[k]; const its = f.ids;
+    if (t.dataset.add) { its.push(t.dataset.add); q[k] = ''; }
+    else if (t.hasAttribute('data-del')) F.splice(k, 1);
+    else if (t.dataset.mv) { const j = k + +t.dataset.mv; [F[k], F[j]] = [F[j], F[k]]; }
+    else if (t.dataset.ix != null) its.splice(+t.dataset.ix, 1);
+    else if (t.dataset.iu != null) { const j = +t.dataset.iu; [its[j - 1], its[j]] = [its[j], its[j - 1]]; }
+    else if (t.dataset.id != null) { const j = +t.dataset.id; [its[j + 1], its[j]] = [its[j], its[j + 1]]; }
+    else return;
+    draw(t.dataset.add ? k : null);
+  };
+  box.onsubmit = async ev => { ev.preventDefault(); sync(); c.fileiras = F.filter(f => f.titulo || f.ids.length).map(f => ({ id: f.id, titulo: f.titulo || 'Sem nome', ids: f.ids, ativo: f.ativo })); try { await saveConfig(); toast('Fileiras salvas'); F.splice(0, F.length, ...structuredClone(c.fileiras)); draw(); } catch { toast('Erro ao salvar'); } };
   draw();
 }
 
