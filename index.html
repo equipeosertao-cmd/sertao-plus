@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuiPlus</title>
 <meta name="theme-color" content="#0b0714">
-<link rel="icon" href="favicon.png" type="image/png">
+<link rel="icon" href="favicon.png?v=2" type="image/png" sizes="192x192">
+<link rel="icon" href="favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preload" href="logo-quiplus.png" as="image">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
@@ -277,7 +281,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 </head>
 <body>
 <div id="splash" role="status" aria-label="Carregando"><img src="logo-quiplus.png" alt="QuiPlus" width="480" height="210"><div class="bar"><i></i></div><p>Carregando…</p></div>
-<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('out')},15000)</script>
+<script>setTimeout(function(){var s=document.querySelector('#splash p');if(s)s.textContent='A conexão está lenta, só mais um pouquinho…'},10000)</script>
 <header class="top">
   <a class="logo" href="#inicio" aria-label="QuiPlus, início">
     <span id="brandLogo"><span>QUI<b>+</b></span></span>
@@ -303,7 +307,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   <form id="chatF"><input id="chatI" placeholder="Diga o que você quer ver ou ouvir…" autocomplete="off"><button class="btn red sm" aria-label="Enviar">Enviar</button></form>
 </section>
 
-<footer id="foot">QuiPlus · uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.</footer>
+<footer id="foot"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script type="module">
@@ -357,7 +361,7 @@ function embedUrl(ep) {
 const thumbOf = ep => { const id = ytId(ep?.link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; };
 
 /* ---------- dados ---------- */
-let DB = { conteudos: [], novidades: [], canais: [], anuncios: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'QuiPlus', logo:'', cor:'#ffffff', rodape:'Uma plataforma O Sertão é Notícia · Acesso gratuito, sem cadastro.' } };
+let DB = { conteudos: [], novidades: [], canais: [], anuncios: [], config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'QuiPlus', logo:'', cor:'#ffffff', rodape:'Acesso gratuito, sem cadastro.' } };
 let FB = null; // {db, auth, fs, au, user}
 const DEMO = !CFG.firebase;
 const LS = 'sertaoplus-demo-v1';
@@ -407,12 +411,14 @@ async function loadAll() {
   const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
   const [{ initializeApp }, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
   const fapp = initializeApp(CFG.firebase);
-  if (CFG.recaptchaSiteKey) { try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } }
-  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null };
+  // App Check só é ligado quando o assistente de IA é usado, para não atrasar a abertura do site
+  let acP = null; const initAC = () => acP ||= (async () => { if (!CFG.recaptchaSiteKey) return; try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } })();
+  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null, initAC };
   au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (location.hash === '#admin') route(); });
-  const [c, n, g, k] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(() => ({ docs: [] }))]);
+  const none = () => ({ docs: [] });
+  const [c, n, g, k, a] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(none), fs.getDocs(fs.collection(FB.db, 'anuncios')).catch(none)]);
   DB.canais = k.docs.map(d => ({ id: d.id, ...d.data() }));
-  try { DB.anuncios = (await fs.getDocs(fs.collection(FB.db, 'anuncios'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch { DB.anuncios = []; }
+  DB.anuncios = a.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.conteudos = c.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.novidades = n.docs.map(d => ({ id: d.id, ...d.data() }));
   if (g.exists()) Object.assign(DB.config, g.data());
@@ -1219,7 +1225,7 @@ function admRails(box) {
 /* ---------- assistente ---------- */
 const chat = { open: false, hist: [], model: null };
 const catalogText = () => DB.conteudos.map(c => `id=${c.id} | ${TIPOS[c.tipo]?.um} | "${c.titulo}" | gênero: ${c.genero || '-'} | classificação: ${c.classificacao} | ${String(c.sinopse || '').slice(0, 220).replace(/\s+/g, ' ')} | itens: ${(c.episodios || []).map(e => e.titulo).slice(0, 8).join('; ')}`).join('\n');
-const SYS = () => `Você é o Assistente do ${DB.config.nome || 'QuiPlus'}, a plataforma de streaming gratuita do O Sertão é Notícia (sertão do Ceará). Fale português do Brasil, de forma calorosa, jovem e curta (no máximo 4 frases). Ajude a pessoa a encontrar o que assistir, ouvir ou ler, tire dúvidas sobre a plataforma (Início, Ao vivo com web TV, web rádio e grade de programação, Programas, Podcasts, Séries, Filmes, Especiais, Leituras com botão de ouvir o texto, Novidades) e converse sobre os conteúdos.
+const SYS = () => `Você é o Assistente do ${DB.config.nome || 'QuiPlus'}, uma plataforma de streaming gratuita do sertão do Ceará. ${DB.config.rodape ? 'Sobre a plataforma: ' + DB.config.rodape + '.' : ''} Fale português do Brasil, de forma calorosa, jovem e curta (no máximo 4 frases). Ajude a pessoa a encontrar o que assistir, ouvir ou ler, tire dúvidas sobre a plataforma (Início, Ao vivo com web TV, web rádio e grade de programação, Programas, Podcasts, Séries, Filmes, Especiais, Leituras com botão de ouvir o texto) e converse sobre os conteúdos.
 Só recomende títulos do catálogo abaixo. Para cada título recomendado, escreva a marca [[id]] com o id exato, que vira um botão. Se pedirem a TV ou a rádio, escreva [[ao-vivo]]. Respeite a classificação indicativa se a pessoa mencionar idade ou crianças. Se não houver nada adequado, diga com sinceridade e sugira o mais próximo.
 CATÁLOGO:
 ${catalogText() || '(vazio)'}
@@ -1240,6 +1246,7 @@ async function aiAnswer(q) {
   if (DEMO) return localAnswer(q);
   try {
     if (!chat.model) {
+      await FB.initAC?.();
       const { getAI, getGenerativeModel, GoogleAIBackend } = await import(FB.base + 'firebase-ai.js');
       const ai = getAI(FB.app, { backend: new GoogleAIBackend() });
       chat.model = getGenerativeModel(ai, { model: DB.config.modeloIA || CFG.modeloIA, systemInstruction: SYS() });
