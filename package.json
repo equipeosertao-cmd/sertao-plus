@@ -1,0 +1,15 @@
+{
+  "name": "quiplus-comercial",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.ts Comercial out/quiplus-comercial-60s.mp4 --codec=h264 --crf=18",
+    "render:vertical": "remotion render src/index.ts ComercialVertical out/quiplus-comercial-60s-vertical.mp4 --codec=h264 --crf=18",
+    "studio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  }
+}
