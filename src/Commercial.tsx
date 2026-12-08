@@ -121,9 +121,9 @@ const PHRASES: {at: number; dur: number; text: string; hi: number[]}[] = [
   {at: 5.0, dur: 6.5, text: 'O jornalismo que conhece o Sertão.', hi: [1, 5]},
   {at: 13.0, dur: 6.5, text: 'Nossa cultura, nossas festas, nossa gente.', hi: [1, 3, 5]},
   {at: 21.0, dur: 6.5, text: 'Prêmios, realities e muito esporte.', hi: [0, 1, 4]},
-  {at: 29.0, dur: 6.5, text: 'Filmes e séries pra maratonar.', hi: [0, 2]},
-  {at: 36.5, dur: 5.0, text: 'Mais de 280 títulos.', hi: [2]},
-  {at: 42.5, dur: 4.3, text: 'E ainda TV e rádio ao vivo.', hi: [2, 4]},
+  {at: 30.0, dur: 9.5, text: 'Filmes e séries pra maratonar.', hi: [0, 2]},
+  {at: 40.5, dur: 5.0, text: 'Mais de 280 títulos.', hi: [2]},
+  {at: 46.5, dur: 4.3, text: 'E ainda TV e rádio ao vivo.', hi: [2, 4]},
 ];
 
 export const Commercial: React.FC<{vertical: boolean}> = ({vertical}) => {
@@ -143,8 +143,8 @@ export const Commercial: React.FC<{vertical: boolean}> = ({vertical}) => {
           <Phrase text={p.text} hi={p.hi} dur={p.dur} vertical={vertical} />
         </Sequence>
       ))}
-      <Sequence from={1410} durationInFrames={120}><Stamp lines={['100% grátis.', 'Sem cadastro.', 'Já disponível.']} vertical={vertical} /></Sequence>
-      <Sequence from={1530} durationInFrames={270}><Outro vertical={vertical} /></Sequence>
+      <Sequence from={1530} durationInFrames={120}><Stamp lines={['100% grátis.', 'Sem cadastro.', 'Já disponível.']} vertical={vertical} /></Sequence>
+      <Sequence from={1650} durationInFrames={270}><Outro vertical={vertical} /></Sequence>
     </AbsoluteFill>
   );
 };

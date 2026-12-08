@@ -128,11 +128,11 @@
   "kind": "Especial"
  },
  {
-  "src": "clips/personalidade_1.mp4",
+  "src": "clips/trofeu_1.mp4",
   "from": 20,
   "dur": 1,
   "seek": 2.0,
-  "label": "Prêmio Personalidade do Ano",
+  "label": "Troféu Imprensa Quixeramobim 2026",
   "kind": "Premiação"
  },
  {
@@ -184,11 +184,11 @@
   "kind": "Música"
  },
  {
-  "src": "clips/personalidade_2.mp4",
+  "src": "clips/trofeu_2.mp4",
   "from": 27,
   "dur": 1,
   "seek": 2.0,
-  "label": "Prêmio Personalidade do Ano",
+  "label": "Troféu Imprensa Quixeramobim 2026",
   "kind": "Premiação"
  },
  {
@@ -256,80 +256,112 @@
   "kind": "Documentário"
  },
  {
+  "src": "clips/opaio_1.mp4",
+  "from": 36,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Ó Paí, Ó",
+  "kind": "Filme"
+ },
+ {
+  "src": "clips/amiga_2.mp4",
+  "from": 37,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "A Melhor Amiga da Noiva",
+  "kind": "Série"
+ },
+ {
+  "src": "clips/moises_1.mp4",
+  "from": 38,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "O Pequeno Moisés",
+  "kind": "Filme"
+ },
+ {
+  "src": "clips/garrincha_3.mp4",
+  "from": 39,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Garrincha, Alegria do Povo",
+  "kind": "Filme"
+ },
+ {
   "src": "clips/chitao_2.mp4",
-  "from": 36.0,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/saojoao_2.mp4",
-  "from": 36.5,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/lounge_2.mp4",
-  "from": 37.0,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/santo_2.mp4",
-  "from": 37.5,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/midia_2.mp4",
-  "from": 38.0,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/missmister_2.mp4",
-  "from": 38.5,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/quadrilhas_2.mp4",
-  "from": 39.0,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/corrida_2.mp4",
-  "from": 39.5,
-  "dur": 0.5,
-  "seek": 2.0
- },
- {
-  "src": "clips/maravilha_2.mp4",
   "from": 40.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/miss_2.mp4",
+  "src": "clips/saojoao_2.mp4",
   "from": 40.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/siara_3.mp4",
+  "src": "clips/lounge_2.mp4",
   "from": 41.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/vitoria_2.mp4",
+  "src": "clips/santo_2.mp4",
   "from": 41.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
+  "src": "clips/midia_2.mp4",
+  "from": 42.0,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/missmister_2.mp4",
+  "from": 42.5,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/quadrilhas_2.mp4",
+  "from": 43.0,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/corrida_2.mp4",
+  "from": 43.5,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/maravilha_2.mp4",
+  "from": 44.0,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/miss_2.mp4",
+  "from": 44.5,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/siara_3.mp4",
+  "from": 45.0,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
+  "src": "clips/vitoria_2.mp4",
+  "from": 45.5,
+  "dur": 0.5,
+  "seek": 2.0
+ },
+ {
   "src": "clips/santo_3.mp4",
-  "from": 42,
+  "from": 46,
   "dur": 1,
   "seek": 2.0,
   "label": "Festa de Santo Antônio 2026",
@@ -337,23 +369,23 @@
  },
  {
   "src": "clips/saojoao_3.mp4",
-  "from": 43,
+  "from": 47,
   "dur": 1,
   "seek": 2.0,
   "label": "São João na Quixeramobim TV",
   "kind": "Especial"
  },
  {
-  "src": "clips/personalidade_3.mp4",
-  "from": 44,
+  "src": "clips/trofeu_3.mp4",
+  "from": 48,
   "dur": 1,
   "seek": 2.0,
-  "label": "Prêmio Personalidade do Ano",
+  "label": "Troféu Imprensa Quixeramobim 2026",
   "kind": "Premiação"
  },
  {
   "src": "clips/quadrilhas_3.mp4",
-  "from": 45,
+  "from": 49,
   "dur": 1,
   "seek": 2.0,
   "label": "3º Festival de Quadrilhas Conj. Esperança",
@@ -361,7 +393,7 @@
  },
  {
   "src": "clips/iblizzmusic_3.mp4",
-  "from": 46,
+  "from": 50,
   "dur": 1,
   "seek": 2.0,
   "label": "Iblizz Music",
