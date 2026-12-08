@@ -59,7 +59,7 @@ const Phrase: React.FC<{text: string; hi?: number[]; dur: number; vertical: bool
           const isHi = hi.includes(i);
           return (
             <span key={i} style={{display: 'inline-block', opacity: sp, transform: `translateY(${y}px)`, textShadow: isHi ? 'none' : '0 4px 24px rgba(0,0,0,.6)',
-              ...(isHi ? {background: GRAD, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 4px 18px rgba(122,31,255,.55))'} : {})}}>{w}</span>
+              ...(isHi ? {background: GRAD, color: '#fff', padding: '0 0.18em 0.06em', borderRadius: fs * 0.14, boxShadow: '0 8px 30px rgba(122,31,255,.55)'} : {})}}>{w}</span>
           );
         })}
       </div>
