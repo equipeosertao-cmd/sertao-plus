@@ -203,6 +203,15 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .rtext mark{background:var(--acc);color:#111;border-radius:3px}
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:14px}
+.rail.wide{grid-auto-columns:clamp(240px,32vw,380px)}
+.trl{position:relative;display:block;border:0;padding:0;text-align:left;background:var(--card);border-radius:12px;overflow:hidden;aspect-ratio:16/9;color:#fff;cursor:pointer}
+.trl img{width:100%;height:100%;object-fit:cover;display:block}
+.trl .pl{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 40%,#000c)}
+.trl .pl i{width:54px;height:54px;border-radius:50%;background:#fffe;display:grid;place-items:center;box-shadow:0 6px 20px #0008}
+.trl .pl i svg{width:24px;height:24px;fill:#111;margin-left:3px}
+.trl .tt{position:absolute;left:12px;right:12px;bottom:10px;font-weight:800;font-size:15px;line-height:1.25}
+.trl .tt small{display:block;font-weight:600;font-size:12px;color:#d9ccff;margin-top:2px}
+.trl .tag{position:absolute;top:10px;left:10px;background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px}
 .box{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
 /* assistente */
 .fab{position:fixed;right:18px;bottom:90px;z-index:40;height:58px;padding:0 20px 0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px #0009,0 0 0 1px #ffffff30}
@@ -539,6 +548,24 @@ function rail(title, items, more) {
   const rid = 'r' + uid();
   return `<section class="band"><div class="rowh"><h2>${esc(title)}</h2>${more ? `<a href="#${more}">Ver todos</a>` : ''}<div class="nb"><button aria-label="Anterior" data-rail="${rid}" data-d="-1">‹</button><button aria-label="Próximo" data-rail="${rid}" data-d="1">›</button></div></div><div class="rail" id="${rid}" tabindex="0">${items.map(poster).join('')}</div></section>`;
 }
+/* ---------- trailers ---------- */
+const trailers = () => (DB.config.trailers || []).filter(t => t.ativo !== false && ytId(t.link));
+const fmtData = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+const trlSub = t => t.estreia ? (t.estreia > new Date().toISOString().slice(0, 10) ? 'Estreia em ' + fmtData(t.estreia) : 'Já disponível') : '';
+function trailerRail() {
+  const ts = trailers(); if (!ts.length) return '';
+  const rid = 'r' + uid();
+  return `<section class="band"><div class="rowh"><h2>${esc(DB.config.trailersTitulo || 'Trailers')}</h2><div class="nb"><button aria-label="Anterior" data-rail="${rid}" data-d="-1">‹</button><button aria-label="Próximo" data-rail="${rid}" data-d="1">›</button></div></div><div class="rail wide" id="${rid}" tabindex="0">${ts.map(t => `<button class="trl" data-trl="${esc(t.id)}" aria-label="Assistir trailer: ${esc(t.titulo)}"><img src="${esc(imgU(t.capa) || `https://i.ytimg.com/vi/${ytId(t.link)}/hqdefault.jpg`)}" alt="" loading="lazy" decoding="async"><span class="tag">TRAILER</span><span class="pl"><i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></i></span><span class="tt">${esc(t.titulo)}${trlSub(t) ? `<small>${esc(trlSub(t))}</small>` : ''}</span></button>`).join('')}</div></section>`;
+}
+function trailerModal(id) {
+  const t = trailers().find(x => x.id === id); if (!t) return;
+  const c = t.conteudoId && DB.conteudos.find(x => x.id === t.conteudoId);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box" style="width:min(960px,100%)"><div class="rowh"><h2>${esc(t.titulo)}</h2><button class="ibtn" data-x style="margin-left:auto" aria-label="Fechar">✕</button></div><div class="player"><iframe src="https://www.youtube.com/embed/${ytId(t.link)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(t.titulo)}"></iframe></div>${trlSub(t) ? `<p style="font-weight:700;margin:12px 0 0">${esc(trlSub(t))}</p>` : ''}${t.descricao ? `<p class="syn" style="margin:8px 0 0">${esc(t.descricao)}</p>` : ''}${c ? `<div class="btns" style="margin-top:14px"><a class="btn pri" href="#c-${esc(c.id)}">Ver ${esc(TIPOS[c.tipo]?.um.toLowerCase() || 'conteúdo')}</a></div>` : ''}</div>`;
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-x]') || e.target.closest('a')) m.remove(); };
+  document.body.append(m);
+}
+app.addEventListener('click', e => { const t = e.target.closest('[data-trl]'); if (t) trailerModal(t.dataset.trl); });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-rail]'); if (!b) return;
   const r = document.getElementById(b.dataset.rail); r.scrollBy({ left: r.clientWidth * 0.85 * +b.dataset.d, behavior: 'smooth' });
@@ -567,6 +594,7 @@ function viewHome() {
   for (const f of DB.config.fileiras || []) { if (f.ativo === false || !f.titulo) continue; const its = (f.ids || []).map(id => byId.get(id)).filter(Boolean); if (its.length) rows += rail(f.titulo, its, its.length > RAIL_MAX ? 'fileira~' + f.id : ''); }
   for (const t of Object.keys(TIPOS)) rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
   rows += adSlot('inicio', usedAds);
+  rows += trailerRail();
   app.innerHTML = `<section class="hero" id="hero">${heroHTML(feat[0])}</section>${DB.config.faixaAoVivo ? liveStrip() : ''}${rows}`;
   const hero = $('#hero');
   const show = k => { i = (k + feat.length) % feat.length; hero.innerHTML = heroHTML(feat[i]); };
@@ -902,10 +930,10 @@ async function viewAdmin() {
     return;
   }
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
-  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['visual','Personalizar'],['acesso','Acesso ao painel']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['canais','Canais'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios'],['aovivo','Ao vivo e ajustes'],['trailers','Trailers'],['visual','Personalizar'],['acesso','Acesso ao painel']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
-  (({ conteudos: admList, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand, acesso: admAccess })[admTab] || admList)();
+  (({ conteudos: admList, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, aovivo: admLive, visual: admBrand, acesso: admAccess, trailers: admTrailers })[admTab] || admList)();
 }
 /* ---------- importar playlist do YouTube ---------- */
 const ytListId = u => { const s = String(u || '').trim(); const m = s.match(/[?&]list=([\w-]+)/); return m ? m[1] : /^[\w-]{10,}$/.test(s) ? s : ''; };
@@ -1225,6 +1253,39 @@ function admBrand() {
     ab.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { $('#bC').value = b.dataset.cor; });
     $('#bf').onsubmit = async ev => { ev.preventDefault(); sync(); Object.assign(c, draft); try { await saveConfig(); applyBrand(); toast('Personalização salva'); } catch { toast('Erro ao salvar'); } };
     ab.insertAdjacentHTML('beforeend', '<div id="fil" style="margin-top:34px"></div>'); admRails($('#fil'));
+  };
+  draw();
+}
+function admTrailers() {
+  const c = DB.config, ab = $('#ab'); const T = structuredClone(c.trailers || []);
+  const opts = sorted(DB.conteudos).map(x => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('');
+  const card = (t, k) => `<div class="epf" data-k="${k}"><div class="h"><b>Trailer ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" ${k ? '' : 'disabled'} aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" ${k < T.length - 1 ? '' : 'disabled'} aria-label="Descer">↓</button><button type="button" class="btn sm" data-del>Apagar</button></div>
+    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">${ytId(t.link) ? `<img src="https://i.ytimg.com/vi/${ytId(t.link)}/mqdefault.jpg" alt="" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px">` : ''}<div style="flex:1;min-width:200px;display:grid;gap:10px">
+    <label>Título<input type="text" data-f="titulo" value="${esc(t.titulo)}" placeholder="Ex.: Nova série — trailer oficial"></label>
+    <label>Link do trailer no YouTube<input type="text" data-f="link" value="${esc(t.link)}" placeholder="https://www.youtube.com/watch?v=..."></label></div></div>
+    <div class="f2"><label>Data de estreia <small>opcional</small><input type="date" data-f="estreia" value="${esc(t.estreia || '')}"></label><label>Ligar a um conteúdo <small>opcional, mostra o botão para ver</small><select data-f="conteudoId"><option value="">Nenhum</option>${opts}</select></label></div>
+    <label>Sobre <small>opcional</small><textarea data-f="descricao" style="min-height:70px">${esc(t.descricao || '')}</textarea></label>
+    <label class="chk"><input type="checkbox" data-on ${t.ativo === false ? '' : 'checked'}> Mostrar no início</label></div>`;
+  const sync = () => ab.querySelectorAll('.epf[data-k]').forEach(el => { const t = T[+el.dataset.k]; el.querySelectorAll('[data-f]').forEach(i => t[i.dataset.f] = i.value.trim()); t.ativo = el.querySelector('[data-on]').checked; });
+  const draw = () => {
+    ab.innerHTML = `<form class="form" id="tf"><h2>Trailers do início</h2><p style="color:var(--mute);margin-top:0">Os trailers aparecem numa fileira no fim da página inicial, e o público assiste ali mesmo. Use as setas para mudar a ordem.</p>
+    <label style="max-width:420px">Nome da seção<input type="text" id="tTt" value="${esc(c.trailersTitulo || 'Trailers')}"></label>
+    <div style="display:grid;gap:12px">${T.map(card).join('') || '<p style="color:var(--mute);margin:0">Nenhum trailer ainda.</p>'}</div>
+    <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button type="button" class="btn" id="tNew">+ Novo trailer</button><button class="btn red">Salvar trailers</button></div></form>`;
+    ab.querySelectorAll('.epf[data-k]').forEach(el => { el.querySelector('[data-f="conteudoId"]').value = T[+el.dataset.k].conteudoId || ''; });
+  };
+  ab.onclick = e => {
+    if (e.target.closest('#tNew')) { sync(); T.unshift({ id: uid(), titulo: '', link: '', estreia: '', descricao: '', conteudoId: '', ativo: true }); draw(); ab.querySelector('.epf [data-f="titulo"]')?.focus(); return; }
+    const el = e.target.closest('.epf[data-k]'); const b = e.target.closest('button'); if (!el || !b) return; const k = +el.dataset.k;
+    if (b.hasAttribute('data-del')) { sync(); T.splice(k, 1); draw(); }
+    else if (b.dataset.mv) { sync(); const j = k + +b.dataset.mv; [T[k], T[j]] = [T[j], T[k]]; draw(); }
+  };
+  ab.onchange = e => { if (e.target.dataset?.f !== 'link') return; const el = e.target.closest('.epf'); const id = ytId(e.target.value); let im = el.querySelector('img'); if (!id) { im?.remove(); return; } if (!im) { im = document.createElement('img'); im.alt = ''; im.style.cssText = 'width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px'; e.target.closest('div[style*="flex-wrap"]').prepend(im); } im.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; };
+  ab.onsubmit = async ev => {
+    ev.preventDefault(); sync();
+    const bad = T.find(t => t.link && !ytId(t.link)); if (bad) return toast('Um dos links não é de vídeo do YouTube');
+    c.trailers = T.filter(t => ytId(t.link)).map(t => ({ ...t, titulo: t.titulo || 'Trailer' })); c.trailersTitulo = $('#tTt').value.trim() || 'Trailers';
+    try { await saveConfig(); toast('Trailers salvos'); T.splice(0, T.length, ...structuredClone(c.trailers)); draw(); } catch { toast('Erro ao salvar'); }
   };
   draw();
 }
