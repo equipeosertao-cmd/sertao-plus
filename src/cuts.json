@@ -1,7 +1,199 @@
 [
  {
-  "src": "clips/vendo_1.mp4",
+  "src": "clips/minuto_1.mp4",
   "from": 4,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Minuto O Sertão é Notícia",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/detalhes_1.mp4",
+  "from": 5,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Sertão em Detalhes",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/capa_1.mp4",
+  "from": 6,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Matéria de Capa",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/siara_1.mp4",
+  "from": 7,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Siará Tech Summit 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/minuto2_1.mp4",
+  "from": 8,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Minuto O Sertão é Notícia",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/detalhes_2.mp4",
+  "from": 9,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Sertão em Detalhes",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/capa_2.mp4",
+  "from": 10,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Matéria de Capa",
+  "kind": "Reportagem"
+ },
+ {
+  "src": "clips/siara_2.mp4",
+  "from": 11,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Siará Tech Summit 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/santo_1.mp4",
+  "from": 12,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Festa de Santo Antônio 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/chitao_1.mp4",
+  "from": 13,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Chitão de Santo Antônio 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/saojoao_1.mp4",
+  "from": 14,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "São João na Quixeramobim TV",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/cearensidade_1.mp4",
+  "from": 15,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Sol do meu sertão: Cearensidade",
+  "kind": "Série"
+ },
+ {
+  "src": "clips/filhos_1.mp4",
+  "from": 16,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Filhos de Quixeramobim",
+  "kind": "Documentário"
+ },
+ {
+  "src": "clips/quinin_1.mp4",
+  "from": 17,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Quinin, 26 anos",
+  "kind": "Documentário"
+ },
+ {
+  "src": "clips/copaleite_1.mp4",
+  "from": 18,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Copa Leite",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/missmister_1.mp4",
+  "from": 19,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Miss e Mister Quixeramobim 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/personalidade_1.mp4",
+  "from": 20,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Prêmio Personalidade do Ano",
+  "kind": "Premiação"
+ },
+ {
+  "src": "clips/midia_1.mp4",
+  "from": 21,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Mídia Awards",
+  "kind": "Premiação"
+ },
+ {
+  "src": "clips/lounge_1.mp4",
+  "from": 22,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Lounge das Blogueiras",
+  "kind": "Programa"
+ },
+ {
+  "src": "clips/midia_3.mp4",
+  "from": 23,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Mídia Awards",
+  "kind": "Premiação"
+ },
+ {
+  "src": "clips/corrida_1.mp4",
+  "from": 24,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Corrida das Blogueiras",
+  "kind": "Reality"
+ },
+ {
+  "src": "clips/miss_1.mp4",
+  "from": 25,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Miss Quixeramobim Diversidade",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/missmister_3.mp4",
+  "from": 26,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Miss e Mister Quixeramobim 2026",
+  "kind": "Especial"
+ },
+ {
+  "src": "clips/personalidade_2.mp4",
+  "from": 27,
+  "dur": 1,
+  "seek": 2.0,
+  "label": "Prêmio Personalidade do Ano",
+  "kind": "Premiação"
+ },
+ {
+  "src": "clips/vendo_1.mp4",
+  "from": 28,
   "dur": 1,
   "seek": 2.0,
   "label": "Vendo ou Alugo",
@@ -9,7 +201,7 @@
  },
  {
   "src": "clips/quatrilho_1.mp4",
-  "from": 5,
+  "from": 29,
   "dur": 1,
   "seek": 2.0,
   "label": "O Quatrilho",
@@ -17,55 +209,15 @@
  },
  {
   "src": "clips/opaio_1.mp4",
-  "from": 6,
+  "from": 30,
   "dur": 1,
   "seek": 2.0,
   "label": "Ó Paí, Ó",
   "kind": "Filme"
  },
  {
-  "src": "clips/moises_1.mp4",
-  "from": 7,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "O Pequeno Moisés",
-  "kind": "Filme"
- },
- {
-  "src": "clips/garrincha_1.mp4",
-  "from": 8,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Garrincha, Alegria do Povo",
-  "kind": "Filme"
- },
- {
-  "src": "clips/timlopes_1.mp4",
-  "from": 9,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Tim Lopes: Histórias de um Arcanjo",
-  "kind": "Documentário"
- },
- {
-  "src": "clips/vendo_2.mp4",
-  "from": 10,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Vendo ou Alugo",
-  "kind": "Filme"
- },
- {
-  "src": "clips/quatrilho_2.mp4",
-  "from": 11,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "O Quatrilho",
-  "kind": "Filme"
- },
- {
-  "src": "clips/xeque_1.mp4",
-  "from": 12,
+  "src": "clips/xeque_2.mp4",
+  "from": 31,
   "dur": 1,
   "seek": 2.0,
   "label": "Xeque Mate",
@@ -73,47 +225,7 @@
  },
  {
   "src": "clips/stupid_1.mp4",
-  "from": 13,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Stupid Wife",
-  "kind": "Série"
- },
- {
-  "src": "clips/amiga_1.mp4",
-  "from": 14,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "A Melhor Amiga da Noiva",
-  "kind": "Série"
- },
- {
-  "src": "clips/rondon_1.mp4",
-  "from": 15,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Rondon, o Grande Chefe",
-  "kind": "Série"
- },
- {
-  "src": "clips/nhemyro_1.mp4",
-  "from": 16,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "O Mistério de Nhemyrô",
-  "kind": "Série"
- },
- {
-  "src": "clips/xeque_2.mp4",
-  "from": 17,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Xeque Mate",
-  "kind": "Série"
- },
- {
-  "src": "clips/stupid_2.mp4",
-  "from": 18,
+  "from": 32,
   "dur": 1,
   "seek": 2.0,
   "label": "Stupid Wife",
@@ -121,250 +233,138 @@
  },
  {
   "src": "clips/amiga_2.mp4",
-  "from": 19,
+  "from": 33,
   "dur": 1,
   "seek": 2.0,
   "label": "A Melhor Amiga da Noiva",
   "kind": "Série"
  },
  {
-  "src": "clips/foco_1.mp4",
-  "from": 20,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Sertão em Foco",
-  "kind": "Programa"
- },
- {
-  "src": "clips/futebol_1.mp4",
-  "from": 21,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Quixeramobim x Banabuiú",
-  "kind": "Esporte"
- },
- {
-  "src": "clips/corrida_1.mp4",
-  "from": 22,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Corrida das Blogueiras",
-  "kind": "Reality"
- },
- {
-  "src": "clips/selecao_1.mp4",
-  "from": 23,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Seleção Brasileira: Paixão de um Povo",
-  "kind": "Série"
- },
- {
-  "src": "clips/bomdia_1.mp4",
-  "from": 24,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Bom Dia Sertão",
-  "kind": "Programa"
- },
- {
-  "src": "clips/lounge_1.mp4",
-  "from": 25,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Lounge das Blogueiras",
-  "kind": "Programa"
- },
- {
-  "src": "clips/futebol_2.mp4",
-  "from": 26,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Quixeramobim x Banabuiú",
-  "kind": "Esporte"
- },
- {
-  "src": "clips/miss_1.mp4",
-  "from": 27,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Miss Quixeramobim Diversidade",
-  "kind": "Especial"
- },
- {
-  "src": "clips/miss_2.mp4",
-  "from": 28,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Miss Quixeramobim Diversidade",
-  "kind": "Especial"
- },
- {
-  "src": "clips/bomdia_2.mp4",
-  "from": 29,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Bom Dia Sertão",
-  "kind": "Programa"
- },
- {
-  "src": "clips/foco_2.mp4",
-  "from": 30,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Sertão em Foco",
-  "kind": "Programa"
- },
- {
-  "src": "clips/corrida_2.mp4",
-  "from": 31,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Corrida das Blogueiras",
-  "kind": "Reality"
- },
- {
-  "src": "clips/futebol_3.mp4",
-  "from": 32,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Quixeramobim x Banabuiú",
-  "kind": "Esporte"
- },
- {
-  "src": "clips/lounge_2.mp4",
-  "from": 33,
-  "dur": 1,
-  "seek": 2.0,
-  "label": "Lounge das Blogueiras",
-  "kind": "Programa"
- },
- {
-  "src": "clips/miss_3.mp4",
+  "src": "clips/moises_1.mp4",
   "from": 34,
   "dur": 1,
   "seek": 2.0,
-  "label": "Miss Quixeramobim Diversidade",
-  "kind": "Especial"
+  "label": "O Pequeno Moisés",
+  "kind": "Filme"
  },
  {
-  "src": "clips/selecao_2.mp4",
+  "src": "clips/garrincha_3.mp4",
   "from": 35,
   "dur": 1,
   "seek": 2.0,
-  "label": "Seleção Brasileira: Paixão de um Povo",
-  "kind": "Série"
+  "label": "Garrincha, Alegria do Povo",
+  "kind": "Filme"
  },
  {
-  "src": "clips/vendo_3.mp4",
+  "src": "clips/chitao_2.mp4",
   "from": 36.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/xeque_3.mp4",
+  "src": "clips/saojoao_2.mp4",
   "from": 36.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/opaio_2.mp4",
+  "src": "clips/lounge_2.mp4",
   "from": 37.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/garrincha_2.mp4",
+  "src": "clips/santo_2.mp4",
   "from": 37.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/amiga_3.mp4",
+  "src": "clips/midia_2.mp4",
   "from": 38.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/moises_2.mp4",
+  "src": "clips/missmister_2.mp4",
   "from": 38.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/corrida_3.mp4",
+  "src": "clips/copaleite_2.mp4",
   "from": 39.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/stupid_3.mp4",
+  "src": "clips/corrida_2.mp4",
   "from": 39.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/quatrilho_3.mp4",
+  "src": "clips/cearensidade_2.mp4",
   "from": 40.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/rondon_2.mp4",
+  "src": "clips/miss_2.mp4",
   "from": 40.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/timlopes_2.mp4",
+  "src": "clips/siara_3.mp4",
   "from": 41.0,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/nhemyro_2.mp4",
+  "src": "clips/quinin_2.mp4",
   "from": 41.5,
   "dur": 0.5,
   "seek": 2.0
  },
  {
-  "src": "clips/bomdia_3.mp4",
+  "src": "clips/santo_3.mp4",
   "from": 42,
   "dur": 1,
   "seek": 2.0,
-  "label": "Bom Dia Sertão",
-  "kind": "Programa"
+  "label": "Festa de Santo Antônio 2026",
+  "kind": "Especial"
  },
  {
-  "src": "clips/foco_3.mp4",
+  "src": "clips/saojoao_3.mp4",
   "from": 43,
   "dur": 1,
   "seek": 2.0,
-  "label": "Sertão em Foco",
-  "kind": "Programa"
+  "label": "São João na Quixeramobim TV",
+  "kind": "Especial"
  },
  {
-  "src": "clips/opaio_3.mp4",
+  "src": "clips/personalidade_3.mp4",
   "from": 44,
   "dur": 1,
   "seek": 2.0,
-  "label": "Ó Paí, Ó",
-  "kind": "Filme"
+  "label": "Prêmio Personalidade do Ano",
+  "kind": "Premiação"
  },
  {
-  "src": "clips/lounge_3.mp4",
+  "src": "clips/pec_1.mp4",
   "from": 45,
   "dur": 1,
   "seek": 2.0,
-  "label": "Lounge das Blogueiras",
-  "kind": "Programa"
+  "label": "PEC Brasil 2026",
+  "kind": "Especial"
  },
  {
-  "src": "clips/selecao_3.mp4",
+  "src": "clips/chitao_3.mp4",
   "from": 46,
   "dur": 1,
   "seek": 2.0,
-  "label": "Seleção Brasileira: Paixão de um Povo",
-  "kind": "Série"
+  "label": "Chitão de Santo Antônio 2026",
+  "kind": "Especial"
  }
 ]

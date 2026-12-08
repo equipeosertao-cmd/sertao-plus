@@ -118,10 +118,10 @@ const Outro: React.FC<{vertical: boolean}> = ({vertical}) => {
 };
 
 const PHRASES: {at: number; dur: number; text: string; hi: number[]}[] = [
-  {at: 5.0, dur: 6.5, text: 'Filmes que marcaram o Brasil.', hi: [4]},
-  {at: 13.0, dur: 6.5, text: 'Séries pra maratonar sem parar.', hi: [2]},
-  {at: 21.0, dur: 6.5, text: 'Jornalismo, esporte e entretenimento.', hi: [1, 3]},
-  {at: 29.0, dur: 6.5, text: 'Do Sertão para o mundo.', hi: [1, 4]},
+  {at: 5.0, dur: 6.5, text: 'O jornalismo que conhece o Sertão.', hi: [1, 5]},
+  {at: 13.0, dur: 6.5, text: 'Nossa cultura, nossas festas, nossa gente.', hi: [1, 3, 5]},
+  {at: 21.0, dur: 6.5, text: 'Prêmios, shows e muito entretenimento.', hi: [0, 4]},
+  {at: 29.0, dur: 6.5, text: 'Filmes e séries pra maratonar.', hi: [0, 2]},
   {at: 36.5, dur: 5.0, text: 'Mais de 280 títulos.', hi: [2]},
   {at: 42.5, dur: 4.3, text: 'E ainda TV e rádio ao vivo.', hi: [2, 4]},
 ];
@@ -138,7 +138,6 @@ export const Commercial: React.FC<{vertical: boolean}> = ({vertical}) => {
           <Label c={c} vertical={vertical} />
         </Sequence>
       ))}
-      <Sequence from={120} durationInFrames={1290}><Corner vertical={vertical} /></Sequence>
       {PHRASES.map((p, i) => (
         <Sequence key={i} from={Math.round(p.at * FPS)} durationInFrames={Math.round(p.dur * FPS)}>
           <Phrase text={p.text} hi={p.hi} dur={p.dur} vertical={vertical} />
