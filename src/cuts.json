@@ -96,12 +96,12 @@
   "kind": "Série"
  },
  {
-  "src": "clips/filhos_1.mp4",
+  "src": "clips/quadrilhas_1.mp4",
   "from": 16,
   "dur": 1,
   "seek": 2.0,
-  "label": "Filhos de Quixeramobim",
-  "kind": "Documentário"
+  "label": "3º Festival de Quadrilhas Conj. Esperança",
+  "kind": "Especial"
  },
  {
   "src": "clips/quinin_1.mp4",
@@ -112,11 +112,11 @@
   "kind": "Documentário"
  },
  {
-  "src": "clips/copaleite_1.mp4",
+  "src": "clips/maravilha_1.mp4",
   "from": 18,
   "dur": 1,
   "seek": 2.0,
-  "label": "Copa Leite",
+  "label": "Maravilha Junino 2026",
   "kind": "Especial"
  },
  {
@@ -152,12 +152,12 @@
   "kind": "Programa"
  },
  {
-  "src": "clips/midia_3.mp4",
+  "src": "clips/iblizzmusic_2.mp4",
   "from": 23,
   "dur": 1,
   "seek": 2.0,
-  "label": "Mídia Awards",
-  "kind": "Premiação"
+  "label": "Iblizz Music",
+  "kind": "Música"
  },
  {
   "src": "clips/corrida_1.mp4",
@@ -176,12 +176,12 @@
   "kind": "Especial"
  },
  {
-  "src": "clips/missmister_3.mp4",
+  "src": "clips/iblizzmusic_1.mp4",
   "from": 26,
   "dur": 1,
   "seek": 2.0,
-  "label": "Miss e Mister Quixeramobim 2026",
-  "kind": "Especial"
+  "label": "Iblizz Music",
+  "kind": "Música"
  },
  {
   "src": "clips/personalidade_2.mp4",
@@ -208,12 +208,12 @@
   "kind": "Filme"
  },
  {
-  "src": "clips/opaio_1.mp4",
+  "src": "clips/vitoria_1.mp4",
   "from": 30,
   "dur": 1,
   "seek": 2.0,
-  "label": "Ó Paí, Ó",
-  "kind": "Filme"
+  "label": "Vitória Régia",
+  "kind": "Curta-metragem"
  },
  {
   "src": "clips/xeque_2.mp4",
@@ -232,28 +232,28 @@
   "kind": "Série"
  },
  {
-  "src": "clips/amiga_2.mp4",
+  "src": "clips/coracao_1.mp4",
   "from": 33,
   "dur": 1,
   "seek": 2.0,
-  "label": "A Melhor Amiga da Noiva",
-  "kind": "Série"
+  "label": "No Coração do Sol",
+  "kind": "Animação"
  },
  {
-  "src": "clips/moises_1.mp4",
+  "src": "clips/arcoiris_1.mp4",
   "from": 34,
   "dur": 1,
   "seek": 2.0,
-  "label": "O Pequeno Moisés",
-  "kind": "Filme"
+  "label": "Arco-íris Monocromático",
+  "kind": "Documentário"
  },
  {
-  "src": "clips/garrincha_3.mp4",
+  "src": "clips/orixa_1.mp4",
   "from": 35,
   "dur": 1,
   "seek": 2.0,
-  "label": "Garrincha, Alegria do Povo",
-  "kind": "Filme"
+  "label": "Caminho Orixá",
+  "kind": "Documentário"
  },
  {
   "src": "clips/chitao_2.mp4",
@@ -292,7 +292,7 @@
   "seek": 2.0
  },
  {
-  "src": "clips/copaleite_2.mp4",
+  "src": "clips/quadrilhas_2.mp4",
   "from": 39.0,
   "dur": 0.5,
   "seek": 2.0
@@ -304,7 +304,7 @@
   "seek": 2.0
  },
  {
-  "src": "clips/cearensidade_2.mp4",
+  "src": "clips/maravilha_2.mp4",
   "from": 40.0,
   "dur": 0.5,
   "seek": 2.0
@@ -322,7 +322,7 @@
   "seek": 2.0
  },
  {
-  "src": "clips/quinin_2.mp4",
+  "src": "clips/vitoria_2.mp4",
   "from": 41.5,
   "dur": 0.5,
   "seek": 2.0
@@ -352,19 +352,19 @@
   "kind": "Premiação"
  },
  {
-  "src": "clips/pec_1.mp4",
+  "src": "clips/quadrilhas_3.mp4",
   "from": 45,
   "dur": 1,
   "seek": 2.0,
-  "label": "PEC Brasil 2026",
+  "label": "3º Festival de Quadrilhas Conj. Esperança",
   "kind": "Especial"
  },
  {
-  "src": "clips/chitao_3.mp4",
+  "src": "clips/iblizzmusic_3.mp4",
   "from": 46,
   "dur": 1,
   "seek": 2.0,
-  "label": "Chitão de Santo Antônio 2026",
-  "kind": "Especial"
+  "label": "Iblizz Music",
+  "kind": "Música"
  }
 ]
