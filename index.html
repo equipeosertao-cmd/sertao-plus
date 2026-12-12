@@ -204,6 +204,22 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:14px}
 .rail.wide{grid-auto-columns:clamp(240px,32vw,380px)}
+.mp{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:56px minmax(120px,260px) auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 18px;background:#140d24f5;border-top:1px solid var(--line);box-shadow:0 -10px 30px #0008}
+.mp[hidden]{display:none}
+.mp img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--card)}
+.mpt{min-width:0}.mpt b,.mpt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpt small{color:var(--mute);font-size:13px}
+.mpb{display:flex;gap:6px;align-items:center}
+.mpb button,.mp .x{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.mpb svg{width:20px;height:20px;fill:currentColor}
+.mpb .pp{width:48px;height:48px;background:#fff;color:#111}.mpb .pp svg{width:22px;height:22px}
+.mpr{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mpr input{flex:1;accent-color:#9a00ff;min-width:0}
+.mp .x{color:var(--mute)}
+body.mpon #app{padding-bottom:84px}
+@media(min-width:901px){body.mpon .fab{bottom:104px}body.mpon .fbk{bottom:172px}body.mpon .chat{bottom:174px}}
+@media(max-width:900px){.mp{left:10px;right:10px;bottom:84px;border:1px solid var(--line);border-radius:16px;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;padding:8px 10px 14px}.mp img{width:44px;height:44px}.mpr{position:absolute;left:12px;right:12px;bottom:3px}.mpr span{display:none}.mpr input{height:8px}.mpb #mpPv{display:none}.mpb .pp{width:42px;height:42px}body.mpon .fab{bottom:162px}body.mpon .fbk{bottom:230px}body.mpon .chat{bottom:230px}body.mpon #app{padding-bottom:150px}}
+.ep .du{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.ep.on .n{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
 .sqr .poster.sq,.sqg .poster.sq,.det .poster.sq{aspect-ratio:1}
 .grid.sqg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .rail.top10{grid-auto-columns:clamp(200px,24vw,290px)}
@@ -339,6 +355,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 
 <main id="app"></main>
 
+<div class="mp" id="mp" hidden><img id="mpC" alt=""><div class="mpt"><b id="mpT"></b><small id="mpS"></small></div><div class="mpb"><button id="mpPv" aria-label="Faixa anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="mpPP" class="pp" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="mpNx" aria-label="Próxima faixa"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div><div class="mpr"><span id="mpA">0:00</span><input type="range" id="mpR" min="0" max="1000" value="0" aria-label="Posição"><span id="mpD">0:00</span></div><button id="mpX" class="x" aria-label="Fechar player">✕</button></div>
 <nav class="bnav" id="bnav"></nav>
 
 <button class="fab" id="fab" aria-label="Abrir assistente">
@@ -977,6 +994,40 @@ function mountTV(box, url) {
 const TEMP = t => ['serie', 'programa', 'podcast', 'leitura'].includes(t);
 const tNum = e => Math.max(1, Math.round(+e?.temporada) || 1);
 const seasons = c => [...new Set((c.episodios || []).map(tNum))].sort((a, b) => a - b);
+/* ---------- player de áudio do QuiPlus (link direto: Internet Archive, .mp3...) ---------- */
+const isDirectAudio = u => /\.(mp3|aac|m4a|ogg|oga|opus|wav|flac)(\?|#|$)/i.test(u) || /archive\.org\/download\//i.test(u);
+const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const MP = { q: [], i: -1, c: null, a: new Audio() };
+MP.a.preload = 'metadata';
+const mpQueue = c => (c.episodios || []).map((e, k) => ({ e, k })).filter(x => x.e.tipo === 'audio' && isDirectAudio(srcFromEmbed(x.e.link)));
+function mpPlay(c, k) { MP.c = c; MP.q = mpQueue(c); MP.i = MP.q.findIndex(x => x.k === k); if (MP.i < 0) return; mpLoad(); }
+function mpLoad() {
+  const { e } = MP.q[MP.i], c = MP.c; MP.a.src = srcFromEmbed(e.link); MP.a.play().catch(() => {});
+  $('#mp').hidden = false; document.body.classList.add('mpon');
+  const im = $('#mpC'); im.style.visibility = c.capa ? '' : 'hidden'; im.onerror = () => im.style.visibility = 'hidden'; im.src = imgU(c.capa) || ''; $('#mpT').textContent = e.titulo || c.titulo; $('#mpS').textContent = c.artista || c.titulo;
+  $('#mpPv').disabled = MP.i <= 0; $('#mpNx').disabled = MP.i >= MP.q.length - 1;
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: e.titulo || c.titulo, artist: c.artista || '', album: c.titulo, artwork: c.capa && !String(c.capa).startsWith('data:') ? [{ src: c.capa, sizes: '512x512' }] : [] }); } catch {} }
+  mpMark();
+}
+function mpMark() { const k = MP.c && location.hash === '#c-' + MP.c.id ? MP.q[MP.i]?.k : -1; document.querySelectorAll('#epl .ep').forEach(b => b.classList.toggle('on', +b.dataset.ep === k)); }
+const mpStep = d => { const j = MP.i + d; if (j >= 0 && j < MP.q.length) { MP.i = j; mpLoad(); } };
+function mpInit() {
+  const a = MP.a, pp = $('#mpPP');
+  const icon = () => { pp.innerHTML = a.paused ? '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; pp.setAttribute('aria-label', a.paused ? 'Tocar' : 'Pausar'); };
+  a.onplay = a.onpause = icon;
+  a.ontimeupdate = () => { if (!a.duration) return; $('#mpA').textContent = fmtT(a.currentTime); if (!MP.drag) $('#mpR').value = Math.round(a.currentTime / a.duration * 1000); };
+  a.onloadedmetadata = () => { $('#mpD').textContent = fmtT(a.duration); };
+  a.onended = () => { if (MP.i < MP.q.length - 1) mpStep(1); };
+  a.onerror = () => { if (a.src) toast('Não foi possível tocar esta faixa'); };
+  pp.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  $('#mpPv').onclick = () => { if (a.currentTime > 4) a.currentTime = 0; else mpStep(-1); };
+  $('#mpNx').onclick = () => mpStep(1);
+  const r = $('#mpR'); r.oninput = () => { MP.drag = true; if (a.duration) $('#mpA').textContent = fmtT(r.value / 1000 * a.duration); };
+  r.onchange = () => { MP.drag = false; if (a.duration) a.currentTime = r.value / 1000 * a.duration; };
+  $('#mpX').onclick = () => { a.pause(); a.removeAttribute('src'); a.load(); $('#mp').hidden = true; document.body.classList.remove('mpon'); MP.i = -1; mpMark(); };
+  if ('mediaSession' in navigator) { const ms = navigator.mediaSession; try { ms.setActionHandler('play', () => a.play()); ms.setActionHandler('pause', () => a.pause()); ms.setActionHandler('previoustrack', () => mpStep(-1)); ms.setActionHandler('nexttrack', () => mpStep(1)); } catch {} }
+}
+mpInit();
 function viewItem(id) {
   const c = DB.conteudos.find(x => x.id === id);
   if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
@@ -986,19 +1037,21 @@ function viewItem(id) {
   const temps = TEMP(c.tipo) ? seasons(c) : [];
   const multi = temps.length > 1;
   let tsel = temps[0] || 1;
-  const epList = () => { let n = 0; return eps.map((e, k) => (!multi || tNum(e) === tsel) ? `<button class="ep" data-ep="${k}"><span class="n">${++n}</span><span><b>${esc(e.titulo || 'Episódio ' + n)}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span><span class="k">${epKind(e)}</span></button>` : '').join(''); };
-  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster${c.tipo === 'musica' ? ' sq' : ''}">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1>${c.artista ? `<p style="margin:-4px 0 12px;font-size:20px;font-weight:700">${c.artista.split(',').map(a => a.trim()).filter(Boolean).map(a => `<a href="#artista~${encodeURIComponent(a)}" style="color:inherit">${esc(a)}</a>`).join(', ')}</p>` : ''}<div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span>${temps.length ? `<span>${temps.length} temporada${multi ? 's' : ''}</span>` : ''}</div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${epKind(eps[0])}${eps.length > 1 ? ' o 1º' : ''}</button></div>` : ''}</div></div></section>
+  const epList = () => { let n = 0; return eps.map((e, k) => (!multi || tNum(e) === tsel) ? `<button class="ep" data-ep="${k}"><span class="n">${++n}</span><span><b>${esc(e.titulo || 'Episódio ' + n)}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span>${e.duracao ? `<span class="du">${fmtT(e.duracao)}</span>` : ''}<span class="k">${epKind(e)}</span></button>` : '').join(''); };
+  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster${c.tipo === 'musica' ? ' sq' : ''}">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1>${c.artista ? `<p style="margin:-4px 0 12px;font-size:20px;font-weight:700">${c.artista.split(',').map(a => a.trim()).filter(Boolean).map(a => `<a href="#artista~${encodeURIComponent(a)}" style="color:inherit">${esc(a)}</a>`).join(', ')}</p>` : ''}<div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span>${temps.length ? `<span>${temps.length} temporada${multi ? 's' : ''}</span>` : ''}</div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${c.tipo === 'musica' ? 'Ouvir o álbum' : epKind(eps[0]) + (eps.length > 1 ? ' o 1º' : '')}</button></div>` : ''}</div></div></section>
   ${adSlot('conteudo')}<section class="band" id="watch"><div id="stage"></div>${eps.length ? `<div class="rowh"><h2>${esc(TIPOS[c.tipo]?.ep || 'Episódios')} disponíveis</h2></div>${multi ? `<div class="gchips" id="tch">${temps.map(t => `<button type="button" class="${t === tsel ? 'on' : ''}" data-t="${t}">${t}ª temporada</button>`).join('')}</div>` : ''}<div class="eps" id="epl">${epList()}</div>` : '<div class="empty">Os episódios deste título ainda não foram cadastrados.</div>'}</section>
   ${rail('Você também pode gostar', DB.conteudos.filter(x => x.id !== c.id && (x.tipo === c.tipo || String(x.genero).split(',').some(g => g.trim() && String(c.genero).includes(g.trim())))).slice(0, 12))}`;
   app.querySelectorAll('#cg [data-ep]').forEach(b => b.addEventListener('click', () => play(c, +b.dataset.ep)));
   $('#epl')?.addEventListener('click', ev => { const b = ev.target.closest('[data-ep]'); if (b) play(c, +b.dataset.ep); });
   $('#tch')?.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (!b) return; tsel = +b.dataset.t; $('#tch').querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); $('#epl').innerHTML = epList(); });
   if (c.cores) paintGrad($('#cg'), c.cores); else coverColors(c.capa).then(k => paintGrad($('#cg'), k));
-  if (c.tipo === 'musica' && eps[0]?.tipo === 'audio') play(c, 0, true);
+  if (c.tipo === 'musica' && eps[0]?.tipo === 'audio' && !isDirectAudio(srcFromEmbed(eps[0].link))) play(c, 0, true);
+  mpMark();
 }
 function play(c, k, quiet) {
   const e = c.episodios[k]; if (!e) return;
   if (e.tipo === 'texto') { location.hash = `ler-${c.id}~${k}`; return; }
+  if (e.tipo === 'audio' && isDirectAudio(srcFromEmbed(e.link))) { $('#stage').innerHTML = ''; mpPlay(c, k); return; }
   document.querySelectorAll('.ep').forEach(b => b.classList.toggle('on', +b.dataset.ep === k));
   const st = $('#stage'); const url = embedUrl(e);
   if (!url) { st.innerHTML = '<div class="note" style="margin-bottom:18px">O link deste episódio ainda não foi cadastrado.</div>'; }
@@ -1089,6 +1142,44 @@ async function viewAdmin() {
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
   (({ conteudos: admList, channels: admMarcas, aovivo: admCanais, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, trailers: admAds, ajustes: admAjustes, visual: admBrand, acesso: admAccess })[admTab] || admList)();
 }
+/* ---------- importar do Internet Archive ---------- */
+const iaId = u => { const s = String(u || '').trim(); const m = s.match(/archive\.org\/(?:details|download|embed)\/([^/?#\s]+)/i); return m ? decodeURIComponent(m[1]) : /^[\w.-]{3,}$/.test(s) ? s : ''; };
+async function iaItem(id) {
+  const j = await fetch('https://archive.org/metadata/' + encodeURIComponent(id)).then(r => r.json());
+  if (!j || !Array.isArray(j.files) || !j.files.length) throw new Error('notfound');
+  const md = j.metadata || {}, one = v => Array.isArray(v) ? v[0] : v, F = j.files;
+  const isA = f => /\.(mp3|m4a|ogg|flac|wav)$/i.test(f.name);
+  let aud = F.filter(f => /\.mp3$/i.test(f.name) && !/_64kb\.mp3$/i.test(f.name));
+  const orig = aud.filter(f => f.source === 'original'); if (orig.length) aud = orig;
+  if (!aud.length) aud = F.filter(f => isA(f) && f.source === 'original');
+  const num = f => parseInt(String(f.track || '').split('/')[0]) || 1e9;
+  aud.sort((a, b) => num(a) - num(b) || a.name.localeCompare(b.name, 'pt', { numeric: true }));
+  const img = F.find(f => /\.(jpe?g|png)$/i.test(f.name) && f.source === 'original' && !/thumb/i.test(f.name));
+  const url = n => `https://archive.org/download/${encodeURIComponent(id)}/${n.split('/').map(encodeURIComponent).join('/')}`;
+  const dur = v => { if (!v) return 0; if (String(v).includes(':')) return String(v).split(':').reduce((a, x) => a * 60 + +x, 0); return Math.round(+v) || 0; };
+  return { titulo: one(md.title) || id, artista: one(md.creator) || '', descricao: String(one(md.description) || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim().slice(0, 2000), capa: img ? url(img.name) : `https://archive.org/services/img/${encodeURIComponent(id)}`,
+    faixas: aud.map(f => ({ titulo: f.title || f.name.split('/').pop().replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]+/, '').replace(/[_]+/g, ' ').trim(), link: url(f.name), duracao: dur(f.length) })) };
+}
+function admImportIA() {
+  const ab = $('#ab');
+  ab.innerHTML = `<form class="form" id="if"><div class="rowh"><h2>Importar do Internet Archive</h2><button type="button" class="btn sm" id="ib" style="margin-left:auto">Voltar</button></div>
+  <p style="color:var(--mute);margin-top:0">Cole o link de um álbum ou podcast que você subiu no archive.org. O nome, o artista, a capa e as faixas vêm de lá; depois você confere e salva.</p>
+  <label>Link no archive.org<input type="text" id="iU" required placeholder="https://archive.org/details/..."></label>
+  <label>Isso é</label><div class="gchips"><button type="button" class="on" data-it="musica">Álbum de música</button><button type="button" data-it="podcast">Podcast</button></div>
+  <div class="btns"><button class="btn red" id="iG">Buscar</button></div><p id="iM" style="color:var(--mute)"></p></form>`;
+  let tipo = 'musica';
+  ab.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { tipo = b.dataset.it; ab.querySelectorAll('[data-it]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#ib').onclick = () => admList();
+  $('#if').onsubmit = async ev => {
+    ev.preventDefault(); const id = iaId($('#iU').value); if (!id) return toast('Link do archive.org inválido');
+    const b = $('#iG'); b.disabled = true; b.textContent = 'Buscando…'; $('#iM').textContent = '';
+    try {
+      const it = await iaItem(id); if (!it.faixas.length) throw new Error('nenhum arquivo de áudio nesse item');
+      editor({ id: uid(), tipo, titulo: it.titulo, artista: tipo === 'musica' ? it.artista : '', genero: '', classificacao: 'L', selo: '', sinopse: it.descricao, capa: it.capa, banner: '', destaque: false, criado: Date.now(), ia: id, episodios: it.faixas.map(f => ({ id: uid(), tipo: 'audio', titulo: f.titulo, link: f.link, duracao: f.duracao, descricao: '', texto: '', temporada: 1 })) }, true);
+      toast(`${it.faixas.length} faixas encontradas. Confira e salve.`);
+    } catch (e) { console.error(e); $('#iM').textContent = e.message === 'notfound' ? 'Não achei esse item no archive.org. Confira o link (se acabou de subir, espere alguns minutos).' : 'Não foi possível ler: ' + e.message; b.disabled = false; b.textContent = 'Buscar'; }
+  };
+}
 /* ---------- importar playlist do YouTube ---------- */
 const ytListId = u => { const s = String(u || '').trim(); const m = s.match(/[?&]list=([\w-]+)/); return m ? m[1] : /^[\w-]{10,}$/.test(s) ? s : ''; };
 async function ytPlaylist(id) {
@@ -1130,8 +1221,9 @@ function admList() {
   let filt = '';
   const draw = () => {
     const items = sorted(DB.conteudos).filter(c => !filt || c.tipo === filt);
-    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${DB.conteudos.length})</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button><button class="btn" id="impIA">+ Importar álbum ou podcast do Internet Archive</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${DB.conteudos.length})</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
     $('#add').onclick = () => editor();
+    $('#impIA').onclick = () => admImportIA();
     $('#imp').onclick = () => admImport();
     $('#flt').onchange = e => { filt = e.target.value; draw(); };
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editor(DB.conteudos.find(c => c.id === b.dataset.ed)));
@@ -1193,8 +1285,8 @@ function editor(orig, isNew) {
   const ab = $('#ab');
   const defTipo = () => c.tipo === 'leitura' ? 'texto' : c.tipo === 'podcast' || c.tipo === 'musica' ? 'audio' : 'video';
   const epForm = (e, k) => `<div class="epf" data-k="${k}"><div class="h"><b>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo' : TIPOS[c.tipo].ep.replace(/s$/, ''))} ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Descer">↓</button><button type="button" class="btn sm" data-rm aria-label="Remover">Remover</button></div>
-    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio (Sua Música)</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
-    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'No Sua Música, use Compartilhar › Incorporar e cole aqui o código inteiro (começa com &lt;iframe). Assim o áudio toca dentro da plataforma.' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
+    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
+    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
     <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
     <label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label></div>`;
   const draw = () => {
@@ -1207,9 +1299,10 @@ function editor(orig, isNew) {
     <div class="coverbox"><div class="prev wide" id="pb" style="${c.banner ? `background-image:url('${esc(c.banner)}')` : ''}">${c.banner ? '' : 'Banner deitado<br>16:9 (opcional)'}</div><label style="flex:1;min-width:180px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9). Aparece no topo da página inicial</small><input type="file" accept="image/*" id="fBf"></label></div>
     <div class="coverbox"><div class="prev tall" id="pbm" style="${c.bannerM ? `background-image:url('${esc(c.bannerM)}')` : ''}">${c.bannerM ? '' : 'Banner<br>9:16'}</div><label style="flex:1;min-width:180px">Banner para celular <small>em pé, 1080×1920 (9:16). Se não enviar, o celular usa o deitado</small><input type="file" accept="image/*" id="fMf"></label></div></div>
     <label class="chk"><input type="checkbox" id="fD" ${c.destaque ? 'checked' : ''}> Mostrar em destaque no topo da página inicial</label>
-    <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div>${c.tipo === 'musica' ? '<p style="color:var(--mute);margin:-6px 0 0">O álbum continua no Sua Música. Lá, abra o álbum, clique em Compartilhar › Incorporar e cole o código abaixo (pode ser um só para o álbum inteiro). O player aparece direto na página do álbum.</p>' : ''}<div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'musica' ? 'player do Sua Música' : c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
+    <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div>${c.tipo === 'musica' ? '<p style="color:var(--mute);margin:-6px 0 0">Jeito mais fácil: suba o álbum no Internet Archive e use “Trazer faixas do Internet Archive” logo abaixo. As faixas entram sozinhas e tocam no player do QuiPlus.</p>' : ''}<div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'musica' ? 'player do Sua Música' : c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
     ${c.episodios.length > 1 ? '<button type="button" class="btn sm" id="revEp" style="justify-self:start;margin-top:8px">Inverter a ordem dos episódios</button>' : ''}
     <details class="epf" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Trazer episódios de uma playlist do YouTube</summary><p style="color:var(--mute);margin:8px 0">Bom para adicionar uma temporada nova. Os vídeos entram no fim da lista.</p><div class="f2"><label>Link da playlist<input type="text" id="yU2" placeholder="https://www.youtube.com/playlist?list=..."></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" id="yT2" min="1" max="99" value="${Math.max(0, ...c.episodios.map(tNum)) + (c.episodios.length ? 1 : 1)}"></label>` : ''}</div><button type="button" class="btn sm" id="yG2" style="justify-self:start">Trazer episódios</button><small id="yM2" style="color:var(--mute)"></small></details>
+    <details class="epf" ${c.tipo === 'musica' || c.tipo === 'podcast' ? 'open' : ''} style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Trazer faixas do Internet Archive</summary><p style="color:var(--mute);margin:8px 0">Cole o link do álbum ou do podcast no archive.org. Cada arquivo de áudio vira uma faixa, na ordem de lá. Se o nome, o artista ou a capa estiverem vazios aqui, também vêm de lá.</p><label>Link no archive.org<input type="text" id="iaU" placeholder="https://archive.org/details/..."></label>${TEMP(c.tipo) ? `<label style="max-width:200px">Temporada<input type="number" id="iaT" min="1" max="99" value="1"></label>` : ''}<button type="button" class="btn sm" id="iaG" style="justify-self:start">Trazer faixas</button><small id="iaM" style="color:var(--mute)"></small></details>
     <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red" id="sv">Salvar e publicar</button><button type="button" class="btn" id="cx">Cancelar</button></div></form>`;
     const sync = () => {
       c.titulo = $('#fT').value.trim(); c.genero = $('#fG').value.trim(); c.selo = $('#fS').value.trim(); c.sinopse = $('#fY').value; c.destaque = $('#fD').checked; if ($('#fA')) c.artista = $('#fA').value.trim();
@@ -1231,6 +1324,17 @@ function editor(orig, isNew) {
       const b = $('#yG2'); b.disabled = true; b.textContent = 'Buscando…';
       try { const p = await ytPlaylist(id); sync(); const t = Math.max(1, Math.round(+($('#yT2')?.value || 1)) || 1); const have = new Set(c.episodios.map(e => ytId(e.link)).filter(Boolean)); const novos = p.videos.filter(v => !have.has(v.id)); c.episodios.push(...ytEps(novos, t)); if (!c.titulo) c.titulo = p.titulo; draw(); toast(novos.length ? `${novos.length} episódios adicionados. Confira e salve.` : 'Todos os vídeos dessa playlist já estão aqui.'); }
       catch (e) { console.error(e); $('#yM2').textContent = ytErr(e); b.disabled = false; b.textContent = 'Trazer episódios'; }
+    };
+    $('#iaG').onclick = async () => {
+      const id = iaId($('#iaU').value); if (!id) return toast('Link do archive.org inválido');
+      const b = $('#iaG'); b.disabled = true; b.textContent = 'Buscando…'; $('#iaM').textContent = '';
+      try {
+        const it = await iaItem(id); sync(); if (!it.faixas.length) throw new Error('nenhum arquivo de áudio nesse item');
+        const have = new Set(c.episodios.map(e => srcFromEmbed(e.link))); const t = Math.max(1, Math.round(+($('#iaT')?.value || 1)) || 1);
+        const novos = it.faixas.filter(f => !have.has(f.link)).map(f => ({ id: uid(), tipo: 'audio', titulo: f.titulo, link: f.link, duracao: f.duracao, descricao: '', texto: '', temporada: t }));
+        c.episodios.push(...novos); if (!c.titulo) c.titulo = it.titulo; if (!c.capa && it.capa) c.capa = it.capa; if (!c.sinopse && it.descricao) c.sinopse = it.descricao; if (c.tipo === 'musica' && !c.artista && it.artista) c.artista = it.artista; c.ia = id;
+        draw(); toast(novos.length ? `${novos.length} faixas adicionadas. Confira e salve.` : 'Essas faixas já estão aqui.');
+      } catch (e) { console.error(e); $('#iaM').textContent = e.message === 'notfound' ? 'Não achei esse item no archive.org. Confira o link (e espere alguns minutos se acabou de subir).' : 'Não foi possível ler: ' + e.message; b.disabled = false; b.textContent = 'Trazer faixas'; }
     };
     $('#eps').onchange = e => { if (e.target.dataset.f === 'tipo') { sync(); draw(); } };
     $('#fCf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.capa = await readImage(f, c.tipo === 'musica' ? 600 : 500, c.tipo === 'musica' ? 600 : 750); $('#fCu').value = ''; draw(); };
