@@ -894,6 +894,7 @@ function top10(title, items) {
 /* ---------- music ---------- */
 const albuns = () => sorted(DB.conteudos.filter(c => c.tipo === 'musica'));
 const artistasDe = c => String(c.artista || '').split(',').map(a => a.trim()).filter(Boolean);
+const deArtista = (c, nome) => { const k = norm(nome); if (artistasDe(c).some(a => norm(a) === k)) return true; if (k.length < 4) return false; const t = ' ' + norm(c.artista || '').replace(/[^a-z0-9]+/g, ' ') + ' '; return t.includes(' ' + k.replace(/[^a-z0-9]+/g, ' ').trim() + ' '); };
 const perfilDe = nome => (DB.artistas || []).find(x => norm(x.nome) === norm(nome));
 function artistas() {
   const m = new Map();
@@ -916,7 +917,7 @@ function artistRail(title, top) {
 const trRow = (x, j, showAlb) => `<button class="tr" data-pi="${j}" data-tk="${esc(x.c.id)}|${esc(x.e.id)}"><span class="n">${j + 1}</span>${x.c.capa ? `<img src="${esc(imgU(x.c.capa))}" alt="" loading="lazy">` : '<span class="ph2"></span>'}<span><b>${esc(x.e.titulo || x.c.titulo)}</b><small>${esc(showAlb ? [x.c.artista, x.c.titulo].filter(Boolean).join(' · ') : x.c.artista || '')}</small></span><span class="du">${x.e.duracao ? fmtT(x.e.duracao) : ''}</span>${trackActs(x.c, x.e)}</button>`;
 function bindTracks(box, q, ctx) { box?.addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) mpStart(q, +b.dataset.pi, ctx); }); mpMark(); }
 function popularesDe(nome) {
-  const k = norm(nome); const als = albuns().filter(c => artistasDe(c).some(a => norm(a) === k)).sort((a, b) => (DB.acessos[b.id] || 0) - (DB.acessos[a.id] || 0) || (b.criado || 0) - (a.criado || 0));
+  const k = norm(nome); const als = albuns().filter(c => deArtista(c, nome)).sort((a, b) => (DB.acessos[b.id] || 0) - (DB.acessos[a.id] || 0) || (b.criado || 0) - (a.criado || 0));
   const per = als.map(c => mpQueue(c)); const out = [];
   for (let r = 0; out.length < 10 && per.some(l => l[r]); r++) for (const l of per) if (l[r] && out.length < 10) out.push(l[r]);
   return { als, top: out, todas: per.flat() };
@@ -954,7 +955,7 @@ function viewArtista(nome) {
   const ouv = als.reduce((s, c) => s + (DB.acessos[c.id] || 0), 0);
   const foto = pf.foto || als.find(c => c.capa)?.capa || '';
   const ctx = { kind: 'artista', titulo: nome, href: '#artista~' + encodeURIComponent(nome) };
-  const pls = playlists().filter(p => plTracks(p).some(t => artistasDe(t.c).some(a => norm(a) === norm(nome))));
+  const pls = playlists().filter(p => plTracks(p).some(t => deArtista(t.c, nome)));
   app.innerHTML = `<section class="ahero" id="ah" style="${bgVars(pf.banner || '', '')}"><div class="in">${foto ? `<img class="ft" src="${esc(imgU(foto))}" alt="">` : ''}<div><small>ARTISTA</small><h1>${esc(nome)}</h1><p>${ouv ? ouv.toLocaleString('pt-BR') + (ouv === 1 ? ' acesso · ' : ' acessos · ') : ''}${als.length} álbu${als.length === 1 ? 'm' : 'ns'}</p></div></div></section>
   <div class="abar">${todas.length ? '<button class="bigplay" id="aPlay" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>' : ''}<button class="ibtn2" id="aSh">${IC_SH}Compartilhar</button></div>
   ${top.length ? `<section class="band"><div class="rowh"><h2>Populares</h2></div><div class="tl" id="aT">${top.map((x, j) => trRow(x, j, false).replace(`<small>${esc(x.c.artista || '')}</small>`, `<small>${esc(x.c.titulo)}</small>`)).join('')}</div></section>` : ''}
