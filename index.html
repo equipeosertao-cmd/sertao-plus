@@ -115,7 +115,8 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .rowh a{margin-left:auto;color:var(--mute);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 .rowh .nb{display:flex;gap:6px}
 .rowh .nb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,15vw,190px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,15vw,190px);gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none;touch-action:pan-x pan-y}
+.rail::-webkit-scrollbar,.gscroll::-webkit-scrollbar{display:none}
 .rail>*{scroll-snap-align:start}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .poster{position:relative;display:block;text-decoration:none;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:2/3;transition:transform .2s}
@@ -204,6 +205,23 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:14px}
 .rail.wide{grid-auto-columns:clamp(240px,32vw,380px)}
+.fhw{padding-bottom:8px}
+.fhero{position:relative;aspect-ratio:16/9;max-height:72vh;width:100%;border-radius:18px;overflow:hidden;background:var(--bd,none) center/cover,var(--card);display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 20px 50px #0008;border:1px solid #ffffff14}
+.fhero::before{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#000c 0%,#0008 35%,transparent 65%)}
+.fhero .in{position:relative;padding:clamp(18px,3.5vw,44px);max-width:620px}
+.fhero h2{font-size:clamp(28px,4.2vw,54px);margin:8px 0 6px;line-height:1.05}
+.fhero p{color:#e6e0f5;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fhero p.fa{font-weight:700;color:#fff}
+.fhero .btns{margin-top:14px}
+.fhero .dots{position:absolute;right:20px;bottom:18px;margin:0}
+@media(max-width:640px){.fhero{aspect-ratio:9/16;max-height:78vh;background:var(--bm,var(--bd,none)) center/cover,var(--card)}.fhero::before{background:linear-gradient(0deg,#000e 0%,#0009 35%,transparent 60%)}.fhero .in{text-align:center;display:grid;justify-items:center}.fhero .btns{justify-content:center}.fhero .dots{position:static;justify-content:center;padding:0 0 16px}}
+button.poster{border:0;padding:0;width:100%;cursor:pointer;color:inherit;text-align:left}
+.gbar{display:flex;gap:8px;align-items:center;margin:14px 0 20px;min-width:0}
+.gscroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0}
+.gscroll button{flex:none;border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap}
+.gscroll button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.gbar select{flex:none;width:auto;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+.gbar select.on{background:var(--ink);color:#111}
 .mp{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:56px minmax(120px,260px) auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 18px;background:#140d24f5;border-top:1px solid var(--line);box-shadow:0 -10px 30px #0008}
 .mp[hidden]{display:none}
 .mp img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--card)}
@@ -218,6 +236,31 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 body.mpon #app{padding-bottom:84px}
 @media(min-width:901px){body.mpon .fab{bottom:104px}body.mpon .fbk{bottom:172px}body.mpon .chat{bottom:174px}}
 @media(max-width:900px){.mp{left:10px;right:10px;bottom:84px;border:1px solid var(--line);border-radius:16px;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;padding:8px 10px 14px}.mp img{width:44px;height:44px}.mpr{position:absolute;left:12px;right:12px;bottom:3px}.mpr span{display:none}.mpr input{height:8px}.mpb #mpPv{display:none}.mpb .pp{width:42px;height:42px}body.mpon .fab{bottom:162px}body.mpon .fbk{bottom:230px}body.mpon .chat{bottom:230px}body.mpon #app{padding-bottom:150px}}
+.mpf{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,var(--c1,#3a1a7a) 0%,var(--c2,#1a0f33) 45%,#08060f 100%);color:#fff;overscroll-behavior:contain}
+.mpf[hidden]{display:none}
+.mpf.in{animation:mpfIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes mpfIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mpf-sc{height:100%;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) clamp(18px,5vw,64px) 40px;scrollbar-width:none}
+.mpf-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;max-width:1100px;margin:0 auto}
+.mpf-top .al{text-align:center;min-width:0}.mpf-top small{display:block;font-size:11px;letter-spacing:.12em;color:#fffb}.mpf-top b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpf .ib{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}.mpf .ib svg{width:26px;height:26px}
+.mpf-main{display:grid;gap:22px;max-width:1100px;margin:18px auto 0}
+.mpf-main img{width:100%;max-width:min(520px,82vw);aspect-ratio:1;object-fit:cover;border-radius:10px;justify-self:center;box-shadow:0 24px 60px #000a;background:#ffffff14}
+.mpf-info h2{font-size:clamp(24px,3.2vw,44px);margin:0;line-height:1.1}
+.mpf-info .ar{display:inline-block;margin-top:6px;color:#fffc;font-weight:600;font-size:17px;text-decoration:none}
+.mpf-r{margin-top:20px}.mpf-r input{width:100%;accent-color:#fff}.mpf-r div{display:flex;justify-content:space-between;font-size:12px;color:#fffb;font-variant-numeric:tabular-nums;margin-top:2px}
+.mpf-b{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:10px}
+.mpf-b button{width:52px;height:52px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}.mpf-b svg{width:30px;height:30px;fill:currentColor}
+.mpf-b .pp{width:72px;height:72px;background:#fff;color:#111}.mpf-b .pp svg{width:32px;height:32px}
+.mpf-b button:disabled{opacity:.35}
+.mpf-more{display:grid;gap:18px;max-width:1100px;margin:30px auto 0}
+.mpf-more section{background:#ffffff14;border-radius:14px;padding:18px 20px}
+.mpf-more h3{font-size:20px;margin:0 0 12px}
+.mpf-ly #mfL{white-space:pre-wrap;font-size:clamp(18px,2vw,24px);font-weight:700;line-height:1.5;color:#fffe}
+.mpf-q button{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:9px 6px;border-radius:8px;cursor:pointer;font-weight:600}
+.mpf-q button:hover{background:#ffffff14}.mpf-q button.on{color:#c9b3ff}.mpf-q button small{color:#fffa;font-variant-numeric:tabular-nums}.mpf-q button span:first-child{color:#fffa;text-align:right}
+@media(min-width:901px){.mpf-main{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:center;gap:48px;margin-top:30px}.mpf-main img{max-width:420px}.mpf-b{justify-content:flex-start}.mpf-more{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+.mp .mpt,.mp img{cursor:pointer}
 .ep .du{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .ep.on .n{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
 .sqr .poster.sq,.sqg .poster.sq,.det .poster.sq{aspect-ratio:1}
@@ -356,6 +399,13 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 <main id="app"></main>
 
 <div class="mp" id="mp" hidden><img id="mpC" alt=""><div class="mpt"><b id="mpT"></b><small id="mpS"></small></div><div class="mpb"><button id="mpPv" aria-label="Faixa anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="mpPP" class="pp" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="mpNx" aria-label="Próxima faixa"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div><div class="mpr"><span id="mpA">0:00</span><input type="range" id="mpR" min="0" max="1000" value="0" aria-label="Posição"><span id="mpD">0:00</span></div><button id="mpX" class="x" aria-label="Fechar player">✕</button></div>
+<div class="mpf" id="mpf" hidden role="dialog" aria-modal="true" aria-label="Tocando agora"><div class="mpf-sc" id="mfSc">
+<div class="mpf-top"><button id="mfX" class="ib" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="al"><small id="mfK">TOCANDO DO ÁLBUM</small><b id="mfAl"></b></div><a id="mfGo" class="ib" aria-label="Abrir página do álbum"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></a></div>
+<div class="mpf-main"><img id="mfC" alt=""><div class="mpf-info"><h2 id="mfT"></h2><a id="mfS" class="ar"></a>
+<div class="mpf-r"><input type="range" id="mfR" min="0" max="1000" value="0" aria-label="Posição"><div><span id="mfA">0:00</span><span id="mfD">0:00</span></div></div>
+<div class="mpf-b"><button id="mfPv" aria-label="Faixa anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="mfPP" class="pp" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="mfNx" aria-label="Próxima faixa"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div></div></div>
+<div class="mpf-more"><section class="mpf-ly" id="mfLy"><h3>Letra</h3><div id="mfL"></div></section><section class="mpf-q"><h3 id="mfQh">Faixas</h3><div id="mfQ"></div></section></div>
+</div></div>
 <nav class="bnav" id="bnav"></nav>
 
 <button class="fab" id="fab" aria-label="Abrir assistente">
@@ -395,12 +445,12 @@ const toast = t => { const d = document.createElement('div'); d.className = 'toa
 /* ---------- tipos, classificação ---------- */
 const TIPOS = {
   programa: {nome:'Programas', um:'Programa', ep:'Episódios', desc:'TV e rádio'},
-  podcast:  {nome:'Podcasts', um:'Podcast', ep:'Episódios', desc:'Áudio (Sua Música)'},
+  podcast:  {nome:'Podcasts', um:'Podcast', ep:'Episódios', desc:'Áudio'},
   serie:    {nome:'Séries', um:'Série', ep:'Capítulos', desc:'Temporadas e capítulos'},
   filme:    {nome:'Filmes', um:'Filme', ep:'Assistir', desc:'Longas e documentários'},
   especial: {nome:'Especiais', um:'Especial', ep:'Transmissões', desc:'Ao vivo, eventos'},
   leitura:  {nome:'Leituras', um:'Leitura', ep:'Capítulos', desc:'Textos com leitura em voz alta'},
-  musica:   {nome:'Music', um:'Álbum', ep:'Faixas', desc:'Álbuns de artistas locais (Sua Música)'}
+  musica:   {nome:'Music', um:'Álbum', ep:'Faixas', desc:'Álbuns de artistas locais'}
 };
 const CLASS = {L:'Livre para todas as idades','10':'Não recomendado para menores de 10 anos','12':'Não recomendado para menores de 12 anos','14':'Não recomendado para menores de 14 anos','16':'Não recomendado para menores de 16 anos','18':'Não recomendado para menores de 18 anos'};
 const ci = c => `<span class="ci ${c === 'L' ? 'L' : 'r' + esc(c)}" title="${esc(CLASS[c] || '')}">${esc(c || 'L')}</span>`;
@@ -558,11 +608,11 @@ const ICON = {
   music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
 };
 function drawNav(cur) {
-  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['canais','Canais'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['music','Music'],['leituras','Leituras'],['enviar','Enviar canal']];
-  $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'canais' && cur.startsWith('marca-')) || (h === 'music' && cur.startsWith('artista~')) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
-  const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['canais','Canais','canais'],['explorar','Explorar','explorar'],['music','Music','music']];
+  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['channels','Channels'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['music','Music'],['leituras','Leituras'],['enviar','Enviar canal']];
+  $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'channels' && (cur.startsWith('marca-') || cur === 'canais')) || (h === 'music' && cur.startsWith('artista~')) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('');
+  const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['channels','Channels','canais'],['explorar','Explorar','explorar'],['music','Music','music']];
   const isExp = ['explorar','programas','podcasts','series','filmes','especiais','leituras'].includes(cur);
-  $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'canais' && cur.startsWith('marca-')) || (h === 'music' && cur.startsWith('artista~')) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
+  $('#bnav').innerHTML = bot.map(([h, t, i]) => `<a href="#${h}" class="${h === cur || (h === 'explorar' && isExp) || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'channels' && (cur.startsWith('marca-') || cur === 'canais')) || (h === 'music' && cur.startsWith('artista~')) ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICON[i]}</svg>${t}</a>`).join('');
 }
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura', music:'musica' };
 
@@ -579,7 +629,8 @@ function route() {
   else if (h === 'ao-vivo-radio') viewLive('radio');
   else if (h === 'ao-vivo-especiais') viewLive('especiais');
   else if (h.startsWith('canal-')) viewCanal(h.slice(6));
-  else if (h === 'canais') viewMarcas();
+  else if (h === 'canais' || h === 'channels') viewMarcas();
+  else if (h === 'lancamentos') viewLancamentos();
   else if (h.startsWith('marca-')) viewMarca(h.slice(6));
   else if (h === 'music') viewMusic();
   else if (h.startsWith('artista~')) viewArtista(decodeURIComponent(h.slice(8)));
@@ -605,10 +656,10 @@ const isNew = c => Date.now() - (c.criado || 0) < 14 * 864e5;
 const coverHTML = c => c.capa ? `<img src="${esc(imgU(c.capa))}" alt="" loading="lazy" decoding="async">` : `<div class="ph">${esc(c.titulo)}</div>`;
 const poster = c => `<a class="poster${c.tipo === 'musica' ? ' sq' : ''}" href="#c-${esc(c.id)}" aria-label="${esc(c.titulo)}">${coverHTML(c)}${isNew(c) ? '<span class="new">NOVO</span>' : ''}${ci(c.classificacao)}${c.capa ? '' : ''}<span class="cap">${esc(c.titulo)}</span></a>`;
 const sorted = arr => [...arr].sort((a, b) => (b.criado || 0) - (a.criado || 0));
-const RAIL_MAX = 20;
+const RAIL_MAX = 15;
 function rail(title, items, more) {
   if (!items.length) return '';
-  items = items.slice(0, RAIL_MAX);
+  if (items.length <= RAIL_MAX) more = ''; items = items.slice(0, RAIL_MAX);
   const rid = 'r' + uid();
   return `<section class="band"><div class="rowh"><h2>${esc(title)}</h2>${more ? `<a href="#${more}">Ver todos</a>` : ''}<div class="nb"><button aria-label="Anterior" data-rail="${rid}" data-d="-1">‹</button><button aria-label="Próximo" data-rail="${rid}" data-d="1">›</button></div></div><div class="rail${items.every(c => c.tipo === 'musica') ? ' sqr' : ''}" id="${rid}" tabindex="0">${items.map(poster).join('')}</div></section>`;
 }
@@ -651,10 +702,10 @@ function viewHome() {
   const heroHTML = c => `<div class="bgimg" style="${bgVars(c.banner || c.capa || '', c.bannerM || '')}"></div><div class="in"><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(c._tipo || TIPOS[c.tipo]?.um)}</span>${c.classificacao ? ci(c.classificacao) : ''}<span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1><p>${esc(c.sinopse || '')}</p><div class="btns"><a class="btn pri" href="${c._href ? esc(c._href) : '#play-' + esc(c.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Assistir</a><a class="btn" href="${c._href ? esc(c._href) : '#c-' + esc(c.id)}">Mais informações</a></div>${feat.length > 1 ? `<div class="dots">${feat.map((_, k) => `<button aria-label="Destaque ${k + 1}" data-k="${k}" class="${k === i ? 'on' : ''}"></button>`).join('')}</div>` : ''}</div>`;
   const chs = ['especial', 'tv', 'estacao', 'radio'].flatMap(t => canais(t).filter(x => x.nome && (x.url || x.capa)));
   const usedAds = new Set();
-  let rows = chs.length ? `<section class="band"><div class="rowh"><h2>Ao vivo agora</h2><a href="#ao-vivo">Ver todos</a></div><div class="rail">${chs.map(chCard).join('')}</div></section>` : '';
+  let rows = chs.length ? `<section class="band"><div class="rowh"><h2>Ao vivo agora</h2>${chs.length > RAIL_MAX ? '<a href="#ao-vivo">Ver todos</a>' : ''}</div><div class="rail">${chs.slice(0, RAIL_MAX).map(chCard).join('')}</div></section>` : '';
   rows += marcaRail();
   rows += adSlot('inicio', usedAds);
-  rows += rail('Lançamentos', all.slice(0, 12));
+  rows += rail('Lançamentos', all.slice(0, 40), 'lancamentos');
   const byId = new Map(DB.conteudos.map(c => [c.id, c]));
   for (const f of DB.config.fileiras || []) { if (f.ativo === false || !f.titulo) continue; const its = (f.ids || []).map(id => byId.get(id)).filter(Boolean); if (its.length) rows += rail(f.titulo, its, its.length > RAIL_MAX ? 'fileira~' + f.id : ''); }
   rows += top10('Top 10 no ' + (DB.config.nome || 'QuiPlus') + ' hoje', DB.conteudos);
@@ -711,8 +762,10 @@ function artistRail(title, top) {
 }
 function viewMusic() {
   const all = albuns();
-  app.innerHTML = `<section class="band" style="padding-bottom:0"><h1 style="font-size:clamp(36px,5vw,56px)">Music</h1><p style="color:var(--mute);margin:4px 0 0;max-width:60ch">Álbuns de artistas da nossa terra, tocando aqui mesmo pelo player do Sua Música.</p></section>`
+  const feat = featOf(all);
+  app.innerHTML = featCard(feat) + `<section class="band" style="padding-bottom:0${feat.length ? ';padding-top:0' : ''}"><h1 style="font-size:clamp(36px,5vw,56px)">Music</h1><p style="color:var(--mute);margin:4px 0 0;max-width:60ch">Álbuns de artistas da nossa terra.</p></section>`
     + (all.length ? artistRail('Top 10 artistas', true) + rail('Álbuns recentes', all.slice(0, 12)) + artistRail('Artistas') + top10('Álbuns mais ouvidos', all) + `<section class="band"><div class="rowh"><h2>Todos os álbuns</h2></div><div class="grid sqg">${all.map(poster).join('')}</div></section>` : '<section class="band"><div class="empty">Os álbuns ainda não foram cadastrados.</div></section>');
+  mountFeat(feat);
 }
 function viewArtista(nome) {
   const k = norm(nome); const items = albuns().filter(c => artistasDe(c).some(a => norm(a) === k));
@@ -730,15 +783,15 @@ const marcaCard = m => `<a class="mc" href="#marca-${esc(m.id)}" aria-label="${e
 function marcaRail() {
   const l = marcas(); if (!l.length) return '';
   const rid = 'r' + uid();
-  return `<section class="band">${railHead('Canais', rid, 'canais')}<div class="rail wide mcs" id="${rid}" tabindex="0">${l.map(marcaCard).join('')}</div></section>`;
+  return `<section class="band">${railHead('Channels', rid, l.length > RAIL_MAX ? 'channels' : '')}<div class="rail wide mcs" id="${rid}" tabindex="0">${l.slice(0, RAIL_MAX).map(marcaCard).join('')}</div></section>`;
 }
 function viewMarcas() {
   const l = marcas();
-  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">Canais</h1><p style="color:var(--mute);margin:4px 0 18px;max-width:60ch">Cada canal reúne seus programas, séries e, quando tem, o sinal ao vivo e a rádio.</p>${l.length ? `<div class="mgrid">${l.map(marcaCard).join('')}</div>` : '<div class="empty">Nenhum canal cadastrado ainda.</div>'}</section>`;
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">Channels</h1><p style="color:var(--mute);margin:4px 0 18px;max-width:60ch">Cada channel reúne seus programas, séries e, quando tem, o sinal ao vivo e a rádio.</p>${l.length ? `<div class="mgrid">${l.map(marcaCard).join('')}</div>` : '<div class="empty">Nenhum canal cadastrado ainda.</div>'}</section>`;
 }
 function viewMarca(id) {
   const m = marcas().find(x => x.id === id);
-  if (!m) { app.innerHTML = '<section class="band"><div class="empty">Canal não encontrado. <a href="#canais">Ver todos os canais</a></div></section>'; return; }
+  if (!m) { app.innerHTML = '<section class="band"><div class="empty">Channel não encontrado. <a href="#channels">Ver todos os channels</a></div></section>'; return; }
   const items = marcaItems(m), lv = marcaLive(m), rd = marcaRadio(m);
   const cor = /^#[0-9a-f]{6}$/i.test(m.cor || '') ? m.cor : '#2b14ff';
   const tipos = Object.keys(TIPOS).filter(t => items.some(c => c.tipo === t));
@@ -769,11 +822,44 @@ function viewGenre(g) {
   const items = sorted(DB.conteudos.filter(c => String(c.genero || '').toLowerCase().includes(g.toLowerCase())));
   app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">${esc(g)}</h1><div class="grid">${items.map(poster).join('') || '<div class="empty">Nada neste gênero.</div>'}</div></section>`;
 }
+/* destaque em cartão 16:9 (9:16 no celular) para as abas */
+const featOf = items => { const w = items.filter(c => c.banner || c.bannerM); return [...w.filter(c => c.destaque), ...w.filter(c => !c.destaque)].slice(0, 6); };
+function featCard(items) { return items.length ? '<section class="band fhw"><div class="fhero" id="fh"></div></section>' : ''; }
+function mountFeat(items) {
+  const el = $('#fh'); if (!el || !items.length) return; let i = 0;
+  const draw = () => {
+    const c = items[i], live = !!c._href;
+    el.setAttribute('style', bgVars(c.banner || c.bannerM, c.bannerM));
+    el.innerHTML = `<div class="in"><div class="meta">${live ? '<span class="onair">AO VIVO</span>' : c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}${c.classificacao ? ci(c.classificacao) : ''}<span>${esc(c.genero || '')}</span></div><h2>${esc(c.titulo || c.nome)}</h2>${c.artista ? `<p class="fa">${esc(c.artista)}</p>` : ''}${(c.sinopse || c.descricao) ? `<p>${esc(c.sinopse || c.descricao)}</p>` : ''}<div class="btns"><a class="btn pri" href="${live ? esc(c._href) : '#play-' + esc(c.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${live ? 'Assistir ao vivo' : c.tipo === 'musica' || c.tipo === 'podcast' ? 'Ouvir' : c.tipo === 'leitura' ? 'Ler' : 'Assistir'}</a>${live ? '' : `<a class="btn" href="#c-${esc(c.id)}">Mais informações</a>`}</div></div>${items.length > 1 ? `<div class="dots">${items.map((_, k) => `<button aria-label="Destaque ${k + 1}" data-k="${k}" class="${k === i ? 'on' : ''}"></button>`).join('')}</div>` : ''}`;
+  };
+  draw();
+  el.addEventListener('click', e => { const d = e.target.closest('[data-k]'); if (d) { i = +d.dataset.k; draw(); clearInterval(heroTimer); } });
+  if (items.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => { if (!el.isConnected) return clearInterval(heroTimer); i = (i + 1) % items.length; draw(); }, 7000);
+}
+/* barra de gêneros: os mais usados em botões, o resto num menu */
+function genreBar(items, onPick) {
+  const cnt = {}; items.forEach(c => String(c.genero || '').split(',').map(g => g.trim()).filter(Boolean).forEach(g => cnt[g] = (cnt[g] || 0) + 1));
+  const gs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'pt'));
+  if (gs.length < 2) return '';
+  const top = gs.slice(0, 6), rest = gs.slice(6).sort((a, b) => a.localeCompare(b, 'pt'));
+  return `<div class="gbar" id="gf"><div class="gscroll"><button class="on" data-g="">Todos</button>${top.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>${rest.length ? `<select id="gsel" aria-label="Mais gêneros"><option value="">Mais gêneros</option>${rest.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select>` : ''}</div>`;
+}
+function bindGenreBar(onPick) {
+  const bar = $('#gf'); if (!bar) return;
+  const set = g => { bar.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g)); const s = $('#gsel'); if (s) { s.value = [...s.options].some(o => o.value === g) ? g : ''; s.classList.toggle('on', !!s.value); } onPick(g.toLowerCase()); };
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) set(b.dataset.g); });
+  $('#gsel')?.addEventListener('change', e => set(e.target.value));
+}
+function viewLancamentos() {
+  const items = sorted(DB.conteudos).slice(0, 60);
+  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">Lançamentos</h1><div class="grid">${items.map(poster).join('')}</div></section>`;
+}
 function viewType(t) {
   const items = sorted(DB.conteudos.filter(c => c.tipo === t));
-  const gs = [...new Set(items.flatMap(c => String(c.genero || '').split(',').map(s => s.trim()).filter(Boolean)))];
-  app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px)">${TIPOS[t].nome}</h1><div class="tabs" id="gf"><button class="on" data-g="">Todos</button>${gs.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="grid" id="tg">${items.map(poster).join('') || `<div class="empty">Nenhum conteúdo em ${TIPOS[t].nome.toLowerCase()} ainda.</div>`}</div></section>`;
-  $('#gf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; document.querySelectorAll('#gf button').forEach(x => x.classList.toggle('on', x === b)); const g = b.dataset.g.toLowerCase(); $('#tg').innerHTML = items.filter(c => !g || String(c.genero || '').toLowerCase().includes(g)).map(poster).join(''); });
+  const feat = featOf(items);
+  app.innerHTML = `${featCard(feat)}<section class="band"${feat.length ? ' style="padding-top:0"' : ''}><h1 style="font-size:clamp(36px,5vw,56px)">${TIPOS[t].nome}</h1>${genreBar(items)}<div class="grid${t === 'musica' ? ' sqg' : ''}" id="tg">${items.map(poster).join('') || `<div class="empty">Nenhum conteúdo em ${TIPOS[t].nome.toLowerCase()} ainda.</div>`}</div></section>`;
+  mountFeat(feat);
+  bindGenreBar(g => { $('#tg').innerHTML = items.filter(c => !g || String(c.genero || '').toLowerCase().split(',').map(x => x.trim()).includes(g)).map(poster).join(''); });
 }
 function viewExplore() {
   app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px);margin-bottom:16px">Explorar</h1><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<a class="btn" style="justify-content:center;min-height:70px;font-size:18px" href="#${Object.keys(PLURAL).find(p => PLURAL[p] === k)}">${v.nome}</a>`).join('')}</div></section>` + Object.keys(TIPOS).map(t => rail(TIPOS[t].nome, sorted(DB.conteudos.filter(c => c.tipo === t)))).join('');
@@ -875,6 +961,8 @@ const bgVars = (d, m) => `${d ? `--bd:url('${esc(imgU(d))}');` : ''}${m ? `--bm:
 const chCard = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${chNum(y) < 1e9 ? esc(y.numero) + ' · ' : ''}${esc(y.nome)}</span></a>`;
 const chLogo = x => x.logo ? `<span class="lg" style="background-image:url('${esc(imgU(x.logo))}')"></span>` : `<span class="lg">${esc((x.nome || '?').trim()[0] || '?')}</span>`;
 const sel = { tv: null, radio: null, estacao: null, especial: null };
+const LIVE_MAX = 10;
+const moreCh = (l, sub) => l.length > LIVE_MAX ? `<div class="rowh" style="margin-top:28px"><h2>${({ tv: 'Mais canais', radio: 'Mais rádios', estacao: 'Mais estações', especial: 'Mais especiais ao vivo' })[sub]}</h2></div><div class="grid chgrid">${l.slice(LIVE_MAX).map(y => `<button type="button" class="poster" data-chg="${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${chNum(y) < 1e9 ? esc(y.numero) + ' · ' : ''}${esc(y.nome)}</span></button>`).join('')}</div>` : '';
 function viewLive(sub = 'tv') {
   if (sub === 'especiais') sub = 'especial';
   const tabs = [['ao-vivo', 'TV', 'tv'], ['ao-vivo-estacoes', 'Estações', 'estacao'], ['ao-vivo-radio', 'Rádio', 'radio'], ['ao-vivo-especiais', 'Especiais', 'especial']];
@@ -888,11 +976,11 @@ function viewLive(sub = 'tv') {
     const esp = sub === 'especial' ? sorted(DB.conteudos.filter(x => x.tipo === 'especial')) : [];
     const sched = cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal && sub === 'tv' ? schedBlock('tv') : cur?.descricao ? `<p class="syn" style="margin:0">${esc(cur.descricao)}</p>` : '';
     const vazio = { estacao: 'Nenhuma estação cadastrada ainda.', especial: 'Nenhuma live especial no ar agora.', tv: 'Nenhum canal de TV cadastrado ainda.' }[sub];
-    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown)}</aside></div>` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
+    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
     if (!list.length) { app.insertAdjacentHTML('beforeend', adSlot('aovivo')); return; }
     if (cur?.url) preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
   } else {
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown)}</aside></div></section>`;
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}</section>`;
     const a = $('#rad');
     if (a && /\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); }
     if (a) {
@@ -905,6 +993,9 @@ function viewLive(sub = 'tv') {
     }
   }
   app.insertAdjacentHTML('beforeend', adSlot('aovivo'));
+  app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { sel[sub] = b.dataset.chg; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); pl?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  const lfeat = featOf(list.map(x => ({ ...x, titulo: x.nome, _href: '#canal-' + x.id })));
+  if (lfeat.length) { app.insertAdjacentHTML('afterbegin', featCard(lfeat)); mountFeat(lfeat); }
   app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
     const id = b.dataset.ch;
     if (id !== cur?.id) { sel[sub] = id; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); if (pl && (pl.getBoundingClientRect().top < 0 || pl.getBoundingClientRect().bottom > innerHeight)) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -1007,16 +1098,32 @@ function mpLoad() {
   const im = $('#mpC'); im.style.visibility = c.capa ? '' : 'hidden'; im.onerror = () => im.style.visibility = 'hidden'; im.src = imgU(c.capa) || ''; $('#mpT').textContent = e.titulo || c.titulo; $('#mpS').textContent = c.artista || c.titulo;
   $('#mpPv').disabled = MP.i <= 0; $('#mpNx').disabled = MP.i >= MP.q.length - 1;
   if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: e.titulo || c.titulo, artist: c.artista || '', album: c.titulo, artwork: c.capa && !String(c.capa).startsWith('data:') ? [{ src: c.capa, sizes: '512x512' }] : [] }); } catch {} }
-  mpMark();
+  mpMark(); if (!$('#mpf').hidden) mpfDraw();
 }
+function mpfDraw() {
+  if (MP.i < 0 || !MP.c) return; const { e } = MP.q[MP.i], c = MP.c;
+  $('#mfC').src = imgU(c.capa) || ''; $('#mfC').style.visibility = c.capa ? '' : 'hidden';
+  $('#mfT').textContent = e.titulo || c.titulo; $('#mfAl').textContent = c.titulo; $('#mfK').textContent = c.tipo === 'podcast' ? 'TOCANDO DO PODCAST' : 'TOCANDO DO ÁLBUM';
+  const ar = artistasDe(c)[0]; $('#mfS').textContent = c.artista || c.titulo; if (ar) $('#mfS').href = '#artista~' + encodeURIComponent(ar); else $('#mfS').removeAttribute('href');
+  $('#mfGo').href = '#c-' + c.id;
+  $('#mfPv').disabled = MP.i <= 0; $('#mfNx').disabled = MP.i >= MP.q.length - 1;
+  $('#mfLy').hidden = !e.letra; $('#mfL').textContent = e.letra || '';
+  $('#mfQh').textContent = c.tipo === 'podcast' ? 'Episódios' : 'Faixas do álbum';
+  $('#mfQ').innerHTML = MP.q.map((x, j) => `<button data-q="${j}" class="${j === MP.i ? 'on' : ''}"><span>${j + 1}</span><span>${esc(x.e.titulo || 'Faixa ' + (j + 1))}</span><small>${x.e.duracao ? fmtT(x.e.duracao) : ''}</small></button>`).join('');
+  if (c.capa) coverColors(c.capa).then(k => { if (k) { $('#mpf').style.setProperty('--c1', k[0]); $('#mpf').style.setProperty('--c2', k[1]); } });
+}
+function mpfOpen() { if (MP.i < 0) return; mpfDraw(); const f = $('#mpf'); f.hidden = false; f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); $('#mfSc').scrollTop = 0; document.documentElement.style.overflow = 'hidden'; try { history.pushState({ mpf: 1 }, ''); } catch {} $('#mfX').focus(); }
+function mpfClose(fromPop) { const f = $('#mpf'); if (f.hidden) return; f.hidden = true; document.documentElement.style.overflow = ''; if (!fromPop && history.state?.mpf) history.back(); }
+addEventListener('popstate', () => mpfClose(true));
 function mpMark() { const k = MP.c && location.hash === '#c-' + MP.c.id ? MP.q[MP.i]?.k : -1; document.querySelectorAll('#epl .ep').forEach(b => b.classList.toggle('on', +b.dataset.ep === k)); }
 const mpStep = d => { const j = MP.i + d; if (j >= 0 && j < MP.q.length) { MP.i = j; mpLoad(); } };
 function mpInit() {
   const a = MP.a, pp = $('#mpPP');
   const icon = () => { pp.innerHTML = a.paused ? '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; pp.setAttribute('aria-label', a.paused ? 'Tocar' : 'Pausar'); };
-  a.onplay = a.onpause = icon;
-  a.ontimeupdate = () => { if (!a.duration) return; $('#mpA').textContent = fmtT(a.currentTime); if (!MP.drag) $('#mpR').value = Math.round(a.currentTime / a.duration * 1000); };
-  a.onloadedmetadata = () => { $('#mpD').textContent = fmtT(a.duration); };
+  const icon2 = () => { const f = $('#mfPP'); f.innerHTML = pp.innerHTML; f.setAttribute('aria-label', pp.getAttribute('aria-label')); };
+  a.onplay = a.onpause = () => { icon(); icon2(); };
+  a.ontimeupdate = () => { if (!a.duration) return; $('#mpA').textContent = $('#mfA').textContent = fmtT(a.currentTime); const v = Math.round(a.currentTime / a.duration * 1000); if (!MP.drag) $('#mpR').value = v; if (!MP.drag2) $('#mfR').value = v; };
+  a.onloadedmetadata = () => { $('#mpD').textContent = $('#mfD').textContent = fmtT(a.duration); };
   a.onended = () => { if (MP.i < MP.q.length - 1) mpStep(1); };
   a.onerror = () => { if (a.src) toast('Não foi possível tocar esta faixa'); };
   pp.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
@@ -1024,6 +1131,14 @@ function mpInit() {
   $('#mpNx').onclick = () => mpStep(1);
   const r = $('#mpR'); r.oninput = () => { MP.drag = true; if (a.duration) $('#mpA').textContent = fmtT(r.value / 1000 * a.duration); };
   r.onchange = () => { MP.drag = false; if (a.duration) a.currentTime = r.value / 1000 * a.duration; };
+  const r2 = $('#mfR'); r2.oninput = () => { MP.drag2 = true; if (a.duration) $('#mfA').textContent = fmtT(r2.value / 1000 * a.duration); };
+  r2.onchange = () => { MP.drag2 = false; if (a.duration) a.currentTime = r2.value / 1000 * a.duration; };
+  $('#mfPP').onclick = () => pp.click(); $('#mfPv').onclick = () => $('#mpPv').click(); $('#mfNx').onclick = () => mpStep(1);
+  $('#mfX').onclick = () => mpfClose();
+  $('#mfQ').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { MP.i = +b.dataset.q; mpLoad(); } };
+  $('#mpf').addEventListener('click', e => { if (e.target.closest('a[href]')) mpfClose(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mpf').hidden) mpfClose(); });
+  $('#mp').addEventListener('click', e => { if (!e.target.closest('button,input')) mpfOpen(); });
   $('#mpX').onclick = () => { a.pause(); a.removeAttribute('src'); a.load(); $('#mp').hidden = true; document.body.classList.remove('mpon'); MP.i = -1; mpMark(); };
   if ('mediaSession' in navigator) { const ms = navigator.mediaSession; try { ms.setActionHandler('play', () => a.play()); ms.setActionHandler('pause', () => a.pause()); ms.setActionHandler('previoustrack', () => mpStep(-1)); ms.setActionHandler('nexttrack', () => mpStep(1)); } catch {} }
 }
@@ -1288,7 +1403,7 @@ function editor(orig, isNew) {
     <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
     <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
     <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
-    <label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label></div>`;
+    ${c.tipo === 'musica' ? `<label>Letra <small>opcional; aparece no player em tela cheia</small><textarea data-f="letra" style="min-height:120px">${esc(e.letra || '')}</textarea></label>` : `<label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label>`}</div>`;
   const draw = () => {
     ab.innerHTML = `<form class="form" id="ef"><div class="rowh"><h2>${orig && !isNew ? 'Editar conteúdo' : 'Adicionar conteúdo'}</h2><button type="button" class="btn sm" id="back" style="margin-left:auto">Voltar</button></div>
     <label>Qual tipo de conteúdo?</label><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<button type="button" data-tp="${k}" class="${k === c.tipo ? 'on' : ''}">${v.um}<small>${v.desc}</small></button>`).join('')}</div>
