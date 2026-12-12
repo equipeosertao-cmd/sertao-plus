@@ -418,6 +418,9 @@ textarea{min-height:96px;resize:vertical}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 .note{padding:12px 14px;border-radius:12px;background:#ffffff0d;border:1px solid #3a3a3a;color:#ddd;font-size:14px}
 .pushc{position:fixed;left:16px;bottom:96px;z-index:65;max-width:360px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 40px #0009;display:grid;gap:10px}.pushc p{margin:0}
+.votos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}.votos small{color:var(--mute);margin-right:4px;width:100%}
+.votos button{border:1px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:99px;padding:7px 12px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.votos button span{font-size:17px}.votos button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#111;font-weight:700;padding:12px 18px;border-radius:12px}
 footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:30px}
 /* celular e tablet: rolagem leve */
@@ -525,7 +528,7 @@ function embedUrl(ep) {
 const thumbOf = ep => { const id = ytId(ep?.link); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; };
 
 /* ---------- dados ---------- */
-let DB = { all: [], conteudos: [], novidades: [], canais: [], anuncios: [], marcas: [], artistas: [], playlists: [], acessos: {}, config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'QuiPlus', logo:'', cor:'#ffffff', rodape:'Acesso gratuito, sem cadastro.' } };
+let DB = { votos: {}, all: [], conteudos: [], novidades: [], canais: [], anuncios: [], marcas: [], artistas: [], playlists: [], acessos: {}, config: { tvNome:'TV O Sertão é Notícia', tvUrl:'', radioNome:'Rádio O Sertão é Notícia', radioUrl:'', modeloIA: CFG.modeloIA || 'gemini-3.5-flash-lite', nome:'QuiPlus', logo:'', cor:'#ffffff', rodape:'Acesso gratuito, sem cadastro.' } };
 let FB = null; // {db, auth, fs, au, user}
 const DEMO = !CFG.firebase;
 const LS = 'sertaoplus-demo-v1';
@@ -571,6 +574,7 @@ async function loadAll() {
     const s = saved || seed();
     DB.all = s.conteudos || []; pubRefresh(); DB.novidades = s.novidades || []; DB.canais = s.canais || []; DB.anuncios = s.anuncios || []; DB.marcas = s.marcas || []; DB.artistas = s.artistas || []; DB.playlists = s.playlists || []; Object.assign(DB.config, s.config || {});
     try { DB.acessos = JSON.parse(localStorage.getItem(LS + '-acessos')) || {}; } catch {}
+    try { DB.votos = JSON.parse(localStorage.getItem(LS + '-votos')) || {}; } catch {}
     return;
   }
   const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
@@ -582,6 +586,7 @@ async function loadAll() {
   au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (rota() === 'admin') route(); });
   const none = () => ({ docs: [] });
   const [c, n, g, k, a, mk, ac, ar, pl] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(none), fs.getDocs(fs.collection(FB.db, 'anuncios')).catch(none), fs.getDocs(fs.collection(FB.db, 'marcas')).catch(none), fs.getDocs(fs.collection(FB.db, 'acessos')).catch(none), fs.getDocs(fs.collection(FB.db, 'artistas')).catch(none), fs.getDocs(fs.collection(FB.db, 'playlists')).catch(none)]);
+  fs.getDocs(fs.collection(FB.db, 'avaliacoes')).then(r => { DB.votos = Object.fromEntries(r.docs.map(d => [d.id, d.data()])); }).catch(() => {});
   DB.artistas = ar.docs.map(d => ({ id: d.id, ...d.data() })); DB.playlists = pl.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.marcas = mk.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.acessos = Object.fromEntries(ac.docs.map(d => [d.id, +d.data().n || 0]));
@@ -790,6 +795,7 @@ function viewHome() {
   const byId = new Map(DB.conteudos.map(c => [c.id, c]));
   for (const f of DB.config.fileiras || []) { if (f.ativo === false || !f.titulo) continue; const its = (f.ids || []).map(id => byId.get(id)).filter(Boolean); if (its.length) rows += rail(f.titulo, its, its.length > RAIL_MAX ? 'fileira~' + f.id : ''); }
   rows += top10('Top 10 no ' + (DB.config.nome || 'QuiPlus') + ' hoje', DB.conteudos);
+  { const rec = recomendados(); if (rec.length >= 3) rows += rail('Recomendados pelo público', rec); }
   for (const t of Object.keys(TIPOS)) {
     rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
     if (t === 'serie') rows += top10('Top 10 séries', DB.conteudos.filter(c => c.tipo === 'serie'));
@@ -856,6 +862,29 @@ function periodo(k) {
 }
 const brData = d => d.split('-').reverse().join('/');
 const railHead = (title, rid, more) => `<div class="rowh"><h2>${esc(title)}</h2>${more ? `<a href="#${more}">Ver todos</a>` : ''}<div class="nb"><button aria-label="Anterior" data-rail="${rid}" data-d="-1">‹</button><button aria-label="Próximo" data-rail="${rid}" data-d="1">›</button></div></div>`;
+/* ---------- avaliações: super like, like, dislike, super dislike (coleção avaliacoes/{idConteudo}) ---------- */
+const VOTOS = [['sl', '😍', 'Amei', 'Super like'], ['l', '👍', 'Gostei', 'Like'], ['d', '👎', 'Não gostei', 'Dislike'], ['sd', '😖', 'Detestei', 'Super dislike']];
+const vt = id => { const v = DB.votos[id] || {}; return { sl: +v.sl || 0, l: +v.l || 0, d: +v.d || 0, sd: +v.sd || 0 }; };
+const nota = id => { const v = vt(id); return 2 * v.sl + v.l - v.d - 2 * v.sd; };
+const recomendados = () => DB.conteudos.filter(c => { const v = vt(c.id); return v.sl + v.l > 0 && nota(c.id) > 0; }).sort((a, b) => nota(b.id) - nota(a.id) || vt(b.id).sl - vt(a.id).sl).slice(0, RAIL_MAX);
+const meuVoto = id => { try { return localStorage.getItem('qp-vot-' + id) || ''; } catch { return ''; } };
+async function votar(id, k) {
+  const ant = meuVoto(id), novo = ant === k ? '' : k, delta = {};
+  if (ant) delta[ant] = -1; if (novo) delta[novo] = (delta[novo] || 0) + 1;
+  const v = DB.votos[id] ||= {}; Object.entries(delta).forEach(([x, n]) => v[x] = Math.max(0, (+v[x] || 0) + n));
+  try { novo ? localStorage.setItem('qp-vot-' + id, novo) : localStorage.removeItem('qp-vot-' + id); } catch {}
+  if (DEMO) { try { localStorage.setItem(LS + '-votos', JSON.stringify(DB.votos)); } catch {} return; }
+  const up = {}; Object.entries(delta).forEach(([x, n]) => up[x] = FB.fs.increment(n));
+  try { await FB.fs.setDoc(FB.fs.doc(FB.db, 'avaliacoes', id), up, { merge: true }); } catch (e) { console.warn('voto', e); }
+}
+const votoHTML = id => `<div class="votos" role="group" aria-label="O que você achou?"><small>O que você achou?</small>${VOTOS.map(([k, e, t, en]) => `<button type="button" data-voto="${k}" title="${en}" aria-pressed="${meuVoto(id) === k}"><span>${e}</span>${t}</button>`).join('')}</div>`;
+function bindVotos(box, id) {
+  box.querySelectorAll('[data-voto]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.voto; await votar(id, k); const m = meuVoto(id);
+    box.querySelectorAll('[data-voto]').forEach(x => x.setAttribute('aria-pressed', x.dataset.voto === m));
+    if (m) toast(m === 'sl' || m === 'l' ? 'Valeu! Isso ajuda a recomendar o que é bom.' : 'Obrigado pela sinceridade!');
+  });
+}
 function top10(title, items) {
   const l = items.filter(c => DB.acessos[c.id] > 0).sort((a, b) => DB.acessos[b.id] - DB.acessos[a.id]).slice(0, 10);
   if (l.length < 3) return '';
@@ -1365,11 +1394,12 @@ function viewItem(id) {
   const direct = e => e.tipo === 'audio' && isDirectAudio(srcFromEmbed(e.link));
   const audAlbum = eps.some(direct);
   const epList = () => { let n = 0; return eps.map((e, k) => (!multi || tNum(e) === tsel) ? `<button class="ep" data-ep="${k}" data-tk="${esc(c.id)}|${esc(e.id)}"><span class="n">${++n}</span><span><b>${esc(e.titulo || 'Episódio ' + n)}</b>${e.descricao ? `<small>${esc(e.descricao)}</small>` : ''}</span>${e.duracao ? `<span class="du">${fmtT(e.duracao)}</span>` : ''}${direct(e) ? trackActs(c, e) : `<span class="k">${epKind(e)}</span>`}</button>` : '').join(''); };
-  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster${c.tipo === 'musica' ? ' sq' : ''}">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1>${c.artista ? `<p style="margin:-4px 0 12px;font-size:20px;font-weight:700">${c.artista.split(',').map(a => a.trim()).filter(Boolean).map(a => `<a href="#artista~${encodeURIComponent(a)}" style="color:inherit">${esc(a)}</a>`).join(', ')}</p>` : ''}<div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span>${temps.length ? `<span>${temps.length} temporada${multi ? 's' : ''}</span>` : ''}</div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${c.tipo === 'musica' ? 'Ouvir o álbum' : epKind(eps[0]) + (eps.length > 1 ? ' o 1º' : '')}</button>${audAlbum ? `<button class="btn" id="dlA">${IC_DL}Baixar ${c.tipo === 'musica' ? 'álbum' : 'tudo'}</button>` : ''}<button class="btn" id="shA">${IC_SH}Compartilhar</button></div>` : `<div class="btns"><button class="btn" id="shA">${IC_SH}Compartilhar</button></div>`}</div></div></section>
+  app.innerHTML = `<section class="band cover-grad" id="cg"><div class="det"><div class="poster${c.tipo === 'musica' ? ' sq' : ''}">${coverHTML(c)}</div><div><div class="meta">${c.selo ? `<span class="tag red">${esc(c.selo)}</span>` : ''}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${esc(c.genero || '')}</span></div><h1>${esc(c.titulo)}</h1>${c.artista ? `<p style="margin:-4px 0 12px;font-size:20px;font-weight:700">${c.artista.split(',').map(a => a.trim()).filter(Boolean).map(a => `<a href="#artista~${encodeURIComponent(a)}" style="color:inherit">${esc(a)}</a>`).join(', ')}</p>` : ''}<div class="meta" style="margin-bottom:14px">${ci(c.classificacao)}<span>${esc(CLASS[c.classificacao] || '')}</span>${temps.length ? `<span>${temps.length} temporada${multi ? 's' : ''}</span>` : ''}</div><p class="syn">${esc(c.sinopse || '')}</p>${eps.length ? `<div class="btns"><button class="btn pri" data-ep="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${c.tipo === 'musica' ? 'Ouvir o álbum' : epKind(eps[0]) + (eps.length > 1 ? ' o 1º' : '')}</button>${audAlbum ? `<button class="btn" id="dlA">${IC_DL}Baixar ${c.tipo === 'musica' ? 'álbum' : 'tudo'}</button>` : ''}<button class="btn" id="shA">${IC_SH}Compartilhar</button></div>` : `<div class="btns"><button class="btn" id="shA">${IC_SH}Compartilhar</button></div>`}${previa ? '' : votoHTML(c.id)}</div></div></section>
   ${adSlot('conteudo')}<section class="band" id="watch"><div id="stage"></div>${eps.length ? `<div class="rowh"><h2>${esc(TIPOS[c.tipo]?.ep || 'Episódios')} disponíveis</h2></div>${multi ? `<div class="gchips" id="tch">${temps.map(t => `<button type="button" class="${t === tsel ? 'on' : ''}" data-t="${t}">${t}ª temporada</button>`).join('')}</div>` : ''}<div class="eps" id="epl">${epList()}</div>` : '<div class="empty">Os episódios deste título ainda não foram cadastrados.</div>'}</section>
   ${rail('Você também pode gostar', DB.conteudos.filter(x => x.id !== c.id && (x.tipo === c.tipo || String(x.genero).split(',').some(g => g.trim() && String(c.genero).includes(g.trim())))).slice(0, 12))}`;
   app.querySelectorAll('#cg [data-ep]').forEach(b => b.addEventListener('click', () => play(c, +b.dataset.ep)));
   $('#dlA')?.addEventListener('click', () => baixarAlbum(c));
+  if ($('#cg .votos')) bindVotos($('#cg'), c.id);
   $('#shA').addEventListener('click', () => compartilhar(c.titulo, '#c-' + c.id, `${c.titulo}${c.artista ? ' – ' + c.artista : ''} no ${DB.config.nome || 'QuiPlus'}`));
   $('#epl')?.addEventListener('click', ev => { const b = ev.target.closest('[data-ep]'); if (b) play(c, +b.dataset.ep); });
   $('#tch')?.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (!b) return; tsel = +b.dataset.t; $('#tch').querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); $('#epl').innerHTML = epList(); });
@@ -1468,7 +1498,7 @@ async function viewAdmin() {
     return;
   }
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
-  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['music','Music'],['channels','Channels'],['aovivo','Ao vivo'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios e trailers'],['acessos','Acessos'],['push','Notificações'],['visual','Personalizar'],['ajustes','Ajustes'],['acesso','Quem entra no painel']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  <div class="tabs" id="at">${[['conteudos','Conteúdos'],['music','Music'],['channels','Channels'],['aovivo','Ao vivo'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios e trailers'],['acessos','Analytics'],['push','Notificações'],['visual','Personalizar'],['ajustes','Ajustes'],['acesso','Quem entra no painel']].map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
   (({ conteudos: admList, channels: admMarcas, aovivo: admCanais, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, trailers: admAds, ajustes: admAjustes, music: admMusic, visual: admBrand, acesso: admAccess, acessos: admRelatorio, push: admPush })[admTab] || admList)();
@@ -2063,13 +2093,16 @@ async function admRelatorio() {
   ${mk.length ? tab('Channels', mk, [['Channel', 'nome'], ['Acessos', 'a', 1], ['Pessoas', 'p', 1]]) : ''}
   ${ar.length ? tab('Artistas (páginas de perfil)', ar, [['Artista', 'nome'], ['Acessos', 'a', 1], ['Pessoas', 'p', 1]]) : ''}
   ${pl.length ? tab('Playlists', pl, [['Playlist', 'nome'], ['Acessos', 'a', 1], ['Pessoas', 'p', 1]]) : ''}
+  <div class="rowh" style="margin-top:26px"><h2>Avaliações do público</h2></div><div id="rV"></div>
   <p class="note" style="margin-top:24px">Como ler: <b>acessos</b> é cada vez que alguém abriu aquela parte; <b>pessoas</b> conta cada aparelho uma vez por dia (quem volta em outro dia conta de novo). Seus próprios acessos com o painel aberto neste aparelho não entram. A contagem detalhada começou em 12/12/2026. Os números dos anúncios ficam na aba Anúncios.</p>`;
   let mostrar = 30;
   const drawC = () => { const q = norm($('#rQ').value); const rows = cs.filter(x => !q || norm(x.nome).includes(q)); $('#rC').innerHTML = rows.length ? `<table class="rtab"><thead><tr><th>Conteúdo</th><th>Tipo</th><th class="n">Acessos à página</th><th class="n">Pessoas</th><th class="n">Vezes tocado</th></tr></thead><tbody>${rows.slice(0, mostrar).map(r => `<tr><td>${esc(r.nome)}</td><td>${esc(r.tipo)}</td><td class="n">${nf(r.a)}</td><td class="n">${nf(r.p)}</td><td class="n">${nf(r.r)}</td></tr>`).join('')}</tbody></table>${rows.length > mostrar ? `<button class="btn sm noprint" id="rMais" style="margin-top:10px">Mostrar todos (${rows.length})</button>` : ''}` : '<p style="color:var(--mute)">Nenhum acesso nesse período.</p>'; if ($('#rMais')) $('#rMais').onclick = () => { mostrar = 1e9; drawC(); }; };
   $('#rQ').oninput = () => drawC(); drawC();
+  const vrows = DB.all.map(c => ({ c, ...vt(c.id) })).filter(r => r.sl + r.l + r.d + r.sd > 0).map(r => ({ ...r, pos: r.sl + r.l, neg: r.d + r.sd, nota: nota(r.c.id) })).sort((a, b) => (b.pos + b.neg) - (a.pos + a.neg));
+  $('#rV').innerHTML = vrows.length ? `<table class="rtab"><thead><tr><th>Conteúdo</th><th class="n">😍 Super like</th><th class="n">👍 Like</th><th class="n">👎 Dislike</th><th class="n">😖 Super dislike</th><th class="n">Gostaram</th><th class="n">Não gostaram</th></tr></thead><tbody>${vrows.map(r => `<tr><td>${esc(r.c.titulo)}</td><td class="n">${nf(r.sl)}</td><td class="n">${nf(r.l)}</td><td class="n">${nf(r.d)}</td><td class="n">${nf(r.sd)}</td><td class="n">${r.pos + r.neg ? Math.round(r.pos / (r.pos + r.neg) * 100) + '%' : '–'}</td><td class="n">${r.pos + r.neg ? Math.round(r.neg / (r.pos + r.neg) * 100) + '%' : '–'}</td></tr>`).join('')}</tbody></table><p style="color:var(--mute);font-size:14px">Avaliações são o total desde o início (cada aparelho vale um voto por conteúdo e pode mudar o voto). Os mais bem avaliados aparecem na fileira "Recomendados pelo público" no início.</p>` : '<p style="color:var(--mute)">Ninguém avaliou ainda. Os botões de avaliação ficam na página de cada conteúdo.</p>';
   $('#rPr').onclick = () => { mostrar = 1e9; drawC(); setTimeout(() => print(), 100); };
   $('#rCsv').onclick = () => {
-    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [['Relatório QuiPlus', brData(de) + ' a ' + brData(ate)], [], ['Resumo'], ['Pessoas que visitaram', tot('site', 'p')], ['Visitas', tot('site', 'a')], ['Páginas vistas', totPg], ['Vídeos e músicas tocados', totR], ['Ao vivo assistido', totAo], [], ['Dia', 'Pessoas'], ...dias.map((d, i) => [brData(d), porDia[i]]), [], ['Parte da plataforma', 'Acessos', 'Pessoas'], ...secs.map(r => [r.nome, r.a, r.p]), [], ['Canal ao vivo', 'Tipo', 'Vezes assistido', 'Pessoas'], ...ao.map(r => [r.nome, r.tipo, r.a, r.p]), [], ['Conteúdo', 'Tipo', 'Acessos à página', 'Pessoas', 'Vezes tocado'], ...cs.map(r => [r.nome, r.tipo, r.a, r.p, r.r]), [], ['Channel', 'Acessos', 'Pessoas'], ...mk.map(r => [r.nome, r.a, r.p]), [], ['Artista', 'Acessos', 'Pessoas'], ...ar.map(r => [r.nome, r.a, r.p]), [], ['Playlist', 'Acessos', 'Pessoas'], ...pl.map(r => [r.nome, r.a, r.p])];
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [['Relatório QuiPlus', brData(de) + ' a ' + brData(ate)], [], ['Resumo'], ['Pessoas que visitaram', tot('site', 'p')], ['Visitas', tot('site', 'a')], ['Páginas vistas', totPg], ['Vídeos e músicas tocados', totR], ['Ao vivo assistido', totAo], [], ['Dia', 'Pessoas'], ...dias.map((d, i) => [brData(d), porDia[i]]), [], ['Parte da plataforma', 'Acessos', 'Pessoas'], ...secs.map(r => [r.nome, r.a, r.p]), [], ['Canal ao vivo', 'Tipo', 'Vezes assistido', 'Pessoas'], ...ao.map(r => [r.nome, r.tipo, r.a, r.p]), [], ['Conteúdo', 'Tipo', 'Acessos à página', 'Pessoas', 'Vezes tocado'], ...cs.map(r => [r.nome, r.tipo, r.a, r.p, r.r]), [], ['Channel', 'Acessos', 'Pessoas'], ...mk.map(r => [r.nome, r.a, r.p]), [], ['Artista', 'Acessos', 'Pessoas'], ...ar.map(r => [r.nome, r.a, r.p]), [], ['Playlist', 'Acessos', 'Pessoas'], ...pl.map(r => [r.nome, r.a, r.p]), [], ['Avaliações (total)', 'Super like', 'Like', 'Dislike', 'Super dislike'], ...vrows.map(r => [r.c.titulo, r.sl, r.l, r.d, r.sd])];
     const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `relatorio-quiplus-${de}-a-${ate}.csv`; document.body.append(a); a.click(); a.remove();
   };
