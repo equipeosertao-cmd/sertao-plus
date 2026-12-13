@@ -2457,7 +2457,8 @@ async function viewFeed() {
   app.innerHTML = '<section class="band"><div class="feedw"><h1 style="font-size:clamp(32px,5vw,50px)">Feed</h1><p style="color:var(--mute)">Carregando…</p></div></section>';
   await loadFeed(); if (rota() !== 'feed') return;
   const sts = storiesVivos(), posts = feedOrdem();
-  let adm = false; try { adm = !DEMO && !!FB?.user && localStorage.getItem('qp-adm') === '1'; } catch {}
+  /* botão Publicar: só o dono e contas do painel com a aba Feed liberada */
+  let adm = false; if (!DEMO && FB?.user) { try { if (FB.okUid === FB.user.uid || await isAdmin()) { FB.okUid = FB.user.uid; adm = pode('feed'); } } catch {} if (rota() !== 'feed') return; }
   app.innerHTML = `<section class="band"><div class="feedw"><div class="rowh"><h1 style="font-size:clamp(32px,5vw,50px)">Feed</h1>${adm || DEMO ? '<button class="btn red sm" id="fdPub" style="margin-left:auto">+ Publicar</button>' : ''}</div>
     ${storiesRow(sts)}<div class="posts">${posts.map(postHTML).join('') || '<div class="empty">Ainda não tem nada no feed. Volte daqui a pouco!</div>'}</div></div></section>`;
   bindStories(app, sts);
