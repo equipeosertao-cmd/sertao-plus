@@ -439,7 +439,13 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 </head>
 <body>
 <div id="splash" role="status" aria-label="Carregando"><img src="logo-quiplus.png" alt="QuiPlus" width="480" height="210"><div class="bar"><i></i></div><p>Carregando…</p></div>
-<script>setTimeout(function(){var s=document.querySelector('#splash p');if(s)s.textContent='A conexão está lenta, só mais um pouquinho…'},10000)</script>
+<script>/* diagnóstico: se o site não abrir (ex.: Smart TV), mostra o motivo na tela de abertura */
+window.__qpErr=[];window.__qpStage='inicio';
+window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href)){__qpErr.push('falhou '+String(t.src||t.href).split('?')[0].split('/').slice(-2).join('/'))}else{__qpErr.push((e.message||'erro')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))}},true);
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;__qpErr.push('promessa: '+(r&&(r.message||r.code||r)))});
+setTimeout(function(){var s=document.querySelector('#splash p');if(s)s.textContent='A conexão está lenta, só mais um pouquinho…'},10000);
+setTimeout(function(){var sp=document.getElementById('splash');if(!sp||sp.className.indexOf('out')>=0)return;var q=function(x){return String(x).replace(/[<>&]/g,'')};var d=document.createElement('div');d.style.cssText='max-width:92vw;font:13px/1.5 sans-serif;color:#c9bff0;text-align:center;margin-top:8px';
+d.innerHTML='Não abriu? <a href="/?legacy=1" style="color:#fff;font-weight:700">Tentar o modo compatível</a><br><small style="opacity:.75;word-break:break-all">'+q(navigator.userAgent)+'<br>etapa: '+q(window.__qpStage)+(window.__qpModern?' · M':'')+(window.__qpLegacy?' · L':'')+(window.__qpErr.length?'<br>'+q(window.__qpErr.slice(0,4).join(' | ')):'')+'</small>';sp.appendChild(d)},20000);</script>
 <header class="top">
   <a class="logo" href="#inicio" aria-label="QuiPlus, início">
     <span id="brandLogo"><span>QUI<b>+</b></span></span>
@@ -579,7 +585,9 @@ async function loadAll() {
     return;
   }
   const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  window.__qpStage = 'baixando Firebase';
   const [{ initializeApp }, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
+  window.__qpStage = 'lendo dados';
   const fapp = initializeApp(CFG.firebase);
   // App Check só é ligado quando o assistente de IA é usado, para não atrasar a abertura do site
   let acP = null; const initAC = () => acP ||= (async () => { if (!CFG.recaptchaSiteKey) return; try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } })();
@@ -2406,7 +2414,7 @@ async function admPush() {
 /* ---------- iniciar ---------- */
 { const r = new URLSearchParams(location.search).get('r'); if (r != null) history.replaceState(null, '', '/' + r.replace(/^\/+/, '') + location.hash); }
 if (location.hash.length > 1 && (location.pathname === '/' || location.pathname === '/index.html')) history.replaceState(null, '', '/' + location.hash.slice(1));
-try { await loadAll(); } catch (e) { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e a configuração do Firebase.</div></section>'; }
+try { await loadAll(); window.__qpStage = 'montando a página'; } catch (e) { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e a configuração do Firebase.</div></section>'; }
 applyBrand();
 route();
 marcar('site');
