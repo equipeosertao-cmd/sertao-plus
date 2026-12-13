@@ -979,8 +979,8 @@ function viewArtista(nome) {
 /* ---------- channels (marcas: DiaTV, etc.) ---------- */
 const marcas = () => (DB.marcas || []).filter(m => m.ativo !== false && m.nome).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || a.nome.localeCompare(b.nome, 'pt'));
 function marcaItems(m) {
-  const ids = new Set(m.ids || []); const k = norm(m.chave || '');
-  return sorted(DB.conteudos.filter(c => ids.has(c.id) || (k && [c.selo, c.origem].some(v => v && norm(v) === k))));
+  const ids = new Set(m.ids || []); const ks = String(m.chave || '').split(',').map(norm).map(x => x.trim()).filter(Boolean);
+  return sorted(DB.conteudos.filter(c => ids.has(c.id) || [c.selo, c.origem].some(v => v && ks.includes(norm(v).trim()))));
 }
 const marcaLive = m => { const ch = m.canalId && findCanal(m.canalId)[0]; return { nome: ch?.nome || 'Ao vivo', url: ch?.url || m.canalUrl || '' }; };
 const marcaRadio = m => { const ch = m.radioId && findCanal(m.radioId)[0]; return { nome: ch?.nome || 'Rádio', url: ch?.url || m.radioUrl || '' }; };
@@ -2163,7 +2163,7 @@ function admMarcas() {
     <div class="f2"><label>Sinal ao vivo <small>escolha um canal já cadastrado em Ao vivo</small><select id="mLs"><option value="">Nenhum</option>${liveOpts}</select></label><label>…ou cole o link do sinal <small>.m3u8, live ou playlist do YouTube</small><input type="text" id="mLu" value="${esc(m.canalUrl || '')}" placeholder="https://"></label></div>
     <div class="f2"><label>Rádio <small>escolha uma rádio já cadastrada</small><select id="mRs"><option value="">Nenhuma</option>${radOpts}</select></label><label>…ou cole o link do stream da rádio<input type="text" id="mRu" value="${esc(m.radioUrl || '')}" placeholder="https://"></label></div>
     <h3 style="margin:10px 0 0">Conteúdos do channel</h3>
-    <label>Puxar automaticamente pelo selo <small>todo conteúdo com este selo entra sozinho, ex.: DiaTV</small><input type="text" id="mK" value="${esc(m.chave || '')}"></label>
+    <label>Puxar automaticamente pelo selo <small>todo conteúdo com este selo entra sozinho, ex.: DiaTV. Para mais de um selo, separe por vírgula</small><input type="text" id="mK" value="${esc(m.chave || '')}"></label>
     <label>Adicionar conteúdos à mão <small>busque pelo nome</small><input type="text" id="mQ" placeholder="Digite o nome do conteúdo"></label><div id="mPk" style="display:grid;gap:10px"></div>
     <label class="chk"><input type="checkbox" id="mOn" ${m.ativo === false ? '' : 'checked'}> Mostrar no site</label>
     <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red">Salvar channel</button></div></form>`;
