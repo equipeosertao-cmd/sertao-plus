@@ -477,6 +477,7 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script type="module">
+if (/[?&]legacy=1/.test(location.search)) throw new Error('modo compatível'); window.__qpModern = 1;
 const CFG = window.SERTAO_CONFIG || {};
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -2412,5 +2413,6 @@ marcar('site');
 pushConvite();
 { const sp = document.getElementById('splash'); requestAnimationFrame(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }); }
 </script>
+<script>/* navegadores antigos (Smart TVs) não rodam o script moderno: carrega a versão compatível */document.addEventListener('DOMContentLoaded',function(){if(window.__qpModern)return;var s=document.createElement('script');s.src='/legacy.js?v='+(document.documentElement.getAttribute('data-v')||'1');document.body.appendChild(s);});</script>
 </body>
 </html>
