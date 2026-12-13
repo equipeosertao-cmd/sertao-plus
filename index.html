@@ -687,7 +687,7 @@ function drawNav(cur) {
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura', music:'musica' };
 
 let heroTimer = null, hls = null;
-function cleanup() { clearInterval(heroTimer); if (hls) { hls.destroy(); hls = null; } speechSynthesis?.cancel?.(); }
+function cleanup() { clearInterval(heroTimer); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
 
 /* rota atual: caminho do endereço (quiplus.com.br/music); aceita também o formato antigo com # */
 function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return h || 'inicio'; }
