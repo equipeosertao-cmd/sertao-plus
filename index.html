@@ -2367,7 +2367,7 @@ function admRails(box) {
 }
 
 /* ---------- audiência pública da TV e da rádio (coleção audiencia/{domingo}_{AAAA-MM}_{canalId} {n, s, m, c}) ----------
-   conta 1 acesso quando a pessoa fica pelo menos 1 minuto no canal ao vivo (1 por aparelho, por canal, por dia).
+   conta 1 acesso cada vez que a pessoa fica pelo menos 1 minuto no canal ao vivo (o mesmo aparelho conta de novo em cada entrada, pedido do dono).
    Semana vai de domingo a sábado; o público só vê semanas fechadas, então os números atualizam todo domingo.
    A semana que passa de um mês para outro fica em dois documentos (um por mês), para o total do mês bater.
    Pontos de audiência: 10 acessos = 0,1 ponto (1 ponto = 100 acessos). */
@@ -2382,8 +2382,6 @@ const semanaTxt = s => { const a = new Date(s + 'T12:00:00'), b = new Date(a); b
 function audIniciar(id) { clearTimeout(audT); if (!id || souAdm()) return; audT = setTimeout(() => audContar(id), AUD_MIN); }
 function audParar() { clearTimeout(audT); audT = null; }
 function audContar(id) {
-  const d = diaDe(new Date()), k = 'qp-au-' + d + '-' + id;
-  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch {}
   const s = semanaDe(new Date()), m = mesDe(new Date()), doc = s + '_' + m + '_' + id;
   if (DEMO) { try { const o = JSON.parse(localStorage.getItem(LS + '-aud')) || {}; o[doc] = { n: (o[doc]?.n || 0) + 1, s, m, c: id }; localStorage.setItem(LS + '-aud', JSON.stringify(o)); } catch {} return; }
   FB.fs.setDoc(FB.fs.doc(FB.db, 'audiencia', doc), { n: FB.fs.increment(1), s, m, c: id }, { merge: true }).catch(e => console.warn('audiência', e));
@@ -2468,7 +2466,7 @@ async function viewGraficos(canalId) {
     ${lideres}
     ${tot ? `<h2 style="margin:20px 0 8px;font-size:22px">${esc(perTxt(gsel.per))}</h2><div class="gtab"><table><thead><tr><th>#</th><th>Emissora</th><th class="hm">Local</th><th>Acessos</th><th>Pontos</th><th>%</th></tr></thead><tbody>${R.filter(r => r.n).map((r, i) => `<tr class="${foco?.id === r.x.id ? 'on' : ''}"><td>${i + 1}º ${varH(r, i)}</td><td><a href="#graficos~${esc(r.x.id)}">${esc(r.x.nome)}</a>${r.x.genero ? `<small>${esc(r.x.genero)}</small>` : ''}</td><td class="hm">${esc(chLocal(r.x) || '–')}</td><td>${fmtN(r.n)}</td><td>${pontos(r.n)}</td><td>${pct(r.n, tot)}</td></tr>`).join('')}</tbody></table></div>
     <p style="color:var(--mute);font-size:13px">Total do filtro: ${fmtN(tot)} acessos (${pontos(tot)} pontos). O percentual leva em conta só as emissoras do filtro escolhido. ▲▼ mostra quantas posições subiu ou desceu em relação ao período anterior.</p>` : `<div class="empty" style="margin-top:16px">${vazio}</div>`}
-    <div class="box" style="width:auto;margin-top:22px"><b>Como contamos</b><p style="color:var(--mute);margin:6px 0 0">Conta 1 acesso quando alguém fica pelo menos 1 minuto assistindo ou ouvindo o canal ao vivo no ${esc(DB.config.nome || 'QuiPlus')}, no máximo 1 por aparelho, por canal, por dia. Acessos da equipe da plataforma não entram. Cada 10 acessos valem 0,1 ponto de audiência. A semana vai de domingo a sábado e o resultado sai todo domingo. O total do mês soma só as semanas já fechadas.</p></div></div></section>`;
+    <div class="box" style="width:auto;margin-top:22px"><b>Como contamos</b><p style="color:var(--mute);margin:6px 0 0">Conta 1 acesso cada vez que alguém fica pelo menos 1 minuto assistindo ou ouvindo o canal ao vivo no ${esc(DB.config.nome || 'QuiPlus')}. Se a pessoa sair e voltar, conta de novo: o que vale é o tempo no canal. Acessos da equipe da plataforma não entram. Cada 10 acessos valem 0,1 ponto de audiência. A semana vai de domingo a sábado e o resultado sai todo domingo. O total do mês soma só as semanas já fechadas.</p></div></div></section>`;
   app.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { gsel.tipo = b.dataset.gt; gsel.local = ''; gsel.gen = ''; if (foco) ir('graficos'); else viewGraficos(); });
   $('#gS').onchange = e => { gsel.per = e.target.value; viewGraficos(canalId); };
   $('#gL').onchange = e => { gsel.local = e.target.value; viewGraficos(canalId); };
