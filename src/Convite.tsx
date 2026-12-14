@@ -33,10 +33,17 @@ export const SCENES: Scene[] = [
   {id: 'foco', dur: 11.2, kind: 'rec', rec: 'foco', recDur: 11.0, recDurM: 10.97, url: 'quiplus.com.br/graficos', step: 'Audiência', title: 'A página do seu canal', badge: 'Dados de exemplo',
     caps: [{at: 0, text: 'Cada canal tem a sua página nos Gráficos.'}, {at: 0.3, text: 'Acessos, pontos de audiência e posição geral, no gênero e na cidade.'}, {at: 0.62, text: 'E um gráfico com os acessos semana a semana.'}], zoom: 1.4, ox: 960, oy: 60},
   {id: 'contamos', dur: 17, kind: 'facts', rec: 'contamos', recDur: 5.53, recDurM: 5.53, title: 'Como a audiência é contada',
-    facts: ['1 acesso = alguém assistindo ou ouvindo o canal ao vivo por pelo menos 1 minuto.', 'Máximo de 1 acesso por aparelho, por canal, por dia. Acessos da equipe não contam.', '10 acessos = 0,1 ponto de audiência.', 'A semana vai de domingo a sábado. O resultado sai todo domingo.', 'Tudo público: qualquer pessoa pode conferir o ranking.']},
+    facts: ['1 acesso = alguém assistindo ou ouvindo o canal ao vivo por pelo menos 1 minuto.', 'Voltou no mesmo dia? Conta de novo, a cada entrada de pelo menos 1 minuto. Acessos da equipe não contam.', '10 acessos = 0,1 ponto de audiência.', 'A semana vai de domingo a sábado. O resultado sai todo domingo.', 'Tudo público: qualquer pessoa pode conferir o ranking.']},
   {id: 'cta', dur: 9, kind: 'cta'},
 ];
-export const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0);
+const NDUR: Record<string, number[]> = {
+  n: [10.22, 10.66, 6.29, 15.12, 15.43, 16.70, 7.42, 19.80, 9.36, 26.59, 9.58],
+  f: [8.30, 9.29, 6.02, 13.22, 14.16, 14.86, 6.53, 16.73, 8.33, 22.97, 7.22],
+};
+const LEAD = 0.4, TAIL = 0.7;
+export const durs = (voz?: string) => SCENES.map((s, i) => (voz ? Math.max(s.dur, NDUR[voz][i] + LEAD + TAIL) : s.dur));
+export const totalDe = (voz?: string) => durs(voz).reduce((a, b) => a + b, 0);
+export const TOTAL = totalDe();
 
 const Caption: React.FC<{caps: Cap[]; dur: number; vertical: boolean}> = ({caps, dur, vertical}) => {
   const f = useCurrentFrame();
@@ -163,7 +170,7 @@ const Facts: React.FC<{s: Scene; vertical: boolean}> = ({s, vertical}) => {
   const i = Math.min(s.facts!.length - 1, Math.floor(f / per));
   const lf = f - i * per;
   const sp = spring({frame: lf, fps: FPS, config: {damping: 14}});
-  const big = ['1 minuto', '1 por dia', '0,1 ponto', 'Todo domingo', 'Transparência'][i];
+  const big = ['1 minuto', 'Conta de novo', '0,1 ponto', 'Todo domingo', 'Transparência'][i];
   return (
     <AbsoluteFill style={{background: BG}}>
       <AbsoluteFill style={{opacity: 0.1, filter: 'blur(4px)'}}><OffthreadVideo src={staticFile(vertical ? 'recs/contamosM.mp4' : 'recs/contamos.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></AbsoluteFill>
@@ -194,12 +201,14 @@ const Cta: React.FC<{vertical: boolean}> = ({vertical}) => {
   );
 };
 
-export const Convite: React.FC<{vertical: boolean}> = ({vertical}) => {
+export const Convite: React.FC<{vertical: boolean; voz?: string}> = ({vertical, voz}) => {
   let acc = 0;
+  const D = durs(voz);
   return (
     <AbsoluteFill style={{background: BG}}>
-      <Audio src={staticFile('music_convite.m4a')} volume={0.55} />
-      {SCENES.map((s) => {
+      <Audio src={staticFile(voz ? `music_convite_${voz}.m4a` : 'music_convite.m4a')} volume={voz ? 0.22 : 0.55} />
+      {SCENES.map((s0, idx) => {
+        const s = {...s0, dur: D[idx]};
         const from = Math.round(acc * FPS); acc += s.dur;
         const d = Math.round(s.dur * FPS);
         return (
@@ -215,6 +224,7 @@ export const Convite: React.FC<{vertical: boolean}> = ({vertical}) => {
             {s.kind === 'facts' && <Facts s={s} vertical={vertical} />}
             {s.kind === 'cta' && <Cta vertical={vertical} />}
             {s.caps && <Caption caps={s.caps} dur={s.dur} vertical={vertical} />}
+            {voz && <Sequence from={Math.round(LEAD * FPS)}><Audio src={staticFile(`narr/${voz}${String(idx + 1).padStart(2, '0')}.mp3`)} /></Sequence>}
           </Sequence>
         );
       })}
