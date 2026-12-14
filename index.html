@@ -434,6 +434,21 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
   .bnav{backdrop-filter:none;background:#1a1230}
   .hero .bgimg{animation:none;transform:none}
 }
+.gfw{max-width:960px;margin:0 auto}
+.ltabs button{border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:8px 16px;border-radius:99px;cursor:pointer}.ltabs button.on{background:var(--ink);color:#111}
+.gfil{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.gfil label{display:grid;gap:4px;font-size:13px;color:var(--mute);flex:1;min-width:180px}.gfil select{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;padding:0 10px}
+.glid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:6px 0 4px}
+.gl{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;color:var(--ink)}.gl:first-child{background:linear-gradient(135deg,#2b14ff55,#9a00ff55)}
+.gl small{display:block;color:var(--mute);font-size:12px}.gl .lg,.gfh .lg{width:44px;height:44px;flex:none;border-radius:10px;background:#2a2a2a center/contain no-repeat;display:grid;place-items:center;font-weight:800}
+.gtab{overflow-x:auto;border:1px solid var(--line);border-radius:14px}.gtab table{width:100%;border-collapse:collapse;font-size:15px}
+.gtab th{text-align:left;padding:10px 12px;background:var(--bg2);color:var(--mute);font-size:13px;white-space:nowrap}.gtab td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.gtab td a{color:var(--ink);font-weight:700;text-decoration:none}.gtab td small{display:block;color:var(--mute);font-size:12px}.gtab tr.on td{background:#9a00ff22}.gtab tbody tr:first-child td:first-child{color:#ffd54a;font-weight:800}
+.vr{font-size:11px;color:var(--mute);margin-left:4px}.vr.up{color:#3ddc84}.vr.dn{color:#ff6b6b}.vr.nv{color:#b46bff}
+@media(max-width:600px){.gtab .hm{display:none}}
+.gfoco{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,22px);margin:6px 0 22px}.gfh{display:flex;gap:12px;align-items:center}.gfh small{color:var(--mute)}
+.gkpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.gkpi div{background:#ffffff0a;border-radius:12px;padding:10px 12px}.gkpi small{display:block;color:var(--mute);font-size:12px}.gkpi b{font-size:24px}
+.achart{width:100%;height:auto;display:block}
+.chmore{display:flex;gap:8px;flex-wrap:wrap}
 /* Mais, Feed e Suporte */
 .nav button{padding:8px 10px;border-radius:99px;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .nav button.on,.nav button:hover{color:var(--ink);background:#ffffff12}
@@ -742,12 +757,12 @@ function drawNav(cur) {
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura', music:'musica' };
 
 let heroTimer = null, hls = null;
-function cleanup() { clearInterval(heroTimer); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
+function cleanup() { clearInterval(heroTimer); audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
 
 /* rota atual: caminho do endereço (quiplus.com.br/music); aceita também o formato antigo com # */
 function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return h || 'inicio'; }
 function ir(h, trocar) { const u = '/' + (h === 'inicio' ? '' : String(h).split('/').map(x => encodeURIComponent(decodeURIComponent(x)).replace(/%7E/gi, '~')).join('/')); if (trocar) history.replaceState(null, '', u); else history.pushState(null, '', u); route(); }
-const SECOES = { inicio: 'Início', 'ao-vivo': 'Ao vivo: TV', 'ao-vivo-estacoes': 'Ao vivo: Estações', 'ao-vivo-radio': 'Ao vivo: Rádio', 'ao-vivo-especiais': 'Ao vivo: Especiais', channels: 'Channels', programas: 'Programas', podcasts: 'Podcasts', series: 'Séries', filmes: 'Filmes', especiais: 'Especiais', music: 'Music', leituras: 'Leituras', explorar: 'Explorar', busca: 'Busca', enviar: 'Enviar canal', lancamentos: 'Lançamentos', feed: 'Feed', suporte: 'Suporte', mais: 'Mais' };
+const SECOES = { inicio: 'Início', 'ao-vivo': 'Ao vivo: TV', 'ao-vivo-estacoes': 'Ao vivo: Estações', 'ao-vivo-radio': 'Ao vivo: Rádio', 'ao-vivo-especiais': 'Ao vivo: Especiais', channels: 'Channels', programas: 'Programas', podcasts: 'Podcasts', series: 'Séries', filmes: 'Filmes', especiais: 'Especiais', music: 'Music', leituras: 'Leituras', explorar: 'Explorar', busca: 'Busca', enviar: 'Enviar canal', lancamentos: 'Lançamentos', feed: 'Feed', suporte: 'Suporte', mais: 'Mais', graficos: 'Gráficos de audiência' };
 function marcarRota(h) {
   if (h === 'admin') return;
   if (h === 'canais') h = 'channels'; if (h.startsWith('enviar')) h = 'enviar';
@@ -775,6 +790,7 @@ function route() {
   else if (h.startsWith('playlist-')) viewPlaylist(h.slice(9));
   else if (h.startsWith('artista~')) viewArtista(decodeURIComponent(h.slice(8)));
   else if (h === 'enviar' || h.startsWith('enviar~')) viewEnviar(h.split('~')[1]);
+  else if (h === 'graficos' || h.startsWith('graficos~')) viewGraficos(h.split('~')[1]);
   else if (h === 'feed') viewFeed();
   else if (h === 'suporte') viewSuporte();
   else if (h === 'mais') viewMais();
@@ -1062,7 +1078,7 @@ function viewMarca(id) {
   ${lv.url ? `<section class="band" id="mLive"><div class="rowh"><h2>Ao vivo</h2><span class="onair">NO AR</span></div><div class="player" id="tvp"><button class="mplay" id="mPl" aria-label="Assistir ao vivo">${m.capa || m.banner ? `<img src="${esc(imgU(m.capa || m.banner))}" alt="">` : ''}<i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></i><span>${esc(lv.nome)}</span></button></div></section>` : ''}
   ${rd.url ? `<section class="band" id="mRadio" style="${lv.url ? 'padding-top:0' : ''}"><div class="radio" style="display:grid;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="onair">AO VIVO</span><b class="disp" style="font-size:clamp(22px,3vw,30px)">${esc(rd.nome)}</b></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div><div class="btns" style="margin:0"><button class="btn red" id="radB">Ouvir rádio</button></div><audio id="rad" preload="none"></audio></div></section>` : ''}
   ${adSlot('aovivo')}<div id="mConts">${top10('Mais vistos em ' + m.nome, items)}${tipos.length > 1 ? tipos.map(t => rail(TIPOS[t].nome, items.filter(c => c.tipo === t))).join('') : ''}${items.length ? `<section class="band"><div class="rowh"><h2>${tipos.length > 1 ? 'Todos os conteúdos' : 'Conteúdos'}</h2></div><div class="grid">${items.map(poster).join('')}</div></section>` : ''}</div>`;
-  const goLive = () => { const b = $('#tvp'); marcar('ao:' + (lv.id || m.id)); preroll(b, () => mountTV(b, lv.url), true); };
+  const goLive = () => { const b = $('#tvp'); marcar('ao:' + (lv.id || m.id)); audIniciar(lv.id); preroll(b, () => mountTV(b, lv.url), true); };
   if ($('#mPl')) $('#mPl').onclick = goLive;
   if ($('#mLv')) $('#mLv').onclick = () => { $('#mLive').scrollIntoView({ behavior: 'smooth', block: 'center' }); if ($('#mPl')) goLive(); };
   if ($('#mCt')) $('#mCt').onclick = e => { e.preventDefault(); $('#mConts').scrollIntoView({ behavior: 'smooth' }); };
@@ -1240,18 +1256,19 @@ function viewLive(sub = 'tv') {
     const esp = sub === 'especial' ? sorted(DB.conteudos.filter(x => x.tipo === 'especial')) : [];
     const sched = cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal && sub === 'tv' ? schedBlock('tv') : cur?.descricao ? `<p class="syn" style="margin:0">${esc(cur.descricao)}</p>` : '';
     const vazio = { estacao: 'Nenhuma estação cadastrada ainda.', especial: 'Nenhuma live especial no ar agora.', tv: 'Nenhum canal de TV cadastrado ainda.' }[sub];
-    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
+    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}${cur?.url ? '<button type="button" class="btn sm" id="tvR" style="margin-left:auto" title="Se o canal não tocar, recarregue">↻ Recarregar</button>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
     if (!list.length) { app.insertAdjacentHTML('beforeend', adSlot('aovivo')); return; }
-    if (cur?.url) { marcar('ao:' + cur.id); preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); } else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
+    if (cur?.url) { marcar('ao:' + cur.id); audIniciar(cur.id); preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); if ($('#tvR')) $('#tvR').onclick = () => { if (hls) { hls.destroy(); hls = null; } mountTV($('#tvp'), cur.url); toast('Recarregando o canal…'); }; } else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
   } else {
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}</section>`;
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><button type="button" class="btn sm" id="radR" title="Se a rádio não tocar, recarregue">↻ Recarregar</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}</section>`;
     const a = $('#rad');
     if (a && /\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); }
     if (a) {
       const b = $('#radB');
       b.onclick = async () => { try { if (a.paused) await a.play(); else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
-      a.onplay = () => { marcar('ao:' + cur.id); b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
-      a.onpause = () => { b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
+      a.onplay = () => { marcar('ao:' + cur.id); audIniciar(cur.id); b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
+      a.onpause = () => { audParar(); b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
+      if ($('#radR')) $('#radR').onclick = () => { if (hls) { hls.destroy(); hls = null; } if (/\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); } else { a.src = cur.url; a.load(); } a.play().catch(() => {}); toast('Recarregando a rádio…'); };
       $('#vol').oninput = e => a.volume = +e.target.value;
       if (sel.autoplay) { sel.autoplay = false; a.play().catch(() => {}); }
     }
@@ -1264,7 +1281,7 @@ function viewLive(sub = 'tv') {
     const id = b.dataset.ch;
     if (id !== cur?.id) { sel[sub] = id; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); if (pl && (pl.getBoundingClientRect().top < 0 || pl.getBoundingClientRect().bottom > innerHeight)) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (sel.more === id) return;
-    sel.more = id; b.insertAdjacentHTML('afterend', `<div class="chmore"><a class="btn sm" href="#canal-${esc(id)}">Saiba mais sobre o canal ›</a></div>`);
+    sel.more = id; b.insertAdjacentHTML('afterend', `<div class="chmore"><a class="btn sm" href="#canal-${esc(id)}">Saiba mais sobre o canal ›</a>${sub === 'tv' || sub === 'radio' ? `<a class="btn sm" href="#graficos~${esc(id)}">📊 Gráficos</a>` : ''}</div>`);
   });
   app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { sel.gen[sub] = b.dataset.gen; viewLive(sub); });
   app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
@@ -1275,7 +1292,7 @@ function viewCanal(id) {
   if (!x) { app.innerHTML = '<section class="band"><div class="empty">Canal não encontrado. <a href="#ao-vivo">Voltar ao Ao vivo</a></div></section>'; return; }
   const outros = canais(t).filter(y => y.id !== x.id && (y.nome || y.url));
   const cardOf = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${esc(y.nome)}</span></a>`;
-  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button></div></div></div></section>
+  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button>${t === 'tv' || t === 'radio' ? `<a class="btn" href="#graficos~${esc(x.id)}">📊 Gráficos</a>` : ''}</div>${chLocal(x) ? `<p style="color:var(--mute);margin:8px 0 0">📍 ${esc(chLocal(x))}${x.regiao ? ' · ' + esc(x.regiao) : ''}</p>` : ''}</div></div></section>
   <section class="band" id="stage2"></section>${adSlot('aovivo')}${gradeOf(x.id).length || x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(gradeOf(x.id).length ? x.id : t)}</section>` : ''}
   ${outros.length ? `<section class="band"><div class="rowh"><h2>${({ tv: 'Outros canais', radio: 'Outras rádios', estacao: 'Outras estações' })[t] || 'Outras lives'}</h2></div><div class="rail">${outros.map(cardOf).join('')}</div></section>` : ''}`;
   if (!x.banner && !x.bannerM && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
@@ -1283,13 +1300,13 @@ function viewCanal(id) {
   $('#goLive').onclick = () => {
     const st = $('#stage2');
     if (!x.url) { st.innerHTML = '<div class="note">O link deste canal ainda não foi cadastrado.</div>'; return; }
-    marcar('ao:' + x.id);
+    marcar('ao:' + x.id); audIniciar(x.id);
     if (t !== 'radio') { st.innerHTML = '<div class="player" id="tvp"></div>'; preroll($('#tvp'), () => mountTV($('#tvp'), x.url), true); }
     else {
       st.innerHTML = `<div class="radio"><div class="eq on" id="eq">${'<i></i>'.repeat(18)}</div><audio id="rad" controls autoplay style="width:100%"></audio></div>`;
       const a = $('#rad');
       if (/\.m3u8(\?|$)/i.test(x.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(x.url); hls.attachMedia(a); } else a.src = x.url;
-      a.play().catch(() => {}); a.onpause = () => $('#eq').classList.remove('on'); a.onplay = () => $('#eq').classList.add('on');
+      a.play().catch(() => {}); a.onpause = () => { audParar(); $('#eq').classList.remove('on'); }; a.onplay = () => { audIniciar(x.id); $('#eq').classList.add('on'); };
     }
     st.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -1929,6 +1946,7 @@ function gradeEditor(el, G, full) {
 }
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
   <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>
+  ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>de onde é a emissora</small><input type="text" id="kCid" maxlength="60" value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF)<input type="text" id="kUf" maxlength="2" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>opcional, ex.: Sertão Central</small><input type="text" id="kRg" maxlength="60" value="${esc(x.regiao || '')}"></label>` : ''}
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
   <div class="f2"><div class="coverbox"><div class="prev" id="kCp" style="${x.capa ? `background-image:url('${esc(x.capa)}')` : ''}">${x.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:150px">Capa<input type="file" accept="image/*" id="kC"></label></div>
   <div class="coverbox"><div class="prev wide" id="kBp" style="${x.banner ? `background-image:url('${esc(x.banner)}')` : ''}">${x.banner ? '' : 'Banner 16:9'}</div><label style="flex:1;min-width:150px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9)</small><input type="file" accept="image/*" id="kB"></label></div>
@@ -1938,7 +1956,7 @@ function bindChImages(x) {
   const hook = (inp, prev, key, w, h, type) => $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; x[key] = await readImage(f, w, h, type); const pv = $(prev); pv.style.backgroundImage = `url('${x[key]}')`; pv.textContent = ''; };
   hook('#kC', '#kCp', 'capa', 500, 750); hook('#kB', '#kBp', 'banner', 1280, 720); hook('#kM', '#kMp', 'bannerM', 720, 1280); if ($('#kL')) hook('#kL', '#kLp', 'logo', 240, 240, 'image/png');
 }
-const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: $('#kU').value.trim(), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); return x; };
+const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: $('#kU').value.trim(), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); if ($('#kCid')) Object.assign(x, { cidade: $('#kCid').value.trim(), uf: $('#kUf').value.trim().toUpperCase(), regiao: $('#kRg').value.trim() }); return x; };
 function admCanais() {
   const c = DB.config, ab = $('#ab');
   const draw = () => {
@@ -2348,13 +2366,123 @@ function admRails(box) {
   draw();
 }
 
+/* ---------- audiência pública da TV e da rádio (coleção audiencia/{domingo}_{AAAA-MM}_{canalId} {n, s, m, c}) ----------
+   conta 1 acesso quando a pessoa fica pelo menos 1 minuto no canal ao vivo (1 por aparelho, por canal, por dia).
+   Semana vai de domingo a sábado; o público só vê semanas fechadas, então os números atualizam todo domingo.
+   A semana que passa de um mês para outro fica em dois documentos (um por mês), para o total do mês bater.
+   Pontos de audiência: 10 acessos = 0,1 ponto (1 ponto = 100 acessos). */
+const AUD_MIN = 60000;
+let audT = null;
+const semanaDe = dt => { const d = new Date(dt); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return diaDe(d); };
+const mesDe = dt => diaDe(new Date(dt)).slice(0, 7);
+const mesTxt = m => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+const pontos = n => (Math.floor((n || 0) / 10) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const semanaMais = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 7 * n); return diaDe(d); };
+const semanaTxt = s => { const a = new Date(s + 'T12:00:00'), b = new Date(a); b.setDate(b.getDate() + 6); const f = x => x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); return `${f(a)} a ${f(b)}`; };
+function audIniciar(id) { clearTimeout(audT); if (!id || souAdm()) return; audT = setTimeout(() => audContar(id), AUD_MIN); }
+function audParar() { clearTimeout(audT); audT = null; }
+function audContar(id) {
+  const d = diaDe(new Date()), k = 'qp-au-' + d + '-' + id;
+  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch {}
+  const s = semanaDe(new Date()), m = mesDe(new Date()), doc = s + '_' + m + '_' + id;
+  if (DEMO) { try { const o = JSON.parse(localStorage.getItem(LS + '-aud')) || {}; o[doc] = { n: (o[doc]?.n || 0) + 1, s, m, c: id }; localStorage.setItem(LS + '-aud', JSON.stringify(o)); } catch {} return; }
+  FB.fs.setDoc(FB.fs.doc(FB.db, 'audiencia', doc), { n: FB.fs.increment(1), s, m, c: id }, { merge: true }).catch(e => console.warn('audiência', e));
+}
+try { const hoje = 'qp-au-' + diaDe(new Date()); Object.keys(localStorage).filter(k => k.startsWith('qp-au-') && !k.startsWith(hoje)).forEach(k => localStorage.removeItem(k)); } catch {}
+const _aud = {};
+const audUlt = () => semanaMais(semanaDe(new Date()), -1);
+async function audQuery(campo, op, val) {
+  if (DEMO) { let o = {}; try { o = JSON.parse(localStorage.getItem(LS + '-aud')) || {}; } catch {} return Object.values(o).filter(x => op === 'in' ? val.includes(x[campo]) : x[campo] === val); }
+  const fs = FB.fs, r = await fs.getDocs(fs.query(fs.collection(FB.db, 'audiencia'), fs.where(campo, op, val)));
+  return r.docs.map(d => d.data());
+}
+/* período "w:<domingo>" (semana) ou "m:<AAAA-MM>" (mês, só com semanas fechadas). Devolve {canalId: acessos} */
+async function audPeriodo(per) {
+  if (_aud[per]) return _aud[per];
+  const [k, v] = [per.slice(0, 1), per.slice(2)], ult = audUlt(), o = {};
+  const l = k === 'w' ? await audQuery('s', '==', v) : (await audQuery('m', '==', v)).filter(x => x.s <= ult);
+  l.forEach(x => o[x.c] = (o[x.c] || 0) + (+x.n || 0));
+  return _aud[per] = o;
+}
+async function audCanal(id) {
+  const ult = audUlt(), w = {}, m = {};
+  (await audQuery('c', '==', id)).filter(x => x.s <= ult).forEach(x => { w[x.s] = (w[x.s] || 0) + (+x.n || 0); m[x.m] = (m[x.m] || 0) + (+x.n || 0); });
+  return { w, m };
+}
+const chLocal = x => [x.cidade, x.uf].filter(Boolean).join(' (') + (x.cidade && x.uf ? ')' : '');
+const fmtN = n => Number(n || 0).toLocaleString('pt-BR');
+const pct = (n, t) => t ? (n * 100 / t).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '0%';
+function audChart(pts) {
+  const W = 640, H = 220, P = 34, max = Math.max(1, ...pts.map(p => p.n)), st = pts.length > 1 ? (W - 2 * P) / (pts.length - 1) : 0;
+  const xy = pts.map((p, i) => [P + i * st, H - P - (p.n / max) * (H - 2 * P)]);
+  const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const area = xy.length ? `${line} L${xy[xy.length - 1][0].toFixed(1)} ${H - P} L${P} ${H - P} Z` : '';
+  const grid = [0, .5, 1].map(f => { const y = H - P - f * (H - 2 * P); return `<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="#ffffff1a"/><text x="${P - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmtN(Math.round(max * f))}</text>`; }).join('');
+  return `<svg class="achart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Acessos por semana"><defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9a00ff" stop-opacity=".55"/><stop offset="1" stop-color="#2b14ff" stop-opacity=".05"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#b46bff" stroke-width="2.5"/>${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"><title>${semanaTxt(pts[i].s)}: ${fmtN(pts[i].n)} acessos</title></circle><text x="${x}" y="${H - P + 16}" text-anchor="middle" font-size="11" fill="#a3a3a3">${pts[i].s.slice(8, 10)}/${pts[i].s.slice(5, 7)}</text><text x="${x}" y="${y - 9}" text-anchor="middle" font-size="11" fill="#fff">${fmtN(pts[i].n)}</text>`).join('')}</svg>`;
+}
+const gsel = { tipo: 'tv', local: '', gen: '', per: '' };
+const perAnt = per => per[0] === 'w' ? 'w:' + semanaMais(per.slice(2), -1) : (() => { const d = new Date(per.slice(2) + '-15T12:00:00'); d.setMonth(d.getMonth() - 1); return 'm:' + mesDe(d); })();
+const perTxt = per => per[0] === 'w' ? 'Semana de ' + semanaTxt(per.slice(2)) : 'Mês de ' + mesTxt(per.slice(2)) + (per.slice(2) === mesDe(new Date()) ? ` (até ${semanaTxt(audUlt()).split(' a ')[1]})` : '');
+async function viewGraficos(canalId) {
+  const ult = audUlt();
+  let foco = null;
+  if (canalId) { const [x, t] = findCanal(canalId); if (x && (t === 'tv' || t === 'radio')) { foco = x; gsel.tipo = t; } }
+  if (!gsel.per) gsel.per = 'w:' + ult;
+  const semanas = Array.from({ length: 8 }, (_, i) => semanaMais(ult, -i));
+  const meses = Array.from({ length: 6 }, (_, i) => { const d = new Date(ult + 'T12:00:00'); d.setDate(d.getDate() + 6); d.setDate(15); d.setMonth(d.getMonth() - i); return mesDe(d); });
+  app.innerHTML = `<section class="band"><div class="gfw"><h1 style="font-size:clamp(32px,5vw,50px)">Gráficos de audiência</h1><p style="color:var(--mute)">Carregando…</p></div></section>`;
+  let A = {}, B = {}, serie = null;
+  try { [A, B] = await Promise.all([audPeriodo(gsel.per), audPeriodo(perAnt(gsel.per))]); if (foco) serie = await audCanal(foco.id); } catch (e) { console.warn('audiência', e); }
+  if (!rota().startsWith('graficos')) return;
+  const todos = canais(gsel.tipo).filter(x => x.nome);
+  const locais = [...new Set(todos.flatMap(x => [x.uf && 'uf:' + x.uf, x.regiao && 'rg:' + x.regiao, x.cidade && 'cd:' + x.cidade + (x.uf ? '|' + x.uf : '')]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+  const locNome = l => l.startsWith('uf:') ? 'Estado: ' + l.slice(3) : l.startsWith('rg:') ? 'Região: ' + l.slice(3) : 'Cidade: ' + l.slice(3).replace('|', ' (') + (l.includes('|') ? ')' : '');
+  const noLocal = (x, l) => !l || (l.startsWith('uf:') ? x.uf === l.slice(3) : l.startsWith('rg:') ? x.regiao === l.slice(3) : (x.cidade + (x.uf ? '|' + x.uf : '')) === l.slice(3));
+  const temGen = (x, g) => String(x.genero || '').split(',').map(v => v.trim()).includes(g);
+  const gens = chGenres(todos);
+  if (!locais.includes(gsel.local)) gsel.local = ''; if (!gens.includes(gsel.gen)) gsel.gen = '';
+  const rank = (l, src) => l.map(x => ({ x, n: src[x.id] || 0 })).sort((a, b) => b.n - a.n || a.x.nome.localeCompare(b.x.nome, 'pt'));
+  const lista = todos.filter(x => noLocal(x, gsel.local) && (!gsel.gen || temGen(x, gsel.gen)));
+  const R = rank(lista, A), tot = R.reduce((a, r) => a + r.n, 0), Rb = rank(lista, B).filter(r => r.n);
+  const varH = (r, i) => { const p = Rb.findIndex(z => z.x.id === r.x.id) + 1; if (!p) return '<span class="vr nv">novo</span>'; return p > i + 1 ? `<span class="vr up">▲${p - i - 1}</span>` : p < i + 1 ? `<span class="vr dn">▼${i + 1 - p}</span>` : '<span class="vr">=</span>'; };
+  const lideres = (() => { const top = R[0]; if (!top?.n) return ''; const cards = [[gsel.local || gsel.gen ? 'Líder deste filtro' : `Líder geral (${gsel.tipo === 'tv' ? 'TV' : 'rádio'})`, top]]; if (!gsel.gen) gens.forEach(g => { const r = R.find(r => r.n && temGen(r.x, g)); if (r && r !== top && cards.length < 7) cards.push(['Líder em ' + g, r]); }); if (!gsel.local) locais.filter(l => l.startsWith('cd:')).forEach(l => { const r = R.find(r => r.n && noLocal(r.x, l)); if (r && cards.length < 10 && !cards.some(c => c[1] === r)) cards.push(['Líder em ' + l.slice(3).split('|')[0], r]); }); return `<div class="glid">${cards.map(([t, r]) => `<a href="#graficos~${esc(r.x.id)}" class="gl">${chLogo(r.x)}<span><small>${esc(t)}</small><b>${esc(r.x.nome)}</b><small>${fmtN(r.n)} acessos · ${pontos(r.n)} pts</small></span></a>`).join('')}</div>`; })();
+  let focoH = '';
+  if (foco) {
+    const pts = semanas.slice().reverse().map(s => ({ s, n: serie?.w?.[s] || 0 }));
+    const meu = A[foco.id] || 0, Rg = rank(todos, A).filter(r => r.n);
+    const posEm = f => { const r = rank(todos.filter(f), A).filter(r => r.n); const i = r.findIndex(z => z.x.id === foco.id); return i >= 0 ? `${i + 1}º de ${r.length}` : '–'; };
+    const g1 = String(foco.genero || '').split(',')[0].trim(), mAt = mesDe(new Date(ult + 'T12:00:00'));
+    focoH = `<div class="gfoco"><div class="gfh">${chLogo(foco)}<div><small>${gsel.tipo === 'tv' ? 'Canal de TV' : 'Rádio'}${chLocal(foco) ? ' · ' + esc(chLocal(foco)) : ''}</small><h2 style="margin:2px 0 0">${esc(foco.nome)}</h2></div><a class="btn red sm" href="#canal-${esc(foco.id)}" style="margin-left:auto">${gsel.tipo === 'tv' ? 'Assistir' : 'Ouvir'}</a></div>
+      <p style="color:var(--mute);margin:10px 0 0">${esc(perTxt(gsel.per))}</p>
+      <div class="gkpi"><div><small>Acessos</small><b>${fmtN(meu)}</b></div><div><small>Pontos de audiência</small><b>${pontos(meu)}</b></div><div><small>Posição geral</small><b>${meu ? posEm(() => true) : '–'}</b></div>${g1 ? `<div><small>Posição em ${esc(g1)}</small><b>${meu ? posEm(x => temGen(x, g1)) : '–'}</b></div>` : ''}${foco.cidade ? `<div><small>Posição em ${esc(foco.cidade)}</small><b>${meu ? posEm(x => x.cidade === foco.cidade && x.uf === foco.uf) : '–'}</b></div>` : ''}<div><small>Total de ${esc(mesTxt(mAt).split(' ')[0])}</small><b>${fmtN(serie?.m?.[mAt] || 0)}</b></div></div>
+      <h3 style="margin:18px 0 6px">Acessos por semana</h3>${audChart(pts)}</div>`;
+  }
+  const vazio = gsel.per === 'w:' + ult && !Object.keys(A).length ? `Os números desta semana ainda estão sendo apurados. Eles aparecem no domingo, ${new Date(semanaMais(semanaDe(new Date()), 1) + 'T12:00:00').toLocaleDateString('pt-BR')}.` : 'Nenhum acesso registrado neste período para este filtro.';
+  app.innerHTML = `<section class="band"><div class="gfw"><div class="rowh"><h1 style="font-size:clamp(32px,5vw,50px)">Gráficos de audiência</h1></div>
+    <p style="color:var(--mute);margin-top:0">Ranking público de acessos dos canais de TV e das rádios do ${esc(DB.config.nome || 'QuiPlus')}. Os números são atualizados todo domingo, com a semana que terminou no sábado.</p>
+    ${focoH}
+    <nav class="ltabs" aria-label="Tipo">${[['tv', 'TV'], ['radio', 'Rádio']].map(([k, t]) => `<button type="button" data-gt="${k}" class="${k === gsel.tipo ? 'on' : ''}">${t}</button>`).join('')}</nav>
+    <div class="gfil"><label>Período<select id="gS"><optgroup label="Semanas">${semanas.map(s => `<option value="w:${s}" ${'w:' + s === gsel.per ? 'selected' : ''}>${semanaTxt(s)}</option>`).join('')}</optgroup><optgroup label="Meses">${meses.map(m => `<option value="m:${m}" ${'m:' + m === gsel.per ? 'selected' : ''}>${esc(mesTxt(m))}</option>`).join('')}</optgroup></select></label>
+    <label>Local<select id="gL"><option value="">Todos os locais</option>${locais.map(l => `<option value="${esc(l)}" ${l === gsel.local ? 'selected' : ''}>${esc(locNome(l))}</option>`).join('')}</select></label>
+    <label>Gênero<select id="gG"><option value="">Todos os gêneros</option>${gens.map(g => `<option ${g === gsel.gen ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label></div>
+    ${lideres}
+    ${tot ? `<h2 style="margin:20px 0 8px;font-size:22px">${esc(perTxt(gsel.per))}</h2><div class="gtab"><table><thead><tr><th>#</th><th>Emissora</th><th class="hm">Local</th><th>Acessos</th><th>Pontos</th><th>%</th></tr></thead><tbody>${R.filter(r => r.n).map((r, i) => `<tr class="${foco?.id === r.x.id ? 'on' : ''}"><td>${i + 1}º ${varH(r, i)}</td><td><a href="#graficos~${esc(r.x.id)}">${esc(r.x.nome)}</a>${r.x.genero ? `<small>${esc(r.x.genero)}</small>` : ''}</td><td class="hm">${esc(chLocal(r.x) || '–')}</td><td>${fmtN(r.n)}</td><td>${pontos(r.n)}</td><td>${pct(r.n, tot)}</td></tr>`).join('')}</tbody></table></div>
+    <p style="color:var(--mute);font-size:13px">Total do filtro: ${fmtN(tot)} acessos (${pontos(tot)} pontos). O percentual leva em conta só as emissoras do filtro escolhido. ▲▼ mostra quantas posições subiu ou desceu em relação ao período anterior.</p>` : `<div class="empty" style="margin-top:16px">${vazio}</div>`}
+    <div class="box" style="width:auto;margin-top:22px"><b>Como contamos</b><p style="color:var(--mute);margin:6px 0 0">Conta 1 acesso quando alguém fica pelo menos 1 minuto assistindo ou ouvindo o canal ao vivo no ${esc(DB.config.nome || 'QuiPlus')}, no máximo 1 por aparelho, por canal, por dia. Acessos da equipe da plataforma não entram. Cada 10 acessos valem 0,1 ponto de audiência. A semana vai de domingo a sábado e o resultado sai todo domingo. O total do mês soma só as semanas já fechadas.</p></div></div></section>`;
+  app.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { gsel.tipo = b.dataset.gt; gsel.local = ''; gsel.gen = ''; if (foco) ir('graficos'); else viewGraficos(); });
+  $('#gS').onchange = e => { gsel.per = e.target.value; viewGraficos(canalId); };
+  $('#gL').onchange = e => { gsel.local = e.target.value; viewGraficos(canalId); };
+  $('#gG').onchange = e => { gsel.gen = e.target.value; viewGraficos(canalId); };
+}
+
 /* ---------- Mais: Feed, Suporte e Enviar canal ---------- */
 const MAIS = [
   ['feed', 'Feed', 'Novidades, stories e enquetes', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/>'],
   ['suporte', 'Suporte', 'Tire suas dúvidas', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/>'],
+  ['graficos', 'Gráficos', 'Audiência das TVs e rádios', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ['enviar', 'Enviar canal', 'Mande sua TV, rádio ou live', '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>']
 ];
-const maisOn = cur => ['feed', 'suporte', 'mais'].includes(cur) || cur.startsWith('enviar');
+const maisOn = cur => ['feed', 'suporte', 'mais', 'graficos'].includes(cur) || cur.startsWith('graficos~') || cur.startsWith('enviar');
 const maisItens = () => MAIS.map(([h, t, d, i]) => `<a href="#${h}"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i}</svg></span><span><b>${t}</b><small>${d}</small></span></a>`).join('');
 function maisMenu(btn) {
   const old = $('#maisPop'); if (old) { old.remove(); return; }
