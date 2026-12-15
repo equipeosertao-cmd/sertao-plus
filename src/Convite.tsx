@@ -13,7 +13,7 @@ const BG = 'radial-gradient(ellipse at 50% 0%, #2a0f5c 0%, #0b0714 55%, #050308 
 type Cap = {at: number; text: string}; // at = fração da cena (0-1)
 type Scene = {id: string; dur: number; kind: 'rec' | 'title' | 'img' | 'approve' | 'facts' | 'cta' | 'intro';
   rec?: string; recDur?: number; recDurM?: number; url?: string; step?: string; title?: string; caps?: Cap[];
-  zoom?: number; ox?: number; oy?: number; badge?: string; facts?: string[]};
+  zoom?: number; ox?: number; oy?: number; badge?: string; facts?: string[]; rt?: boolean};
 
 export const SCENES: Scene[] = [
   {id: 'intro', dur: 7, kind: 'intro', caps: [{at: 0, text: 'Você tem uma web TV, web rádio, TV ou rádio?'}, {at: 0.5, text: 'Coloque o seu canal no Qui+, de graça.'}]},
@@ -44,6 +44,20 @@ const LEAD = 0.4, TAIL = 0.7;
 export const durs = (voz?: string) => SCENES.map((s, i) => (voz ? Math.max(s.dur, NDUR[voz][i] + LEAD + TAIL) : s.dur));
 export const totalDe = (voz?: string) => durs(voz).reduce((a, b) => a + b, 0);
 export const TOTAL = totalDe();
+// Versão com a narração do dono (arquivo único narr_user.wav)
+const UP = [0, 8.40, 22.21, 31.97, 51.06, 69.19, 86.76, 93.59, 116.88, 128.78, 157.99, 164.69];
+export const UDUR = UP.slice(1).map((t, i) => t - UP[i]).map((d, i, a) => (i === a.length - 1 ? d + 2.3 : d));
+export const UTOTAL = UDUR.reduce((a, b) => a + b, 0);
+const UFACTS = [0, 9.12, 17.34, 21.35, 25.77];
+// Versão "legenda = narração": cada legenda é uma fala (c01..c33)
+import NARR2 from './narr2.json';
+export const LINES: Record<string, string[]> = {"intro": ["Web TV, web rádio, TV ou rádio? Coloque o seu canal no Qui+, de graça."], "porque": ["No Qui+, seu canal fica ao vivo ao lado de filmes, séries e programas.", "Todo mundo assiste de graça, no celular, no computador e na Smart TV."], "acesso": ["Passo 1: entre em quiplus.com.br.", "Toque em \"Mais\" e depois em \"Enviar canal\".", "Abre o formulário \"Envie seu canal\"."], "tipos": ["Passo 2: escolha o que vai enviar.", "Canal de TV: use o link .m3u8 da sua transmissão.", "Rádio: use o link do stream de áudio da sua rádio.", "Live especial: use o link da live no YouTube.", "Serve para web TV, web rádio, TV e rádio tradicionais."], "preencher": ["Passo 3: escreva o nome do canal e o gênero (Notícias, Música, Esporte…).", "Cole o link da transmissão ao vivo.", "Informe cidade, estado e região: eles viram filtros nos Gráficos.", "Conte um pouco sobre o seu canal."], "enviar": ["Passo 4: envie a capa e os banners do canal (16:9 e 9:16).", "Se quiser, cadastre a programação: aparece o \"agora\" e o \"a seguir\".", "Deixe um e-mail de contato. Só a nossa equipe vê.", "Confirme que o link é público e toque em \"Enviar canal\"."], "aprova": ["A equipe do Qui+ avalia o seu envio e, se aprovado, o canal entra na plataforma de graça."], "graficos": ["Depois de aprovado, acompanhe a audiência em \"Mais\" e \"Gráficos\".", "Ranking público das TVs e das rádios, com os líderes de cada gênero e cidade.", "Veja acessos, pontos, percentual e quantas posições o canal subiu ▲ ou desceu ▼.", "Filtre por período, local e gênero. Tem ranking de TV e de rádio."], "foco": ["Cada canal tem a sua página nos Gráficos.", "Acessos, pontos de audiência e posição geral, no gênero e na cidade.", "E um gráfico com os acessos semana a semana."], "contamos": ["1 acesso é alguém assistindo ou ouvindo o canal ao vivo por pelo menos 1 minuto.", "Voltou no mesmo dia? Conta de novo, a cada entrada de pelo menos 1 minuto. Acessos da equipe não contam.", "10 acessos valem 0,1 ponto de audiência.", "A semana vai de domingo a sábado. O resultado sai todo domingo.", "Tudo público: qualquer pessoa pode conferir o ranking."], "cta": ["Envie seu canal grátis: quiplus.com.br › Mais › Enviar canal."]};
+const ORDER = SCENES.map((s) => s.id);
+const L2 = (() => { let n = 0; const o: Record<string, {file: string; text: string; d: number}[]> = {};
+  ORDER.forEach((id) => { o[id] = LINES[id].map((text) => { n++; const k = 'c' + String(n).padStart(2, '0'); return {file: k, text, d: (NARR2 as any)[k] ?? 3}; }); }); return o; })();
+const GAP = 0.3, L_LEAD = 0.35, L_TAIL = 0.6;
+export const plan2 = () => SCENES.map((s) => { let t = L_LEAD; const items = L2[s.id].map((l) => { const at = t; t += l.d + GAP; return {...l, at}; }); return {id: s.id, items, dur: Math.max(s.dur * 0.6, t - GAP + L_TAIL)}; });
+export const total2 = () => plan2().reduce((a, b) => a + b.dur, 0);
 
 const Caption: React.FC<{caps: Cap[]; dur: number; vertical: boolean}> = ({caps, dur, vertical}) => {
   const f = useCurrentFrame();
@@ -80,8 +94,9 @@ const Screen: React.FC<{s: Scene; vertical: boolean}> = ({s, vertical}) => {
   const {fps} = useVideoConfig();
   const sp = spring({frame: f, fps, config: {damping: 18, stiffness: 120}});
   const isImg = s.kind === 'img';
-  const src = vertical ? `recs/${s.rec}M` : `recs/${s.rec}`;
-  const rate = ((vertical ? s.recDurM : s.recDur) ?? s.dur) / s.dur;
+  const dir = s.rt && !isImg ? 'rt' : 'recs';
+  const src = vertical ? `${dir}/${s.rec}M` : `${dir}/${s.rec}`;
+  const rate = s.rt ? 1 : ((vertical ? s.recDurM : s.recDur) ?? s.dur) / s.dur;
   const kb = isImg ? interpolate(f, [0, s.dur * fps], [1, 1.08]) : 1;
   const media = isImg
     ? <Img src={staticFile(src + '.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${kb})`}} />
@@ -115,15 +130,17 @@ const Stamp: React.FC<{text: string; delay?: number; size: number}> = ({text, de
   return <div style={{fontFamily, fontWeight: 900, color: '#fff', fontSize: size, letterSpacing: -3, transform: `scale(${interpolate(sp, [0, 1], [1.5, 1])})`, opacity: sp, textAlign: 'center', lineHeight: 1.05}}>{text}</div>;
 };
 
-const Intro: React.FC<{vertical: boolean}> = ({vertical}) => {
-  const f = useCurrentFrame();
+const Intro: React.FC<{vertical: boolean; u?: boolean}> = ({vertical, u}) => {
+  const f0 = useCurrentFrame();
+  const SH = u ? 57 : 0;
+  const f = f0 - SH;
   const words = ['Web TV', 'Web rádio', 'TV', 'Rádio'];
   return (
     <AbsoluteFill style={{background: BG, justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 40}}>
       {f < 105 ? (
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 24, maxWidth: vertical ? 900 : 1500}}>
           {words.map((w, i) => {
-            const sp = spring({frame: f - 8 - i * 12, fps: FPS, config: {damping: 12}});
+            const sp = spring({frame: u ? f0 - 25 - i * 30 : f - 8 - i * 12, fps: FPS, config: {damping: 12}});
             return <div key={w} style={{fontFamily, fontWeight: 900, fontSize: vertical ? 96 : 120, color: '#fff', padding: '6px 34px', borderRadius: 24, background: i % 2 ? GRAD : 'rgba(255,255,255,.08)', transform: `scale(${sp})`, opacity: sp}}>{w}</div>;
           })}
         </div>
@@ -141,14 +158,14 @@ const Intro: React.FC<{vertical: boolean}> = ({vertical}) => {
   );
 };
 
-const Approve: React.FC<{vertical: boolean}> = ({vertical}) => {
+const Approve: React.FC<{vertical: boolean; u?: boolean}> = ({vertical, u}) => {
   const f = useCurrentFrame();
   const steps = ['Você envia', 'A equipe avalia', 'Canal no ar!'];
   return (
     <AbsoluteFill style={{background: BG, justifyContent: 'center', alignItems: 'center'}}>
       <div style={{display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: 'center', gap: vertical ? 30 : 40, marginTop: vertical ? -200 : -80}}>
         {steps.map((s, i) => {
-          const sp = spring({frame: f - 6 - i * 22, fps: FPS, config: {damping: 13}});
+          const sp = spring({frame: f - (u ? [6, 36, 100][i] : 6 + i * 22), fps: FPS, config: {damping: 13}});
           return (
             <React.Fragment key={s}>
               {i > 0 && <div style={{fontSize: 70, color: '#9a00ff', opacity: sp, transform: vertical ? 'rotate(90deg)' : undefined}}>➜</div>}
@@ -164,11 +181,12 @@ const Approve: React.FC<{vertical: boolean}> = ({vertical}) => {
   );
 };
 
-const Facts: React.FC<{s: Scene; vertical: boolean}> = ({s, vertical}) => {
+const Facts: React.FC<{s: Scene; vertical: boolean; times?: number[]}> = ({s, vertical, times}) => {
   const f = useCurrentFrame();
   const per = (s.dur * FPS) / s.facts!.length;
-  const i = Math.min(s.facts!.length - 1, Math.floor(f / per));
-  const lf = f - i * per;
+  const st = times ? times.map((t) => t * FPS) : s.facts!.map((_, k) => k * per);
+  let i = 0; st.forEach((t, k) => { if (f >= t - (times ? 6 : 0)) i = k; });
+  const lf = f - Math.max(0, st[i] - (times ? 6 : 0));
   const sp = spring({frame: lf, fps: FPS, config: {damping: 14}});
   const big = ['1 minuto', 'Conta de novo', '0,1 ponto', 'Todo domingo', 'Transparência'][i];
   return (
@@ -184,12 +202,12 @@ const Facts: React.FC<{s: Scene; vertical: boolean}> = ({s, vertical}) => {
   );
 };
 
-const Cta: React.FC<{vertical: boolean}> = ({vertical}) => {
+const Cta: React.FC<{vertical: boolean; u?: boolean}> = ({vertical, u}) => {
   const f = useCurrentFrame();
   const sp = spring({frame: f, fps: FPS, config: {damping: 12, stiffness: 120}});
-  const t1 = spring({frame: f - 20, fps: FPS, config: {damping: 16}});
-  const t2 = spring({frame: f - 40, fps: FPS, config: {damping: 16}});
-  const t3 = spring({frame: f - 60, fps: FPS, config: {damping: 16}});
+  const t1 = spring({frame: f - (u ? 10 : 20), fps: FPS, config: {damping: 16}});
+  const t2 = spring({frame: f - (u ? 48 : 40), fps: FPS, config: {damping: 16}});
+  const t3 = spring({frame: f - (u ? 117 : 60), fps: FPS, config: {damping: 16}});
   return (
     <AbsoluteFill style={{background: BG, justifyContent: 'center', alignItems: 'center', flexDirection: 'column', fontFamily, gap: 30}}>
       <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 42%, rgba(122,31,255,.45) 0%, rgba(0,0,0,0) 60%)'}} />
@@ -201,30 +219,35 @@ const Cta: React.FC<{vertical: boolean}> = ({vertical}) => {
   );
 };
 
-export const Convite: React.FC<{vertical: boolean; voz?: string}> = ({vertical, voz}) => {
+export const Convite: React.FC<{vertical: boolean; voz?: string; leg?: boolean; u?: boolean}> = ({vertical, voz, leg, u}) => {
   let acc = 0;
-  const D = durs(voz);
+  const P2 = plan2();
+  const D = u ? UDUR : leg ? P2.map((p) => p.dur) : durs(voz);
   return (
     <AbsoluteFill style={{background: BG}}>
-      <Audio src={staticFile(voz ? `music_convite_${voz}.m4a` : 'music_convite.m4a')} volume={voz ? 0.22 : 0.55} />
+      {u && <Audio src={staticFile('narr_user.wav')} />}
+      <Audio src={staticFile(u ? 'music_convite_u.m4a' : leg ? 'music_convite_l.m4a' : voz ? `music_convite_${voz}.m4a` : 'music_convite.m4a')} volume={u ? 0.16 : voz || leg ? 0.22 : 0.55} />
       {SCENES.map((s0, idx) => {
-        const s = {...s0, dur: D[idx]};
+        const s: Scene = {...s0, dur: D[idx], ...(u ? {caps: undefined, rt: true} : {})};
+        const it = P2[idx].items;
+        if (leg) { s.caps = s.kind === 'facts' || s.kind === 'cta' ? undefined : it.map((l) => ({at: Math.max(0, l.at - 0.15) / s.dur, text: l.text})); if (s.kind === 'facts') s.facts = it.map((l) => l.text); }
         const from = Math.round(acc * FPS); acc += s.dur;
         const d = Math.round(s.dur * FPS);
         return (
           <Sequence key={s.id} from={from} durationInFrames={d}>
-            {s.kind === 'intro' && <Intro vertical={vertical} />}
+            {s.kind === 'intro' && <Intro vertical={vertical} u={u} />}
             {(s.kind === 'rec' || s.kind === 'img') && (
               <AbsoluteFill style={{background: BG}}>
                 <Screen s={s} vertical={vertical} />
                 <Head step={s.step} title={s.title} badge={s.badge} vertical={vertical} />
               </AbsoluteFill>
             )}
-            {s.kind === 'approve' && <Approve vertical={vertical} />}
-            {s.kind === 'facts' && <Facts s={s} vertical={vertical} />}
-            {s.kind === 'cta' && <Cta vertical={vertical} />}
+            {s.kind === 'approve' && <Approve vertical={vertical} u={u} />}
+            {s.kind === 'facts' && <Facts s={s} vertical={vertical} times={u ? UFACTS : leg ? it.map((l) => l.at) : undefined} />}
+            {s.kind === 'cta' && <Cta vertical={vertical} u={u} />}
             {s.caps && <Caption caps={s.caps} dur={s.dur} vertical={vertical} />}
-            {voz && <Sequence from={Math.round(LEAD * FPS)}><Audio src={staticFile(`narr/${voz}${String(idx + 1).padStart(2, '0')}.mp3`)} /></Sequence>}
+            {leg && it.map((l) => <Sequence key={l.file} from={Math.round(l.at * FPS)}><Audio src={staticFile(`narr2/${l.file}.mp3`)} /></Sequence>)}
+            {voz && !leg && <Sequence from={Math.round(LEAD * FPS)}><Audio src={staticFile(`narr/${voz}${String(idx + 1).padStart(2, '0')}.mp3`)} /></Sequence>}
           </Sequence>
         );
       })}
