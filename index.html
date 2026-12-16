@@ -258,6 +258,10 @@ button.poster{border:0;padding:0;width:100%;cursor:pointer;color:inherit;text-al
 .mpr{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .mpr input{flex:1;accent-color:#9a00ff;min-width:0}
 .mp .x{color:var(--mute)}
+.mp.live .mpr,.mp.live #mpPv,.mp.live #mpNx{display:none}
+.mp.live{grid-template-columns:56px minmax(120px,1fr) auto auto}
+.lvt{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:5px;padding:1px 6px;vertical-align:1px}
+@media(max-width:900px){.mp.live{grid-template-columns:44px minmax(0,1fr) auto auto;padding-bottom:8px}}
 body.mpon #app{padding-bottom:84px}
 @media(min-width:901px){body.mpon .fab{bottom:104px}body.mpon .fbk{bottom:172px}body.mpon .chat{bottom:174px}}
 @media(max-width:900px){.mp{left:10px;right:10px;bottom:84px;border:1px solid var(--line);border-radius:16px;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;padding:8px 10px 14px}.mp img{width:44px;height:44px}.mpr{position:absolute;left:12px;right:12px;bottom:3px}.mpr span{display:none}.mpr input{height:8px}.mpb #mpPv{display:none}.mpb .pp{width:42px;height:42px}body.mpon .fab{bottom:162px}body.mpon .fbk{bottom:230px}body.mpon .chat{bottom:230px}body.mpon #app{padding-bottom:150px}}
@@ -785,7 +789,7 @@ function drawNav(cur) {
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura', music:'musica' };
 
 let heroTimer = null, hls = null;
-function cleanup() { clearInterval(heroTimer); audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
+function cleanup() { clearInterval(heroTimer); if (!radioOn()) audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
 
 /* rota atual: caminho do endereço (quiplus.com.br/music); aceita também o formato antigo com # */
 function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return interna(h) || 'inicio'; }
@@ -1123,7 +1127,7 @@ function marcaItems(m) {
   return sorted(DB.conteudos.filter(c => ids.has(c.id) || [c.selo, c.origem].some(v => v && ks.includes(norm(v).trim()))));
 }
 const marcaLive = m => { const ch = m.canalId && findCanal(m.canalId)[0]; return { nome: ch?.nome || 'Ao vivo', url: ch?.url || m.canalUrl || '' }; };
-const marcaRadio = m => { const ch = m.radioId && findCanal(m.radioId)[0]; return { nome: ch?.nome || 'Rádio', url: ch?.url || m.radioUrl || '' }; };
+const marcaRadio = m => { const ch = m.radioId && findCanal(m.radioId)[0]; return { ch, id: ch?.id || 'marca-' + m.id, nome: ch?.nome || 'Rádio', url: ch?.url || m.radioUrl || '' }; };
 const marcaCard = m => `<a class="mc" href="#marca-${esc(m.id)}" aria-label="${esc(m.nome)}" style="--mc:${esc(/^#[0-9a-f]{6}$/i.test(m.cor || '') ? m.cor : '#2b14ff')}">${m.capa ? `<img class="bg" src="${esc(imgU(m.capa))}" alt="" loading="lazy" decoding="async">` : ''}${m.logo ? `<span class="ml"><img src="${esc(imgU(m.logo))}" alt="" loading="lazy"></span>` : m.capa ? '' : `<span class="ml"><b>${esc(m.nome)}</b></span>`}${marcaLive(m).url ? '<span class="lvb">AO VIVO</span>' : ''}</a>`;
 function marcaRail() {
   const l = marcas(); if (!l.length) return '';
@@ -1142,19 +1146,16 @@ function viewMarca(id) {
   const tipos = Object.keys(TIPOS).filter(t => items.some(c => c.tipo === t));
   app.innerHTML = `<section class="mhero" style="--mc:${cor};${bgVars(m.banner || m.capa, m.bannerM)}"><div class="in">${m.logo ? `<img class="mlogo" src="${esc(imgU(m.logo))}" alt="${esc(m.nome)}">` : `<h1 class="mlogo t">${esc(m.nome)}</h1>`}${m.descricao ? `<p>${esc(m.descricao)}</p>` : ''}<div class="btns" style="justify-content:center">${lv.url ? '<button class="btn pri" id="mLv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Assistir ao vivo</button>' : ''}${rd.url ? '<button class="btn" id="mRd">Ouvir a rádio</button>' : ''}${items.length ? '<a class="btn" href="#mConts" id="mCt">Ver conteúdos</a>' : ''}</div></div></section>
   ${lv.url ? `<section class="band" id="mLive"><div class="rowh"><h2>Ao vivo</h2><span class="onair">NO AR</span></div><div class="player" id="tvp"><button class="mplay" id="mPl" aria-label="Assistir ao vivo">${m.capa || m.banner ? `<img src="${esc(imgU(m.capa || m.banner))}" alt="">` : ''}<i><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></i><span>${esc(lv.nome)}</span></button></div></section>` : ''}
-  ${rd.url ? `<section class="band" id="mRadio" style="${lv.url ? 'padding-top:0' : ''}"><div class="radio" style="display:grid;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="onair">AO VIVO</span><b class="disp" style="font-size:clamp(22px,3vw,30px)">${esc(rd.nome)}</b></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div><div class="btns" style="margin:0"><button class="btn red" id="radB">Ouvir rádio</button></div><audio id="rad" preload="none"></audio></div></section>` : ''}
+  ${rd.url ? `<section class="band" id="mRadio" style="${lv.url ? 'padding-top:0' : ''}"><div class="radio" style="display:grid;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="onair">AO VIVO</span><b class="disp" style="font-size:clamp(22px,3vw,30px)">${esc(rd.nome)}</b></div><div class="eq" data-req="${esc(rd.id)}">${'<i></i>'.repeat(18)}</div><div class="btns" style="margin:0"><button class="btn red" data-radb="${esc(rd.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button></div></div></section>` : ''}
   ${adSlot('aovivo')}<div id="mConts">${top10('Mais vistos em ' + m.nome, items)}${tipos.length > 1 ? tipos.map(t => rail(TIPOS[t].nome, items.filter(c => c.tipo === t))).join('') : ''}${items.length ? `<section class="band"><div class="rowh"><h2>${tipos.length > 1 ? 'Todos os conteúdos' : 'Conteúdos'}</h2></div><div class="grid">${items.map(poster).join('')}</div></section>` : ''}</div>`;
   const goLive = () => { const b = $('#tvp'); marcar('ao:' + (lv.id || m.id)); audIniciar(lv.id); preroll(b, () => mountTV(b, lv.url), true); };
   if ($('#mPl')) $('#mPl').onclick = goLive;
   if ($('#mLv')) $('#mLv').onclick = () => { $('#mLive').scrollIntoView({ behavior: 'smooth', block: 'center' }); if ($('#mPl')) goLive(); };
   if ($('#mCt')) $('#mCt').onclick = e => { e.preventDefault(); $('#mConts').scrollIntoView({ behavior: 'smooth' }); };
-  const a = $('#rad');
-  if (a) {
-    const b = $('#radB'); let ready = false;
-    b.onclick = async () => { try { if (a.paused) { if (!ready) { ready = true; await tocarRadio(a, rd.url); } else await a.play(); } else a.pause(); } catch { toast('Toque de novo em Ouvir rádio'); } };
-    a.onplay = () => { b.textContent = 'Pausar rádio'; $('#eq')?.classList.add('on'); };
-    a.onpause = () => { b.textContent = 'Ouvir rádio'; $('#eq')?.classList.remove('on'); };
-    if ($('#mRd')) $('#mRd').onclick = () => { $('#mRadio').scrollIntoView({ behavior: 'smooth', block: 'center' }); if (a.paused) b.click(); };
+  if (rd.url) {
+    const rch = { ...(rd.ch || {}), id: rd.id, nome: rd.nome, url: rd.url, logo: rd.ch?.logo || m.logo, capa: rd.ch?.capa || m.capa };
+    app.querySelector('[data-radb]').onclick = () => radioToggle(rch); radSync();
+    if ($('#mRd')) $('#mRd').onclick = () => { $('#mRadio').scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!radioOn(rch.id)) radioPlay(rch); };
   }
 }
 function viewFileira(id) {
@@ -1273,6 +1274,31 @@ function radioNow(key) {
   return `<div class="rnow" data-rnow="${esc(key)}">${it.map(ln).join('')}</div>`;
 }
 document.addEventListener('click', e => { const p = e.target.closest?.('.rbio p'); if (p) p.classList.toggle('all'); });
+/* a rádio toca no player fixo de baixo, o mesmo da música: continua tocando ao trocar de aba */
+const radioOn = id => !!MP.radio && (!id || MP.radio.id === id) && !MP.a.paused;
+function progAgora(id) { const k = gradeOf(id).length ? id : ''; const x = k && proximos(k, 1)[0]; return x?.agora ? x.titulo : ''; }
+function radBar() {
+  const r = MP.radio; if (!r) return;
+  const im = $('#mpC'); im.onerror = () => im.style.visibility = 'hidden'; im.style.visibility = r.img ? '' : 'hidden'; im.src = imgU(r.img) || '';
+  const pg = progAgora(r.id); $('#mpT').textContent = r.nome; $('#mpS').innerHTML = `<span class="lvt">AO VIVO</span>${pg ? ' · ' + esc(pg) : ''}`;
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.nome, artist: pg ? 'Ao vivo · ' + pg : 'Ao vivo', artwork: r.img && !String(r.img).startsWith('data:') ? [{ src: r.img, sizes: '512x512' }] : [] }); } catch {} }
+}
+function radSync() {
+  document.querySelectorAll('[data-radb]').forEach(b => { const on = radioOn(b.dataset.radb); b.querySelector('span').textContent = on ? 'Pausar rádio' : 'Ouvir rádio'; b.querySelector('svg').innerHTML = on ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>'; });
+  document.querySelectorAll('[data-req]').forEach(e => e.classList.toggle('on', radioOn(e.dataset.req)));
+}
+function radioPlay(ch, recarregar) {
+  if (!ch?.url) return;
+  if (MP.radio?.id === ch.id && !recarregar && MP.a.getAttribute('src') !== null) { MP.a.play().catch(() => {}); return; }
+  if (!$('#mpf').hidden) mpfClose();
+  MP.q = []; MP.i = -1; MP.ctx = null; mpMark();
+  MP.radio = { id: ch.id, nome: ch.nome || 'Rádio', url: ch.url, img: ch.logo || ch.capa || '' };
+  $('#mp').hidden = false; $('#mp').classList.add('live'); document.body.classList.add('mpon'); radBar();
+  clearInterval(radioPlay.t); radioPlay.t = setInterval(() => { if (MP.radio) radBar(); else clearInterval(radioPlay.t); }, 60000);
+  tocarRadio(MP.a, ch.url).catch(() => toast('Toque no play do player para ouvir'));
+}
+function radioToggle(ch) { if (radioOn(ch.id)) MP.a.pause(); else radioPlay(ch); }
+function radioSair() { MP.radio = null; MP.a._tok = null; if (MP.a._hls) { MP.a._hls.destroy(); MP.a._hls = null; } $('#mp').classList.remove('live'); clearInterval(radioPlay.t); }
 function rnowTick() {
   clearInterval(rnowTick.t);
   rnowTick.t = setInterval(() => { const l = document.querySelectorAll('[data-rnow]'); if (!l.length) return clearInterval(rnowTick.t); l.forEach(e => { const n = radioNow(e.dataset.rnow); if (n) e.outerHTML = n; }); }, 60000);
@@ -1346,7 +1372,7 @@ function viewLive(sub = 'tv') {
   const tabs = [['ao-vivo', 'TV', 'tv'], ['ao-vivo-estacoes', 'Estações', 'estacao'], ['ao-vivo-radio', 'Rádio', 'radio'], ['ao-vivo-especiais', 'Especiais', 'especial']];
   const head = `<div class="rowh"><h1 style="font-size:clamp(34px,5vw,54px)">Ao vivo</h1><span class="onair">NO AR</span></div><nav class="ltabs" aria-label="Ao vivo">${tabs.map(([h, t, k]) => `<a href="#${h}" class="${k === sub ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
   const list = canais(sub).filter(x => x.nome || x.url); const p = principal(sub);
-  let cur = list.find(x => x.id === sel[sub]) || p;
+  let cur = list.find(x => x.id === sel[sub]) || (sub === 'radio' && MP.radio && list.find(x => x.id === MP.radio.id)) || p;
   const gs = chGenres(list); sel.gen = sel.gen || {}; const g = gs.includes(sel.gen[sub]) ? sel.gen[sub] : '';
   const shown = g ? list.filter(x => String(x.genero || '').split(',').map(v => v.trim()).includes(g)) : list;
   const side = l => `${gs.length ? `<div class="gchips" role="group" aria-label="Filtrar por gênero"><button data-gen="" class="${g ? '' : 'on'}">Todos</button>${gs.map(v => `<button data-gen="${esc(v)}" class="${v === g ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>` : ''}<div class="chs">${l.map(x => `<button type="button" class="ch" data-ch="${esc(x.id)}" aria-pressed="${x.id === cur?.id}">${chLogo(x)}<span><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome)}</b><small>${[x.principal ? 'Principal' : '', x.genero].filter(Boolean).map(esc).join(' · ') || CHL[sub].Um}</small></span><span class="dot" aria-label="ao vivo"></span></button>${x.id === cur?.id && sel.more === x.id ? `<div class="chmore"><a class="btn sm" href="#canal-${esc(x.id)}">Saiba mais sobre o canal ›</a></div>` : ''}`).join('')}</div>${sub === 'estacao' ? '' : `<a class="btn sm" href="#enviar${sub === 'especial' ? '~especial' : ''}" style="margin-top:12px">${sub === 'especial' ? '+ Enviar uma live' : '+ Enviar seu canal'}</a>`}`;
@@ -1359,25 +1385,22 @@ function viewLive(sub = 'tv') {
     if (cur?.url) { marcar('ao:' + cur.id); audIniciar(cur.id); preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); if ($('#tvR')) $('#tvR').onclick = () => { if (hls) { hls.destroy(); hls = null; } mountTV($('#tvp'), cur.url); toast('Recarregando o canal…'); }; } else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
   } else {
     const rkey = cur && gradeOf(cur.id).length ? cur.id : cur?.principal && gradeOf('radio').length ? 'radio' : '';
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><button type="button" class="btn sm" id="radR" title="Se a rádio não tocar, recarregue">↻ Recarregar</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}${radioNow(rkey)}${rkey ? `<button class="btn sm" data-grade="${esc(rkey)}" style="justify-self:start">Ver programação completa</button>` : ''}${cur?.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(cur.descricao)}</p></div>` : ''}${cur ? contatosHTML(cur) : ''}${cur && !cur._novo ? `<a class="btn sm" href="#canal-${esc(cur.id)}" style="justify-self:start">Página da rádio ›</a>` : ''}</div><div class="ls"></div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub, cur?.id)}</section>`;
-    const a = $('#rad'); rnowTick();
-    if (a) {
-      const b = $('#radB');
-      b.onclick = async () => { try { if (a.paused) { if (!a.getAttribute('src') && !hls) await tocarRadio(a, cur.url); else await a.play(); } else a.pause(); } catch { toast('Toque de novo em Ouvir rádio'); } };
-      a.onplay = () => { marcar('ao:' + cur.id); audIniciar(cur.id); b.lastChild.textContent = 'Pausar rádio'; $('#eq')?.classList.add('on'); };
-      a.onpause = () => { audParar(); b.lastChild.textContent = 'Ouvir rádio'; $('#eq')?.classList.remove('on'); };
-      if ($('#radR')) $('#radR').onclick = () => { tocarRadio(a, cur.url).catch(() => {}); toast('Recarregando a rádio…'); };
-      $('#vol').oninput = e => a.volume = +e.target.value;
-      if (sel.autoplay) { sel.autoplay = false; tocarRadio(a, cur.url).catch(() => {}); }
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" data-req="${esc(cur?.id || '')}">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<div class="btns" style="margin-top:0"><button class="btn red" data-radb="${esc(cur.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><button type="button" class="btn sm" id="radR" title="Se a rádio não tocar, recarregue">↻ Recarregar</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value="${MP.a.volume}"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}${radioNow(rkey)}${rkey ? `<button class="btn sm" data-grade="${esc(rkey)}" style="justify-self:start">Ver programação completa</button>` : ''}${cur?.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(cur.descricao)}</p></div>` : ''}${cur ? contatosHTML(cur) : ''}${cur && !cur._novo ? `<a class="btn sm" href="#canal-${esc(cur.id)}" style="justify-self:start">Página da rádio ›</a>` : ''}</div><div class="ls"></div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub, cur?.id)}</section>`;
+    rnowTick();
+    if (cur?.url) {
+      app.querySelector('[data-radb]').onclick = () => radioToggle(cur); radSync();
+      if ($('#radR')) $('#radR').onclick = () => { radioPlay(cur, true); toast('Recarregando a rádio…'); };
+      $('#vol').oninput = e => MP.a.volume = +e.target.value;
+      if (sel.autoplay) { sel.autoplay = false; radioPlay(cur); }
     }
   }
   app.insertAdjacentHTML('beforeend', adSlot('aovivo'));
-  app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { if (b.dataset.chg === cur?.id) { ir('canal-' + cur.id); return; } sel[sub] = b.dataset.chg; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); pl?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { if (b.dataset.chg === cur?.id) { ir('canal-' + cur.id); return; } sel[sub] = b.dataset.chg; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('.radio.lp'); pl?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   const lfeat = featOf(list.map(x => ({ ...x, titulo: x.nome, _href: '#canal-' + x.id })));
   if (lfeat.length) { app.insertAdjacentHTML('afterbegin', featCard(lfeat)); mountFeat(lfeat); }
   app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
     const id = b.dataset.ch;
-    if (id !== cur?.id) { sel[sub] = id; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); if (pl && (pl.getBoundingClientRect().top < 0 || pl.getBoundingClientRect().bottom > innerHeight)) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (id !== cur?.id) { sel[sub] = id; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('.radio.lp'); if (pl && (pl.getBoundingClientRect().top < 0 || pl.getBoundingClientRect().bottom > innerHeight)) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (sel.more === id) return;
     sel.more = id; b.insertAdjacentHTML('afterend', `<div class="chmore"><a class="btn sm" href="#canal-${esc(id)}">Saiba mais sobre o canal ›</a>${sub === 'tv' || sub === 'radio' ? `<a class="btn sm" href="#graficos~${esc(id)}">📊 Gráficos</a>` : ''}</div>`);
   });
@@ -1399,15 +1422,15 @@ function viewCanal(id) {
   $('#goLive').onclick = () => {
     const st = $('#stage2');
     if (!x.url) { st.innerHTML = '<div class="note">O link deste canal ainda não foi cadastrado.</div>'; return; }
-    marcar('ao:' + x.id); audIniciar(x.id);
+    if (t !== 'radio') { marcar('ao:' + x.id); audIniciar(x.id); }
     if (t !== 'radio') { st.innerHTML = '<div class="player" id="tvp"></div>'; preroll($('#tvp'), () => mountTV($('#tvp'), x.url), true); }
     else {
-      st.innerHTML = `<div class="radio" style="display:grid;gap:14px"><div class="eq on" id="eq">${'<i></i>'.repeat(18)}</div><audio id="rad" controls style="width:100%"></audio>${radioNow(gradeOf(x.id).length ? x.id : x.principal && gradeOf(t).length ? t : '')}${x.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(x.descricao)}</p></div>` : ''}</div>`;
-      const a = $('#rad'); rnowTick();
-      tocarRadio(a, x.url).catch(() => toast('Toque no play para ouvir')); a.onpause = () => { audParar(); $('#eq')?.classList.remove('on'); }; a.onplay = () => { audIniciar(x.id); $('#eq')?.classList.add('on'); };
+      palco(); radioPlay(x);
     }
     st.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
+  const palco = () => { $('#stage2').innerHTML = `<div class="radio" style="display:grid;gap:14px"><div class="eq" data-req="${esc(x.id)}">${'<i></i>'.repeat(18)}</div><div class="btns" style="margin:0"><button class="btn red" data-radb="${esc(x.id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button></div>${radioNow(gradeOf(x.id).length ? x.id : x.principal && gradeOf(t).length ? t : '')}${x.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(x.descricao)}</p></div>` : ''}</div>`; $('#stage2 [data-radb]').onclick = () => radioToggle(x); rnowTick(); radSync(); };
+  if (t === 'radio' && MP.radio?.id === x.id) palco();
 }
 async function saveEnvio(obj) {
   if (DEMO) { let l = []; try { l = JSON.parse(localStorage.getItem(LS + '-envios')) || []; } catch {} l.push(obj); localStorage.setItem(LS + '-envios', JSON.stringify(l)); return; }
@@ -1452,6 +1475,7 @@ async function mountStation(box, list) {
   box.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?${new URLSearchParams({ list, index: idx, autoplay: 1, loop: 1, rel: 0, playsinline: 1 })}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 }
 function mountTV(box, url) {
+  if (radioOn()) MP.a.pause();
   url = srcFromEmbed(url);
   const pl = String(url).match(/[?&]list=([\w-]+)/);
   if (pl && /youtu/.test(url) && !/[?&]v=/.test(url)) return mountStation(box, pl[1]);
@@ -1514,7 +1538,7 @@ document.addEventListener('click', ev => {
   if (d) baixar(srcFromEmbed(t.e.link), fileName(t.c, t.e)); else compartilhar(t.e.titulo || t.c.titulo, '#c-' + t.c.id, `Ouça "${t.e.titulo || t.c.titulo}"${t.c.artista ? ' de ' + t.c.artista : ''} no ${DB.config.nome || 'QuiPlus'}`);
 }, true);
 function mpLoad() {
-  const { e, c } = MP.q[MP.i]; marcar('r:' + c.id); MP.a.src = srcFromEmbed(e.link); MP.a.play().catch(() => {});
+  const { e, c } = MP.q[MP.i]; if (MP.radio) { radioSair(); audParar(); } marcar('r:' + c.id); MP.a.src = srcFromEmbed(e.link); MP.a.play().catch(() => {});
   $('#mp').hidden = false; document.body.classList.add('mpon');
   const im = $('#mpC'); im.style.visibility = c.capa ? '' : 'hidden'; im.onerror = () => im.style.visibility = 'hidden'; im.src = imgU(c.capa) || ''; $('#mpT').textContent = e.titulo || c.titulo; $('#mpS').textContent = c.artista || c.titulo;
   $('#mpPv').disabled = MP.i <= 0; $('#mpNx').disabled = MP.i >= MP.q.length - 1;
@@ -1543,10 +1567,10 @@ function mpInit() {
   const icon = () => { pp.innerHTML = a.paused ? '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; pp.setAttribute('aria-label', a.paused ? 'Tocar' : 'Pausar'); };
   const icon2 = () => { const f = $('#mfPP'); f.innerHTML = pp.innerHTML; f.setAttribute('aria-label', pp.getAttribute('aria-label')); };
   a.onplay = a.onpause = () => { icon(); icon2(); };
-  a.ontimeupdate = () => { if (!a.duration) return; $('#mpA').textContent = $('#mfA').textContent = fmtT(a.currentTime); const v = Math.round(a.currentTime / a.duration * 1000); if (!MP.drag) $('#mpR').value = v; if (!MP.drag2) $('#mfR').value = v; };
-  a.onloadedmetadata = () => { $('#mpD').textContent = $('#mfD').textContent = fmtT(a.duration); };
-  a.onended = () => { if (MP.i < MP.q.length - 1) mpStep(1); };
-  a.onerror = () => { if (a.src) toast('Não foi possível tocar esta faixa'); };
+  a.ontimeupdate = () => { if (MP.radio || !isFinite(a.duration) || !a.duration) return; $('#mpA').textContent = $('#mfA').textContent = fmtT(a.currentTime); const v = Math.round(a.currentTime / a.duration * 1000); if (!MP.drag) $('#mpR').value = v; if (!MP.drag2) $('#mfR').value = v; };
+  a.onloadedmetadata = () => { if (MP.radio || !isFinite(a.duration)) return; $('#mpD').textContent = $('#mfD').textContent = fmtT(a.duration); };
+  a.onended = () => { if (!MP.radio && MP.i < MP.q.length - 1) mpStep(1); };
+  a.onerror = () => { if (a.src && !MP.radio) toast('Não foi possível tocar esta faixa'); };
   pp.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
   $('#mpPv').onclick = () => { if (a.currentTime > 4) a.currentTime = 0; else mpStep(-1); };
   $('#mpNx').onclick = () => mpStep(1);
@@ -1559,11 +1583,13 @@ function mpInit() {
   $('#mfQ').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { MP.i = +b.dataset.q; mpLoad(); } };
   $('#mpf').addEventListener('click', e => { if (e.target.closest('a[href]')) mpfClose(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mpf').hidden) mpfClose(); });
-  $('#mp').addEventListener('click', e => { if (!e.target.closest('button,input')) mpfOpen(); });
-  $('#mpX').onclick = () => { a.pause(); a.removeAttribute('src'); a.load(); $('#mp').hidden = true; document.body.classList.remove('mpon'); MP.i = -1; mpMark(); };
+  $('#mp').addEventListener('click', e => { if (e.target.closest('button,input')) return; if (MP.radio) { if (!MP.radio.id.startsWith('marca-')) ir('canal-' + MP.radio.id); } else mpfOpen(); });
+  $('#mpX').onclick = () => { const rr = !!MP.radio; if (rr) { radioSair(); audParar(); } a.pause(); if (rr) radSync(); a.removeAttribute('src'); a.load(); $('#mp').hidden = true; document.body.classList.remove('mpon'); MP.i = -1; mpMark(); };
   if ('mediaSession' in navigator) { const ms = navigator.mediaSession; try { ms.setActionHandler('play', () => a.play()); ms.setActionHandler('pause', () => a.pause()); ms.setActionHandler('previoustrack', () => mpStep(-1)); ms.setActionHandler('nexttrack', () => mpStep(1)); } catch {} }
 }
 mpInit();
+MP.a.addEventListener('play', () => { if (MP.radio) { marcar('ao:' + MP.radio.id); audIniciar(MP.radio.id); } radSync(); });
+MP.a.addEventListener('pause', () => { if (MP.radio) audParar(); radSync(); });
 function viewItem(id) {
   const c = DB.conteudos.find(x => x.id === id) || (FB?.user || window.__adm ? DB.all.find(x => x.id === id && !liberado(x)) : null);
   if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
@@ -2088,14 +2114,14 @@ function streamAlts(u) {
 const STREAM_OK = {};
 /* toca a rádio no <audio>: se o link não responder, tenta sozinho os outros endereços do servidor */
 function tocarRadio(a, url, falhou) {
-  if (hls) { hls.destroy(); hls = null; }
+  if (a._hls) { a._hls.destroy(); a._hls = null; }
   url = normStream(url);
-  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(url); hls.attachMedia(a); return a.play().catch(e => { if (e?.name === 'NotAllowedError') throw e; }); }
+  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a._tok = null; a.removeAttribute('src'); a._hls = new Hls(); a._hls.loadSource(url); a._hls.attachMedia(a); return a.play().catch(e => { if (e?.name === 'NotAllowedError') throw e; }); }
   const alts = streamAlts(url); if (STREAM_OK[url]) alts.unshift(STREAM_OK[url]);
   const tok = {}; a._tok = tok; let i = 0, t = 0;
   const arm = () => { clearTimeout(t); t = setTimeout(() => { if (a._tok === tok && !a.paused && a.readyState === 0) prox(); }, i ? 7000 : 12000); };
   const prox = () => { if (a._tok !== tok) return; clearTimeout(t); if (++i >= alts.length) { a._tok = null; falhou ? falhou() : toast('Não foi possível tocar a rádio agora. Ela pode estar fora do ar.'); return; } a.src = alts[i]; a.play().catch(() => {}); arm(); };
-  a.onerror = () => { if (a._tok === tok) prox(); };
+  a.addEventListener('error', () => { if (a._tok === tok) prox(); });
   a.addEventListener('playing', () => { if (a._tok === tok) { clearTimeout(t); STREAM_OK[url] = alts[i]; } });
   a.src = alts[0]; arm();
   return a.play().catch(e => { if (e?.name === 'NotAllowedError') { clearTimeout(t); throw e; } });
