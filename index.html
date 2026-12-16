@@ -1434,7 +1434,9 @@ function viewCanal(id) {
 }
 async function saveEnvio(obj) {
   if (DEMO) { let l = []; try { l = JSON.parse(localStorage.getItem(LS + '-envios')) || []; } catch {} l.push(obj); localStorage.setItem(LS + '-envios', JSON.stringify(l)); return; }
-  const { id, ...data } = obj; await FB.fs.setDoc(FB.fs.doc(FB.db, 'envios', id), data);
+  const { id, ...data } = obj;
+  try { await FB.fs.setDoc(FB.fs.doc(FB.db, 'envios', id), data); }
+  catch (e) { if (e?.code !== 'permission-denied') throw e; const { logo, cidade, uf, regiao, ...sem } = data; if (cidade) sem.descricao = `${sem.descricao || ''}\n\nLocal: ${cidade} - ${uf} · ${regiao}`.trim().slice(0, 3000); await FB.fs.setDoc(FB.fs.doc(FB.db, 'envios', id), sem); console.warn('envio salvo sem logo/local: liberar os campos logo, cidade, uf e regiao nas regras'); }
 }
 function viewEnviar(t0) {
   const x = { id: uid(), nome: '', url: '', capa: '', banner: '', genero: '', descricao: '' }; let tipo = CHL[t0] ? t0 : 'tv';
@@ -1454,9 +1456,15 @@ function viewEnviar(t0) {
       ev.preventDefault(); readChFields(x); const email = $('#sE').value.trim();
       if ($('#sHp').value) return;
       if (!x.nome || !/^https?:\/\//i.test(x.url)) { $('#sMsg').textContent = 'Preencha o nome e um link que comece com https://'; return; }
-      const b = $('#sB'); b.disabled = true; b.textContent = 'Enviando…';
+      if (tipo !== 'especial' && (!x.cidade || !/^[A-Z]{2}$/.test(x.uf || '') || !x.regiao)) { $('#sMsg').textContent = 'Preencha a cidade, o estado (UF) e a região da emissora. São obrigatórios.'; return; }
+      if (!x.logo && tipo !== 'especial') { $('#sMsg').textContent = 'Envie a logo quadrada da emissora. Ela é obrigatória.'; $('#kL')?.focus(); return; }
+      if (/^http:\/\//i.test(x.url)) { $('#sMsg').textContent = 'O link precisa começar com https:// (com "s"). Links http:// não abrem em sites seguros.'; return; }
+      const b = $('#sB'); b.disabled = true;
+      if (tipo === 'tv' && /\.m3u8(\?|$)/i.test(x.url)) { b.textContent = 'Testando o link…'; if (!(await acharStream(x.url))) { b.disabled = false; b.textContent = 'Enviar ' + CHL[tipo].curto; $('#sMsg').textContent = 'O link do canal não abriu no teste. Confira se o link está certo e se o canal está no ar agora.'; return; } }
+      if (tipo === 'radio') { b.textContent = 'Testando o som…'; const ok = await conferirRadio(x, t => $('#sMsg').textContent = t); if (!ok) { b.disabled = false; b.textContent = 'Enviar ' + CHL[tipo].curto; $('#sMsg').textContent = 'O link da rádio não tocou no teste. Confira se é o link direto da transmissão (stream) e se a rádio está no ar agora.'; return; } }
+      b.textContent = 'Enviando…';
       try {
-        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: getG().slice(0, 80), criado: Date.now() });
+        await saveEnvio({ id: x.id, tipo, nome: x.nome.slice(0, 120), email: email.slice(0, 200), url: x.url.slice(0, 1000), genero: x.genero.slice(0, 120), descricao: x.descricao.slice(0, 3000), capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', logo: x.logo || '', cidade: (x.cidade || '').slice(0, 60), uf: (x.uf || '').slice(0, 2), regiao: (x.regiao || '').slice(0, 60), grade: getG().slice(0, 80), criado: Date.now() });
         app.innerHTML = `<section class="band"><div class="empty" style="max-width:640px;margin:30px auto"><h2 style="font-size:32px;margin-bottom:10px">Recebemos seu envio!</h2><p>Obrigado! A nossa equipe vai avaliar e, se precisar, entra em contato pelo e-mail ${esc(email)}.</p><p><a class="btn" href="#ao-vivo">Voltar ao Ao vivo</a></p></div></section>`;
       } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Enviar'; $('#sMsg').textContent = 'Não foi possível enviar. Tente imagens menores ou tente de novo.'; }
     };
@@ -2070,13 +2078,13 @@ function gradeEditor(el, G, full) {
 }
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
   <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' || tipo === 'tv' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt" data-tv="${tipo === 'tv' ? 1 : 0}">${tipo === 'radio' ? 'Testar o som' : 'Testar o link'}</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se ${tipo === 'radio' ? 'tocar' : 'abrir'} aqui, funciona para todo mundo.</small></div>` : ''}
-  ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>de onde é a emissora</small><input type="text" id="kCid" maxlength="60" value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF)<input type="text" id="kUf" maxlength="2" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>opcional, ex.: Sertão Central</small><input type="text" id="kRg" maxlength="60" value="${esc(x.regiao || '')}"></label>
+  ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>obrigatória, de onde é a emissora</small><input type="text" id="kCid" maxlength="60" required value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF) <small>obrigatório</small><input type="text" id="kUf" maxlength="2" minlength="2" required pattern="[A-Za-z]{2}" title="Sigla do estado, ex.: CE" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>obrigatória, ex.: Sertão Central (usada nos gráficos de audiência)</small><input type="text" id="kRg" maxlength="60" required value="${esc(x.regiao || '')}"></label>
   ${pub ? '' : `<fieldset class="ctf"><legend>Formas de contato da emissora <small>opcional, aparecem para o público na página da ${tipo === 'radio' ? 'rádio' : 'TV'}</small></legend><div class="f2"><label>WhatsApp <small>com DDD</small><input type="tel" id="kWa" maxlength="20" value="${esc(x.whatsapp || '')}" placeholder="(88) 99999-9999"></label><label>E-mail<input type="email" id="kEm" maxlength="120" value="${esc(x.emailPub || '')}" placeholder="contato@emissora.com.br"></label></div><div class="f2"><label>Site<input type="text" id="kSt" maxlength="200" value="${esc(x.site || '')}" placeholder="https://"></label><label>Instagram<input type="text" id="kIg" maxlength="60" value="${esc(x.instagram || '')}" placeholder="@emissora"></label></div></fieldset>`}` : ''}
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
   <div class="f2"><div class="coverbox"><div class="prev" id="kCp" style="${x.capa ? `background-image:url('${esc(x.capa)}')` : ''}">${x.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:150px">Capa<input type="file" accept="image/*" id="kC"></label></div>
   <div class="coverbox"><div class="prev wide" id="kBp" style="${x.banner ? `background-image:url('${esc(x.banner)}')` : ''}">${x.banner ? '' : 'Banner 16:9'}</div><label style="flex:1;min-width:150px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9)</small><input type="file" accept="image/*" id="kB"></label></div>
   <div class="coverbox"><div class="prev tall" id="kMp" style="${x.bannerM ? `background-image:url('${esc(x.bannerM)}')` : ''}">${x.bannerM ? '' : 'Banner 9:16'}</div><label style="flex:1;min-width:150px">Banner para celular <small>em pé, 1080×1920 (9:16)</small><input type="file" accept="image/*" id="kM"></label></div>
-  ${pub ? '' : `<div class="coverbox"><div class="prev" id="kLp" style="width:80px;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center;${x.logo ? `background-image:url('${esc(imgU(x.logo))}')` : ''}">${x.logo ? '' : 'Logo'}</div><label style="flex:1;min-width:150px">Logo <small>opcional</small><input type="file" accept="image/*" id="kL"></label></div>`}</div>`;
+  ${tipo === 'estacao' && pub ? '' : `<div class="coverbox"><div class="prev" id="kLp" style="width:80px;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center;${x.logo ? `background-image:url('${esc(imgU(x.logo))}')` : ''}">${x.logo ? '' : 'Logo<br>1:1'}</div><label style="flex:1;min-width:150px">Logo ${pub && tipo !== 'especial' ? '<small><b>obrigatória</b>, quadrada (1:1), ex.: 1000×1000</small>' : '<small>quadrada (1:1)</small>'}<input type="file" accept="image/*" id="kL"></label></div>`}</div>`;
 function bindChImages(x) {
   bindRadioUrl();
   const hook = (inp, prev, key, w, h, type) => $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; x[key] = await readImage(f, w, h, type); const pv = $(prev); pv.style.backgroundImage = `url('${x[key]}')`; pv.textContent = ''; };
@@ -2104,6 +2112,28 @@ function testarSom(url, msg, tv) {
     a.src = u; a.play().catch(() => {});
   };
   tenta();
+}
+/* acha, entre o link e os endereços parecidos do mesmo servidor, o primeiro que toca de verdade (ou null) */
+function acharStream(url) {
+  url = normStream(url); if (!/^https:\/\//i.test(url)) return Promise.resolve(null);
+  const alts = streamAlts(url);
+  const um = u => new Promise(res => {
+    const a = new Audio(); a.muted = true; a.preload = 'auto'; let fim = false, h = null;
+    const ok = v => { if (fim) return; fim = true; clearTimeout(t); try { h?.destroy(); a.pause(); a.removeAttribute('src'); a.load(); } catch {} res(v); };
+    const t = setTimeout(() => ok(false), u === url ? 10000 : 6000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
+    if (/\.m3u8(\?|$)/i.test(u) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
+    a.src = u; a.play().catch(() => {});
+  });
+  return (async () => { for (const u of alts) if (await um(u)) return u; return null; })();
+}
+/* antes de salvar uma rádio: testa o som e grava o endereço que funciona */
+async function conferirRadio(x, avisar) {
+  if (!x.url) return true;
+  avisar('Testando o som da rádio antes de salvar…');
+  const u = await acharStream(x.url);
+  if (u && u !== x.url) { x.url = u; if ($('#kU')) $('#kU').value = u; avisar('O link não tocava assim; troquei pelo endereço que funciona.'); return true; }
+  if (u) return true;
+  return false;
 }
 /* outros endereços comuns do mesmo servidor de rádio (Shoutcast/Icecast), tentados quando o link cadastrado não toca */
 function streamAlts(u) {
@@ -2149,7 +2179,11 @@ function admCanais() {
     bindChImages(x);
     const KG = structuredClone(x.grade || []); const getG = $('#kGr') ? gradeEditor($('#kGr'), KG, true) : () => [];
     $('#kx').onclick = draw;
-    $('#kf').onsubmit = async ev => { ev.preventDefault(); readChFields(x); x.destaque = $('#kH').checked; x.grade = getG(); if ($('#kAte')) { const v = $('#kAte').value; if (v) x.ate = new Date(v).getTime(); else delete x.ate; x.arquivar = $('#kArq').checked; if (x.ate > Date.now()) delete x.arquivado; } if (!x.nome) return toast('Preencha o nome'); x.tipo = t; try { await putCanal(x); toast('Salvo'); draw(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
+    $('#kf').onsubmit = async ev => { ev.preventDefault(); readChFields(x); x.destaque = $('#kH').checked; x.grade = getG(); if ($('#kAte')) { const v = $('#kAte').value; if (v) x.ate = new Date(v).getTime(); else delete x.ate; x.arquivar = $('#kArq').checked; if (x.ate > Date.now()) delete x.arquivado; } if (!x.nome) return toast('Preencha o nome'); x.tipo = t;
+      if ((t === 'tv' || t === 'radio') && (!x.cidade || !/^[A-Z]{2}$/.test(x.uf || '') || !x.regiao)) return toast('Preencha cidade, estado (UF) e região: são obrigatórios');
+      if (t === 'radio' && x.url && x._semSom !== x.url) { const sb = $('#kf [type=submit]'); if (sb) sb.disabled = true; const ok = await conferirRadio(x, toast); if (sb) sb.disabled = false; if (!ok) { x._semSom = x.url; if ($('#kUm')) $('#kUm').innerHTML = '<span style="color:#ff8080">O link não tocou no teste. Confira com a emissora. Se a rádio só estiver fora do ar agora, clique em Salvar de novo para salvar assim mesmo.</span>'; toast('O link da rádio não tocou. Nada foi salvo ainda.'); return; } }
+      delete x._semSom;
+      try { await putCanal(x); toast('Salvo'); draw(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
     scrollTo(0, 0);
   };
   draw();
@@ -2166,7 +2200,7 @@ async function admEnvios() {
   const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando envios…</p>';
   let list = []; try { list = (await loadEnvios()).sort((a, b) => (b.criado || 0) - (a.criado || 0)); } catch (e) { console.error(e); ab.innerHTML = '<div class="empty">Não foi possível carregar os envios.</div>'; return; }
   ab.innerHTML = `<p style="color:var(--mute)">Canais, rádios e lives especiais enviados pelo público na aba "Enviar canal". Aprovar coloca na plataforma; recusar apaga o envio.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:52px minmax(0,1fr)">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(x.nome)}</b> <span class="tag">${(CHL[x.tipo] || CHL.tv).Um}</span><div class="meta" style="margin:4px 0">${esc(x.genero || '')} · enviado em ${esc(new Date(x.criado || 0).toLocaleDateString('pt-BR'))}</div><div style="font-size:14px">Contato: <b>${esc(x.email)}</b><br>Link: <span style="overflow-wrap:anywhere">${esc(x.url)}</span></div>${x.descricao ? `<p style="color:#ddd;font-size:14px;margin:6px 0 0;white-space:pre-line">${esc(x.descricao)}</p>` : ''}${x.grade?.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">Programação enviada (${x.grade.length} horários)</summary><div style="font-size:13px;color:#ddd;margin-top:4px">${x.grade.map(g => `${esc(g.inicio)}${g.fim ? '–' + esc(g.fim) : ''} · <b>${esc(g.titulo)}</b> · ${(g.dias || []).map(d => DIAS[d]).join(', ')}`).join('<br>')}</div></details>` : ''}<div class="btns" style="margin-top:10px"><button class="btn red sm" data-ok="${esc(x.id)}">Aprovar e publicar</button><button class="btn sm" data-no="${esc(x.id)}">Recusar</button></div></div></div>`).join('') || '<div class="empty">Nenhum envio por enquanto.</div>'}</div>`;
-  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, logo: '', capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: Array.isArray(x.grade) ? x.grade : [], genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
+  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: Array.isArray(x.grade) ? x.grade : [], logo: x.logo || '', cidade: x.cidade || '', uf: x.uf || '', regiao: x.regiao || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
   ab.querySelectorAll('[data-no]').forEach(b => b.onclick = () => confirmBox('Recusar e apagar este envio?', async () => { await delEnvio(b.dataset.no, list); toast('Envio recusado'); admEnvios(); }));
 }
 
