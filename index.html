@@ -196,6 +196,16 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .ch{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left;width:100%}
 .ch{cursor:pointer;font:inherit;color:inherit}.ch .now{font-size:11px;font-weight:700;color:var(--red);margin-left:6px}
 .chmore{display:flex;justify-content:flex-end;margin:-2px 0 4px}
+.chsel{outline:3px solid var(--acc);outline-offset:2px}
+.chhint{position:absolute;left:6px;right:6px;bottom:30px;font-size:11px;font-weight:700;background:#000c;color:#fff;border-radius:8px;padding:4px 6px;text-align:center}
+.rnow{display:grid;gap:6px}
+.rn{display:grid;grid-template-columns:110px 92px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#0000003a}
+.rn .l{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.rn.on .l{color:var(--red)}.rn .h{font-size:13px;color:var(--mute)}.rn small{grid-column:3;color:var(--mute)}
+@media(max-width:640px){.rn{grid-template-columns:96px minmax(0,1fr)}.rn .h{display:none}.rn small{grid-column:2}}
+.rbio small,.ctts small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.rbio p{margin:0;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.rbio p.all{display:block}
+.ctts{margin-top:12px}.ctts div{display:flex;flex-wrap:wrap;gap:8px}
+.ctf{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0}.ctf legend{font-weight:700;padding:0 6px}
 .ch .lg{width:52px;height:52px;border-radius:10px;background:#2a2a2a center/contain no-repeat;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:20px}
 .ch b{display:block}.ch small{color:var(--mute)}
 .ch .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
@@ -316,7 +326,7 @@ body.mpon #app{padding-bottom:84px}
 .phead .plc{width:clamp(150px,22vw,230px)}
 .ep .du{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .ep.on .n{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
-.sqr .poster.sq,.sqg .poster.sq,.det .poster.sq{aspect-ratio:1}
+.poster.sq,.sqr .poster.sq,.sqg .poster.sq,.det .poster.sq{aspect-ratio:1}
 .grid.sqg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .rail.top10{grid-auto-columns:clamp(200px,24vw,290px)}
 .t10{position:relative;display:grid;grid-template-columns:42% 58%;align-items:end}
@@ -325,7 +335,7 @@ body.mpon #app{padding-bottom:84px}
 .t10 .poster{z-index:1;box-shadow:-6px 0 18px #0009}
 .rail.arts{grid-auto-columns:clamp(120px,13vw,160px)}
 .art{display:grid;justify-items:center;gap:8px;text-decoration:none;color:var(--ink);position:relative}
-.art .av{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;border:2px solid #ffffff22}
+.art .av{width:100%;height:auto;aspect-ratio:1;align-self:start;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;border:2px solid #ffffff22}
 .art .av img{width:100%;height:100%;object-fit:cover}.art .av b{font-size:48px;font-family:Poppins}
 .art .an{font-weight:700;text-align:center;font-size:14px;line-height:1.2}
 .art.t10a .num{position:absolute;left:-6px;bottom:22px;z-index:1;font-family:Poppins;font-weight:900;font-size:64px;line-height:1;color:#0b0714;-webkit-text-stroke:2px #a58bff}
@@ -1141,10 +1151,9 @@ function viewMarca(id) {
   const a = $('#rad');
   if (a) {
     const b = $('#radB'); let ready = false;
-    const load = () => { if (ready) return; ready = true; if (/\.m3u8(\?|$)/i.test(rd.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(rd.url); hls.attachMedia(a); } else a.src = rd.url; };
-    b.onclick = async () => { load(); try { if (a.paused) await a.play(); else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
-    a.onplay = () => { b.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
-    a.onpause = () => { b.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
+    b.onclick = async () => { try { if (a.paused) { if (!ready) { ready = true; await tocarRadio(a, rd.url); } else await a.play(); } else a.pause(); } catch { toast('Toque de novo em Ouvir rádio'); } };
+    a.onplay = () => { b.textContent = 'Pausar rádio'; $('#eq')?.classList.add('on'); };
+    a.onpause = () => { b.textContent = 'Ouvir rádio'; $('#eq')?.classList.remove('on'); };
     if ($('#mRd')) $('#mRd').onclick = () => { $('#mRadio').scrollIntoView({ behavior: 'smooth', block: 'center' }); if (a.paused) b.click(); };
   }
 }
@@ -1244,6 +1253,39 @@ function schedBlock(canal) {
   const lab = (x, i) => x.agora ? 'AGORA' : (i === 0 || (i === 1 && ps[0].agora)) ? 'A SEGUIR' : (x.k === 0 ? 'DEPOIS' : DIAS[x.dia].toUpperCase());
   return `<div class="sched">${ps.map((x, i) => slotHTML(x, lab(x, i))).join('')}<button class="btn sm" data-grade="${canal}" style="justify-self:start">Ver programação completa</button></div>`;
 }
+/* contatos públicos da emissora */
+function contatosHTML(x) {
+  const l = [], wa = String(x.whatsapp || '').replace(/\D/g, ''), ig = String(x.instagram || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  if (wa.length >= 10) l.push(`<a class="btn sm" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.emailPub || '')) l.push(`<a class="btn sm" href="mailto:${esc(x.emailPub)}">✉️ E-mail</a>`);
+  if (x.site) { const u = /^https?:\/\//i.test(x.site) ? x.site : 'https://' + x.site; if (/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u)) l.push(`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">🌐 Site</a>`); }
+  if (/^[\w.]{1,40}$/.test(ig)) l.push(`<a class="btn sm" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">📷 Instagram</a>`);
+  return l.length ? `<div class="ctts"><small>Fale com a emissora</small><div>${l.join('')}</div></div>` : '';
+}
+/* no player da rádio: o programa de agora, o a seguir e o em sequência */
+function radioNow(key) {
+  if (!key || !gradeOf(key).length) return '';
+  const ps = proximos(key, 3), it = [];
+  if (ps[0]?.agora) it.push(['AGORA', ps.shift()]); else it.push(['AGORA', null]);
+  if (ps[0]) it.push(['A SEGUIR', ps.shift()]);
+  if (ps[0]) it.push(['EM SEQUÊNCIA', ps.shift()]);
+  const ln = ([l, x]) => `<div class="rn ${l === 'AGORA' ? 'on' : ''}"><span class="l">${l}</span><span class="h">${x ? esc(x.inicio) + (x.fim ? '–' + esc(x.fim) : '') : ''}</span><b>${x ? esc(x.titulo) : 'Programação musical'}</b>${x && x.k > 0 && l !== 'AGORA' ? `<small>${DIAS_L[x.dia]}</small>` : ''}</div>`;
+  return `<div class="rnow" data-rnow="${esc(key)}">${it.map(ln).join('')}</div>`;
+}
+document.addEventListener('click', e => { const p = e.target.closest?.('.rbio p'); if (p) p.classList.toggle('all'); });
+function rnowTick() {
+  clearInterval(rnowTick.t);
+  rnowTick.t = setInterval(() => { const l = document.querySelectorAll('[data-rnow]'); if (!l.length) return clearInterval(rnowTick.t); l.forEach(e => { const n = radioNow(e.dataset.rnow); if (n) e.outerHTML = n; }); }, 60000);
+}
+/* programação da semana com um botão por dia (página da emissora) */
+function gradeSemana(el, canal) {
+  if (!el) return; let d = new Date().getDay();
+  const ord = [1, 2, 3, 4, 5, 6, 0];
+  const noAr = x => { const n = new Date(); if (n.getDay() !== d) return false; const mm = n.getHours() * 60 + n.getMinutes(); const i = toMin(x.inicio), f = toMin(x.fim) || 1440; return i <= mm && mm < (f <= i ? f + 1440 : f); };
+  const draw = () => { const its = gradeDia(canal, d); el.innerHTML = `<div class="gtab" role="tablist">${ord.map(k => `<button type="button" role="tab" data-d="${k}" aria-selected="${k === d}" class="${k === d ? 'on' : ''}">${DIAS_L[k]}${k === new Date().getDay() ? ' <small>(hoje)</small>' : ''}</button>`).join('')}</div><div class="sched">${its.map(x => slotHTML({ ...x, agora: noAr(x) }, noAr(x) ? 'AGORA' : '')).join('') || '<p style="color:var(--mute);margin:0">Sem programação cadastrada para este dia.</p>'}</div>`; };
+  el.onclick = e => { const b = e.target.closest('[data-d]'); if (b) { d = +b.dataset.d; draw(); } };
+  draw();
+}
 function gradeModal(canal) {
   const nome = (canal === 'tv' || canal === 'radio' ? principal(canal) : findCanal(canal)[0])?.nome || ''; let d = new Date().getDay();
   const m = document.createElement('div'); m.className = 'modal';
@@ -1298,7 +1340,7 @@ const chCard = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${
 const chLogo = x => x.logo ? `<span class="lg" style="background-image:url('${esc(imgU(x.logo))}')"></span>` : `<span class="lg">${esc((x.nome || '?').trim()[0] || '?')}</span>`;
 const sel = { tv: null, radio: null, estacao: null, especial: null };
 const LIVE_MAX = 10;
-const moreCh = (l, sub) => l.length > LIVE_MAX ? `<div class="rowh" style="margin-top:28px"><h2>${({ tv: 'Mais canais', radio: 'Mais rádios', estacao: 'Mais estações', especial: 'Mais especiais ao vivo' })[sub]}</h2></div><div class="grid chgrid">${l.slice(LIVE_MAX).map(y => `<button type="button" class="poster" data-chg="${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${chNum(y) < 1e9 ? esc(y.numero) + ' · ' : ''}${esc(y.nome)}</span></button>`).join('')}</div>` : '';
+const moreCh = (l, sub, cid) => l.length > LIVE_MAX ? `<div class="rowh" style="margin-top:28px"><h2>${({ tv: 'Mais canais', radio: 'Mais rádios', estacao: 'Mais estações', especial: 'Mais especiais ao vivo' })[sub]}</h2></div><div class="grid chgrid">${l.slice(LIVE_MAX).map(y => `<button type="button" class="poster${y.id === cid ? ' chsel' : ''}" data-chg="${esc(y.id)}" aria-label="${esc(y.nome)}" title="${y.id === cid ? 'Toque de novo para abrir a página' : ''}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${chNum(y) < 1e9 ? esc(y.numero) + ' · ' : ''}${esc(y.nome)}</span>${y.id === cid ? `<span class="chhint">${sub === 'radio' ? 'Tocando' : 'No ar'} · toque de novo para abrir a página</span>` : ''}</button>`).join('')}</div>` : '';
 function viewLive(sub = 'tv') {
   if (sub === 'especiais') sub = 'especial';
   const tabs = [['ao-vivo', 'TV', 'tv'], ['ao-vivo-estacoes', 'Estações', 'estacao'], ['ao-vivo-radio', 'Rádio', 'radio'], ['ao-vivo-especiais', 'Especiais', 'especial']];
@@ -1312,25 +1354,25 @@ function viewLive(sub = 'tv') {
     const esp = sub === 'especial' ? sorted(DB.conteudos.filter(x => x.tipo === 'especial')) : [];
     const sched = cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal && sub === 'tv' ? schedBlock('tv') : cur?.descricao ? `<p class="syn" style="margin:0">${esc(cur.descricao)}</p>` : '';
     const vazio = { estacao: 'Nenhuma estação cadastrada ainda.', especial: 'Nenhuma live especial no ar agora.', tv: 'Nenhum canal de TV cadastrado ainda.' }[sub];
-    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}${cur?.url ? '<button type="button" class="btn sm" id="tvR" style="margin-left:auto" title="Se o canal não tocar, recarregue">↻ Recarregar</button>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
+    app.innerHTML = `<section class="band">${head}${list.length ? `<div class="live2"><div class="lp"><div class="player" id="tvp"></div><div class="meta">${cur?.principal ? '<span class="tag red">Principal</span>' : ''}<span class="onair">AO VIVO</span>${sub === 'estacao' ? '<span class="tag">Estação</span>' : ''}${cur?.url ? '<button type="button" class="btn sm" id="tvR" style="margin-left:auto" title="Se o canal não tocar, recarregue">↻ Recarregar</button>' : ''}</div><h2 style="font-size:30px;margin-top:8px">${esc(cur?.nome || CHL[sub].Um)}</h2></div><div class="ls">${sched}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">${CHL[sub].pl}</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub, cur?.id)}` : `<div class="empty">${vazio}${sub === 'especial' ? ' <a href="#enviar~especial">Enviar uma live</a>' : ''}</div>`}</section>${esp.length ? `<section class="band" style="padding-top:0"><div class="rowh"><h2>Assistir todos os especiais</h2><a href="#especiais">Ver todos</a></div><div class="grid">${esp.map(poster).join('')}</div></section>` : ''}`;
     if (!list.length) { app.insertAdjacentHTML('beforeend', adSlot('aovivo')); return; }
     if (cur?.url) { marcar('ao:' + cur.id); audIniciar(cur.id); preroll($('#tvp'), () => mountTV($('#tvp'), cur.url), true); if ($('#tvR')) $('#tvR').onclick = () => { if (hls) { hls.destroy(); hls = null; } mountTV($('#tvp'), cur.url); toast('Recarregando o canal…'); }; } else $('#tvp').innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">O link deste canal ainda não foi cadastrado no painel.</div>';
   } else {
-    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none" src="${esc(cur.url)}"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><button type="button" class="btn sm" id="radR" title="Se a rádio não tocar, recarregue">↻ Recarregar</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}</div><div class="ls">${cur && gradeOf(cur.id).length ? schedBlock(cur.id) : cur?.principal ? schedBlock('radio') : ''}</div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub)}</section>`;
-    const a = $('#rad');
-    if (a && /\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); }
+    const rkey = cur && gradeOf(cur.id).length ? cur.id : cur?.principal && gradeOf('radio').length ? 'radio' : '';
+    app.innerHTML = `<section class="band">${head}<div class="live2"><div class="radio lp" style="padding:clamp(18px,3vw,32px)"><div style="display:flex;gap:16px;align-items:center">${chLogo(cur || {}).replace('class="lg"', 'class="lg" style="width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font-family:Poppins;font-weight:800;font-size:34px;background:#2a2a2a center/contain no-repeat;' + (cur?.logo ? `background-image:url('${esc(cur.logo)}')` : '') + '"')}<div><span class="onair">AO VIVO</span>${cur?.principal ? ' <span class="tag red">Principal</span>' : ''}<h3 style="font-size:clamp(28px,4vw,40px);margin:8px 0 0">${esc(cur?.nome || 'Rádio')}</h3></div></div><div class="eq" id="eq">${'<i></i>'.repeat(18)}</div>${cur?.url ? `<audio id="rad" preload="none"></audio><div class="btns" style="margin-top:0"><button class="btn red" id="radB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Ouvir rádio</span></button><button type="button" class="btn sm" id="radR" title="Se a rádio não tocar, recarregue">↻ Recarregar</button><label style="flex:1;min-width:120px">Volume<input type="range" id="vol" min="0" max="1" step=".05" value=".9"></label></div>` : '<p class="note">O link desta rádio ainda não foi cadastrado no painel.</p>'}${radioNow(rkey)}${rkey ? `<button class="btn sm" data-grade="${esc(rkey)}" style="justify-self:start">Ver programação completa</button>` : ''}${cur?.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(cur.descricao)}</p></div>` : ''}${cur ? contatosHTML(cur) : ''}${cur && !cur._novo ? `<a class="btn sm" href="#canal-${esc(cur.id)}" style="justify-self:start">Página da rádio ›</a>` : ''}</div><div class="ls"></div><aside class="la"><h3 style="font-size:24px;margin-bottom:10px">Rádios</h3>${side(shown.slice(0, LIVE_MAX))}</aside></div>${moreCh(shown, sub, cur?.id)}</section>`;
+    const a = $('#rad'); rnowTick();
     if (a) {
       const b = $('#radB');
-      b.onclick = async () => { try { if (a.paused) await a.play(); else a.pause(); } catch { toast('Não foi possível tocar a rádio agora'); } };
-      a.onplay = () => { marcar('ao:' + cur.id); audIniciar(cur.id); b.lastChild.textContent = 'Pausar rádio'; $('#eq').classList.add('on'); };
-      a.onpause = () => { audParar(); b.lastChild.textContent = 'Ouvir rádio'; $('#eq').classList.remove('on'); };
-      if ($('#radR')) $('#radR').onclick = () => { if (hls) { hls.destroy(); hls = null; } if (/\.m3u8(\?|$)/i.test(cur.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(cur.url); hls.attachMedia(a); } else { a.src = cur.url; a.load(); } a.play().catch(() => {}); toast('Recarregando a rádio…'); };
+      b.onclick = async () => { try { if (a.paused) { if (!a.getAttribute('src') && !hls) await tocarRadio(a, cur.url); else await a.play(); } else a.pause(); } catch { toast('Toque de novo em Ouvir rádio'); } };
+      a.onplay = () => { marcar('ao:' + cur.id); audIniciar(cur.id); b.lastChild.textContent = 'Pausar rádio'; $('#eq')?.classList.add('on'); };
+      a.onpause = () => { audParar(); b.lastChild.textContent = 'Ouvir rádio'; $('#eq')?.classList.remove('on'); };
+      if ($('#radR')) $('#radR').onclick = () => { tocarRadio(a, cur.url).catch(() => {}); toast('Recarregando a rádio…'); };
       $('#vol').oninput = e => a.volume = +e.target.value;
-      if (sel.autoplay) { sel.autoplay = false; a.play().catch(() => {}); }
+      if (sel.autoplay) { sel.autoplay = false; tocarRadio(a, cur.url).catch(() => {}); }
     }
   }
   app.insertAdjacentHTML('beforeend', adSlot('aovivo'));
-  app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { sel[sub] = b.dataset.chg; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); pl?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  app.querySelectorAll('[data-chg]').forEach(b => b.onclick = () => { if (b.dataset.chg === cur?.id) { ir('canal-' + cur.id); return; } sel[sub] = b.dataset.chg; sel.more = null; if (sub === 'radio') sel.autoplay = true; viewLive(sub); const pl = $('#tvp') || $('#rad')?.closest('.radio'); pl?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   const lfeat = featOf(list.map(x => ({ ...x, titulo: x.nome, _href: '#canal-' + x.id })));
   if (lfeat.length) { app.insertAdjacentHTML('afterbegin', featCard(lfeat)); mountFeat(lfeat); }
   app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
@@ -1348,11 +1390,11 @@ function viewCanal(id) {
   if (!x) { app.innerHTML = '<section class="band"><div class="empty">Canal não encontrado. <a href="#ao-vivo">Voltar ao Ao vivo</a></div></section>'; return; }
   const outros = canais(t).filter(y => y.id !== x.id && (y.nome || y.url));
   const cardOf = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${esc(y.nome)}</span></a>`;
-  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button>${t === 'tv' || t === 'radio' ? `<a class="btn" href="#graficos~${esc(x.id)}">📊 Gráficos</a>` : ''}<button class="btn" id="chSh">${IC_SH}Compartilhar</button></div>${chLocal(x) ? `<p style="color:var(--mute);margin:8px 0 0">📍 ${esc(chLocal(x))}${x.regiao ? ' · ' + esc(x.regiao) : ''}</p>` : ''}</div></div></section>
-  <section class="band" id="stage2"></section>${adSlot('aovivo')}${gradeOf(x.id).length || x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(gradeOf(x.id).length ? x.id : t)}</section>` : ''}
+  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button>${t === 'tv' || t === 'radio' ? `<a class="btn" href="#graficos~${esc(x.id)}">📊 Gráficos</a>` : ''}<button class="btn" id="chSh">${IC_SH}Compartilhar</button></div>${chLocal(x) ? `<p style="color:var(--mute);margin:8px 0 0">📍 ${esc(chLocal(x))}${x.regiao ? ' · ' + esc(x.regiao) : ''}</p>` : ''}${contatosHTML(x)}</div></div></section>
+  <section class="band" id="stage2"></section>${adSlot('aovivo')}${gradeOf(x.id).length || (x.principal && gradeOf(t).length) ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2><div id="gsem"></div></section>` : ''}
   ${outros.length ? `<section class="band"><div class="rowh"><h2>${({ tv: 'Outros canais', radio: 'Outras rádios', estacao: 'Outras estações' })[t] || 'Outras lives'}</h2></div><div class="rail">${outros.map(cardOf).join('')}</div></section>` : ''}`;
   if (!x.banner && !x.bannerM && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
-  app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
+  const gk = gradeOf(x.id).length ? x.id : t; gradeSemana($('#gsem'), gk);
   if ($('#chSh')) $('#chSh').onclick = () => compartilhar(x.nome, '#canal-' + x.id, `${t === 'radio' ? 'Ouça' : 'Assista'} ${x.nome} ao vivo no ${DB.config.nome || 'QuiPlus'}`);
   $('#goLive').onclick = () => {
     const st = $('#stage2');
@@ -1360,10 +1402,9 @@ function viewCanal(id) {
     marcar('ao:' + x.id); audIniciar(x.id);
     if (t !== 'radio') { st.innerHTML = '<div class="player" id="tvp"></div>'; preroll($('#tvp'), () => mountTV($('#tvp'), x.url), true); }
     else {
-      st.innerHTML = `<div class="radio"><div class="eq on" id="eq">${'<i></i>'.repeat(18)}</div><audio id="rad" controls autoplay style="width:100%"></audio></div>`;
-      const a = $('#rad');
-      if (/\.m3u8(\?|$)/i.test(x.url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(x.url); hls.attachMedia(a); } else a.src = x.url;
-      a.play().catch(() => {}); a.onpause = () => { audParar(); $('#eq').classList.remove('on'); }; a.onplay = () => { audIniciar(x.id); $('#eq').classList.add('on'); };
+      st.innerHTML = `<div class="radio" style="display:grid;gap:14px"><div class="eq on" id="eq">${'<i></i>'.repeat(18)}</div><audio id="rad" controls style="width:100%"></audio>${radioNow(gradeOf(x.id).length ? x.id : x.principal && gradeOf(t).length ? t : '')}${x.descricao ? `<div class="rbio"><small>Sobre a rádio</small><p>${esc(x.descricao)}</p></div>` : ''}</div>`;
+      const a = $('#rad'); rnowTick();
+      tocarRadio(a, x.url).catch(() => toast('Toque no play para ouvir')); a.onpause = () => { audParar(); $('#eq')?.classList.remove('on'); }; a.onplay = () => { audIniciar(x.id); $('#eq')?.classList.add('on'); };
     }
     st.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -2002,8 +2043,9 @@ function gradeEditor(el, G, full) {
   return () => sync().filter(x => x.inicio && x.titulo).map(({ inicio, fim, titulo, descricao, conteudoId, dias }) => ({ inicio, fim: fim || '', titulo: String(titulo).slice(0, 120), descricao: String(descricao || '').slice(0, 300), conteudoId: conteudoId || '', dias: dias || [] }));
 }
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
-  <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt">Testar o som</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se tocar aqui, toca para todo mundo.</small></div>${pub ? '' : `<details class="epf" id="kRn"><summary style="cursor:pointer;font-weight:700">Só tenho o link do RadiosNet (radios.com.br)</summary><p style="color:var(--mute);margin:8px 0">O RadiosNet não deixa outros sites lerem as páginas dele, então o link de lá não toca aqui. Mas dá para pegar o link verdadeiro da transmissão em 2 cliques:</p><ol style="color:var(--mute);margin:0;padding-left:20px"><li>Arraste este botão para a barra de favoritos do navegador (só na primeira vez): <a class="btn sm" id="kRnB" href="#" title="Arraste para a barra de favoritos">📻 Pegar link da rádio</a></li><li>Abra a página da rádio no RadiosNet e clique no favorito “📻 Pegar link da rádio”.</li><li>O link da transmissão é copiado sozinho. Volte aqui, cole no campo Link e clique em “Testar o som”.</li></ol></details>`}` : ''}
-  ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>de onde é a emissora</small><input type="text" id="kCid" maxlength="60" value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF)<input type="text" id="kUf" maxlength="2" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>opcional, ex.: Sertão Central</small><input type="text" id="kRg" maxlength="60" value="${esc(x.regiao || '')}"></label>` : ''}
+  <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' || tipo === 'tv' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt" data-tv="${tipo === 'tv' ? 1 : 0}">${tipo === 'radio' ? 'Testar o som' : 'Testar o link'}</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se ${tipo === 'radio' ? 'tocar' : 'abrir'} aqui, funciona para todo mundo.</small></div>` : ''}
+  ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>de onde é a emissora</small><input type="text" id="kCid" maxlength="60" value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF)<input type="text" id="kUf" maxlength="2" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>opcional, ex.: Sertão Central</small><input type="text" id="kRg" maxlength="60" value="${esc(x.regiao || '')}"></label>
+  ${pub ? '' : `<fieldset class="ctf"><legend>Formas de contato da emissora <small>opcional, aparecem para o público na página da ${tipo === 'radio' ? 'rádio' : 'TV'}</small></legend><div class="f2"><label>WhatsApp <small>com DDD</small><input type="tel" id="kWa" maxlength="20" value="${esc(x.whatsapp || '')}" placeholder="(88) 99999-9999"></label><label>E-mail<input type="email" id="kEm" maxlength="120" value="${esc(x.emailPub || '')}" placeholder="contato@emissora.com.br"></label></div><div class="f2"><label>Site<input type="text" id="kSt" maxlength="200" value="${esc(x.site || '')}" placeholder="https://"></label><label>Instagram<input type="text" id="kIg" maxlength="60" value="${esc(x.instagram || '')}" placeholder="@emissora"></label></div></fieldset>`}` : ''}
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
   <div class="f2"><div class="coverbox"><div class="prev" id="kCp" style="${x.capa ? `background-image:url('${esc(x.capa)}')` : ''}">${x.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:150px">Capa<input type="file" accept="image/*" id="kC"></label></div>
   <div class="coverbox"><div class="prev wide" id="kBp" style="${x.banner ? `background-image:url('${esc(x.banner)}')` : ''}">${x.banner ? '' : 'Banner 16:9'}</div><label style="flex:1;min-width:150px">Banner para computador e tablet <small>deitado, 1920×1080 (16:9)</small><input type="file" accept="image/*" id="kB"></label></div>
@@ -2014,29 +2056,55 @@ function bindChImages(x) {
   const hook = (inp, prev, key, w, h, type) => $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; x[key] = await readImage(f, w, h, type); const pv = $(prev); pv.style.backgroundImage = `url('${x[key]}')`; pv.textContent = ''; };
   hook('#kC', '#kCp', 'capa', 500, 750); hook('#kB', '#kBp', 'banner', 1280, 720); hook('#kM', '#kMp', 'bannerM', 720, 1280); if ($('#kL')) hook('#kL', '#kLp', 'logo', 240, 240, 'image/png');
 }
-const BM_RADIO = 'javascript:' + encodeURIComponent('(' + function () {
-  var h = document.documentElement.outerHTML.replace(/\\\//g, '/');
-  var l = (h.match(/https?:\/\/[^"'\s<>\\]+/g) || []).filter(function (u, i, a) { return a.indexOf(u) === i && !/radios\.com\.br|\.(js|css|png|jpe?g|svg|webp|gif|ico|woff2?)(\?|$)/i.test(u) && /(m3u8|\/stream|\/listen|\/;|:\d{4}\/|icecast|shoutcast|\.mp3|\.aac|zeno\.fm)/i.test(u) && !/type=\.flv/.test(u); });
-  if (!l.length) { alert('Não achei o link da transmissão nesta página.'); return; }
-  var u = l[0];
-  if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { alert('Link da rádio copiado:\n' + u + '\n\nAgora cole no painel do QuiPlus.'); }, function () { prompt('Copie o link da rádio:', u); }); else prompt('Copie o link da rádio:', u);
-}.toString() + ')()');
-function testarSom(url, msg) {
+function testarSom(url, msg, tv) {
   url = normStream(url); if (!url) { msg.textContent = 'Cole o link primeiro.'; return; }
-  if (/radios\.com\.br/i.test(url)) { msg.innerHTML = '<span style="color:#ff8080">Esse é o link da página do RadiosNet, não da transmissão. Veja logo abaixo como pegar o link certo.</span>'; const d = $('#kRn'); if (d) d.open = true; return; }
-  if (/^http:\/\//i.test(url)) { msg.innerHTML = '<span style="color:#ff8080">Link começa com http:// (sem o "s"). Navegadores bloqueiam esse tipo de link em sites seguros, então ninguém vai ouvir. Peça à rádio um link https://.</span>'; return; }
-  msg.textContent = 'Testando… (até 10 segundos)';
-  const a = new Audio(); a.muted = true; let fim = false; const ok = v => { if (fim) return; fim = true; clearTimeout(t); try { a.pause(); a.removeAttribute('src'); a.load(); } catch {} msg.innerHTML = v ? '<span style="color:#7dff9a">Tocou! Esse link funciona para todo mundo.</span>' : '<span style="color:#ff8080">Não tocou. Esse link não é de transmissão direta (ou a rádio está fora do ar). Confira com a rádio ou use o passo do RadiosNet abaixo.</span>'; };
-  const t = setTimeout(() => ok(false), 10000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
-  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { const h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => { h.destroy(); ok(true); }); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { h.destroy(); ok(false); } }); h.loadSource(url); h.attachMedia(a); return; }
-  a.src = url; a.play().catch(() => {});
+  const bad = t => msg.innerHTML = `<span style="color:#ff8080">${t}</span>`, good = t => msg.innerHTML = `<span style="color:#7dff9a">${t}</span>`;
+  if (/^http:\/\//i.test(url)) return bad('O link começa com http:// (sem o "s"). Os navegadores bloqueiam esse tipo de link em sites seguros, então ninguém vai conseguir abrir. Peça à emissora um link que comece com https://.');
+  if (!/^https:\/\//i.test(url)) return bad('Isso não parece um link. Ele precisa começar com https://');
+  if (tv && (ytId(url) || /youtube\.com\/(channel|@)/i.test(url))) return good('Link do YouTube: certo. Ele toca dentro do site quando a live estiver no ar.');
+  if (/radios\.com\.br|\.html?(\?|$)/i.test(url)) return bad('Esse é o link de uma página da internet, não da transmissão. Peça à emissora o link direto do sinal (stream).');
+  const alts = tv ? [url] : streamAlts(url); let k = 0;
+  msg.textContent = 'Testando… (pode levar alguns segundos)';
+  const tenta = () => {
+    const u = alts[k], a = tv ? document.createElement('video') : new Audio(); a.muted = true; let fim = false, h = null;
+    const ok = v => {
+      if (fim) return; fim = true; clearTimeout(t); try { h?.destroy(); a.pause(); a.removeAttribute('src'); a.load(); } catch {}
+      if (v) { if (u !== url && $('#kU')) { $('#kU').value = u; good('Tocou! Ajustei o link para o endereço que funciona. Agora é só salvar.'); } else good(tv ? 'Funcionou! Esse link abre para todo mundo.' : 'Tocou! Esse link funciona para todo mundo.'); return; }
+      if (++k < alts.length) return tenta();
+      bad(tv ? 'Não abriu. O link pode estar errado ou o canal está fora do ar. Confira com a emissora.' : 'Não tocou. Esse link não é de transmissão direta, ou a rádio está fora do ar agora. Confira com a emissora.');
+    };
+    const t = setTimeout(() => ok(false), k ? 6000 : 10000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
+    if (/\.m3u8(\?|$)/i.test(u) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
+    a.src = u; a.play().catch(() => {});
+  };
+  tenta();
+}
+/* outros endereços comuns do mesmo servidor de rádio (Shoutcast/Icecast), tentados quando o link cadastrado não toca */
+function streamAlts(u) {
+  u = normStream(u); const out = [u], m = u.match(/^(https:\/\/[^/?#]+:\d+)([/?#].*)?$/i);
+  if (m && !/\.m3u8(\?|$)/i.test(u)) ['/stream', '/;', '/stream?sid=1', '/;stream.mp3', '/live', '/radio.mp3', '/stream/1/', '/'].forEach(q => { if (!out.includes(m[1] + q)) out.push(m[1] + q); });
+  return out;
+}
+const STREAM_OK = {};
+/* toca a rádio no <audio>: se o link não responder, tenta sozinho os outros endereços do servidor */
+function tocarRadio(a, url, falhou) {
+  if (hls) { hls.destroy(); hls = null; }
+  url = normStream(url);
+  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a.removeAttribute('src'); hls = new Hls(); hls.loadSource(url); hls.attachMedia(a); return a.play().catch(e => { if (e?.name === 'NotAllowedError') throw e; }); }
+  const alts = streamAlts(url); if (STREAM_OK[url]) alts.unshift(STREAM_OK[url]);
+  const tok = {}; a._tok = tok; let i = 0, t = 0;
+  const arm = () => { clearTimeout(t); t = setTimeout(() => { if (a._tok === tok && !a.paused && a.readyState === 0) prox(); }, i ? 7000 : 12000); };
+  const prox = () => { if (a._tok !== tok) return; clearTimeout(t); if (++i >= alts.length) { a._tok = null; falhou ? falhou() : toast('Não foi possível tocar a rádio agora. Ela pode estar fora do ar.'); return; } a.src = alts[i]; a.play().catch(() => {}); arm(); };
+  a.onerror = () => { if (a._tok === tok) prox(); };
+  a.addEventListener('playing', () => { if (a._tok === tok) { clearTimeout(t); STREAM_OK[url] = alts[i]; } });
+  a.src = alts[0]; arm();
+  return a.play().catch(e => { if (e?.name === 'NotAllowedError') { clearTimeout(t); throw e; } });
 }
 function bindRadioUrl() {
-  if ($('#kUt')) $('#kUt').onclick = () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; } testarSom(v, $('#kUm')); };
-  if ($('#kRnB')) { $('#kRnB').href = BM_RADIO; $('#kRnB').onclick = e => { e.preventDefault(); toast('Arraste o botão para a barra de favoritos'); }; }
-  if ($('#kU')) $('#kU').addEventListener('change', () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; toast('Ajustei o link para o endereço direto da transmissão'); } if (/radios\.com\.br/i.test(v) && $('#kRn')) $('#kRn').open = true; });
+  if ($('#kUt')) $('#kUt').onclick = () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; } testarSom(v, $('#kUm'), $('#kUt').dataset.tv === '1'); };
+  if ($('#kU')) $('#kU').addEventListener('change', () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; toast('Ajustei o link para o endereço direto da transmissão'); } });
 }
-const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: normStream($('#kU').value), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); if ($('#kCid')) Object.assign(x, { cidade: $('#kCid').value.trim(), uf: $('#kUf').value.trim().toUpperCase(), regiao: $('#kRg').value.trim() }); return x; };
+const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: normStream($('#kU').value), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); if ($('#kCid')) Object.assign(x, { cidade: $('#kCid').value.trim(), uf: $('#kUf').value.trim().toUpperCase(), regiao: $('#kRg').value.trim() }); if ($('#kWa')) Object.assign(x, { whatsapp: $('#kWa').value.trim(), emailPub: $('#kEm').value.trim(), site: $('#kSt').value.trim(), instagram: $('#kIg').value.trim() }); return x; };
 function admCanais() {
   const c = DB.config, ab = $('#ab');
   const draw = () => {
