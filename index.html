@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuiPlus</title>
 <meta name="theme-color" content="#0b0714">
@@ -590,6 +591,14 @@ function ytId(u) {
   const m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
   return m ? m[1] : '';
 }
+/* link de rádio: listas .pls/.m3u (que o navegador não toca) viram o link direto do stream */
+function normStream(u) {
+  u = String(u || '').trim(); if (!u) return u;
+  if (/\/listen\.pls/i.test(u)) return u.replace(/\/listen\.pls/i, '/stream');
+  if (/radios\.com\.br/i.test(u)) return u;
+  const m = u.match(/^(.*?)\.(pls|m3u)(\?.*)?$/i); if (m && /\.(mp3|aac|aacp|ogg|opus)$|\/[\w-]+$/i.test(m[1]) && !/\/(playlist|listen)$/i.test(m[1])) return m[1] + (m[3] || '');
+  return u;
+}
 function srcFromEmbed(u) { const m = String(u || '').match(/src=["']([^"']+)["']/); return m ? m[1] : String(u || '').trim(); }
 function embedUrl(ep) {
   const link = srcFromEmbed(ep.link);
@@ -668,7 +677,7 @@ async function loadAll() {
   DB.artistas = ar.docs.map(d => ({ id: d.id, ...d.data() })); DB.playlists = pl.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.marcas = mk.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.acessos = Object.fromEntries(ac.docs.map(d => [d.id, +d.data().n || 0]));
-  DB.canais = k.docs.map(d => ({ id: d.id, ...d.data() }));
+  DB.canais = k.docs.map(d => ({ id: d.id, ...d.data() })); DB.canais.forEach(x => { if (x.url && (x.tipo === 'radio' || x.tipo === 'tv')) x.url = normStream(x.url); });
   DB.anuncios = a.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.all = c.docs.map(d => ({ id: d.id, ...d.data() })); pubRefresh();
   DB.novidades = n.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -760,8 +769,44 @@ let heroTimer = null, hls = null;
 function cleanup() { clearInterval(heroTimer); audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
 
 /* rota atual: caminho do endereço (quiplus.com.br/music); aceita também o formato antigo com # */
-function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return h || 'inicio'; }
-function ir(h, trocar) { const u = '/' + (h === 'inicio' ? '' : String(h).split('/').map(x => encodeURIComponent(decodeURIComponent(x)).replace(/%7E/gi, '~')).join('/')); if (trocar) history.replaceState(null, '', u); else history.pushState(null, '', u); route(); }
+function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return interna(h) || 'inicio'; }
+function ir(h, trocar) { const u = urlDe(h); if (trocar) history.replaceState(null, '', u); else history.pushState(null, '', u); route(); }
+/* endereços com nome: quiplus.com.br/filme/entre-duas-linhas, /radio/radio-forrozada, /artista/john-robson.
+   Por dentro o site continua usando as rotas curtas (c-ID, canal-ID...); aqui elas viram nomes e voltam */
+const nomeUrl = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+const TIPO_URL = { programa: 'programa', podcast: 'podcast', serie: 'serie', filme: 'filme', especial: 'especial', leitura: 'leitura', musica: 'album' };
+const CANAL_URL = { tv: 'tv', radio: 'radio', estacao: 'estacao', especial: 'ao-vivo' };
+let _urls = null, _urlsK = '';
+function mapaUrls() {
+  const k = [DB.all.length, DB.canais.length, (DB.marcas || []).length, (DB.playlists || []).length, DB.all.reduce((a, c) => a + (c.titulo || '').length, 0)].join('|');
+  if (_urls && k === _urlsK) return _urls;
+  const ida = new Map(), volta = new Map();
+  const add = (pre, lista, nome, rotaDe) => { const usados = new Set(); [...lista].sort((a, b) => (a.criado || a.ordem || 0) - (b.criado || b.ordem || 0) || String(a.id).localeCompare(String(b.id))).forEach(x => { let b = nomeUrl(nome(x)) || String(x.id).toLowerCase(), s = b, n = 2; while (usados.has(s)) s = b + '-' + n++; usados.add(s); ida.set(rotaDe(x), pre + '/' + s); volta.set(pre + '/' + s, rotaDe(x)); }); };
+  for (const [t, pre] of Object.entries(TIPO_URL)) add(pre, DB.all.filter(c => c.tipo === t), c => c.titulo, c => 'c-' + c.id);
+  for (const [t, pre] of Object.entries(CANAL_URL)) add(pre, DB.canais.filter(c => c.tipo === t), c => c.nome, c => 'canal-' + c.id);
+  add('channel', DB.marcas || [], m => m.nome, m => 'marca-' + m.id);
+  add('playlist', DB.playlists || [], p => p.nome, p => 'playlist-' + p.id);
+  _urlsK = k; return _urls = { ida, volta };
+}
+function bonita(h) {
+  h = String(h || '').replace(/^#/, ''); try { h = decodeURIComponent(h); } catch {}
+  if (!h || h === 'inicio') return '';
+  if (h.startsWith('artista~')) return 'artista/' + (nomeUrl(h.slice(8)) || encodeURIComponent(h.slice(8)));
+  const M = mapaUrls();
+  let m = h.match(/^play-(.+)$/); if (m && M.ida.has('c-' + m[1])) return M.ida.get('c-' + m[1]) + '/assistir';
+  m = h.match(/^ler-([^~]+)~(\d+)$/); if (m && M.ida.has('c-' + m[1])) return M.ida.get('c-' + m[1]) + '/capitulo-' + (+m[2] + 1);
+  return M.ida.get(h) || h;
+}
+function interna(p) {
+  p = String(p || '').replace(/^\/+|\/+$/g, ''); if (!p.includes('/')) return p;
+  const [a, b, c] = p.split('/');
+  if (a === 'artista') { const ar = typeof artistas === 'function' ? artistas().find(x => nomeUrl(x.nome) === b) : null; return 'artista~' + (ar ? ar.nome : b.replace(/-/g, ' ')); }
+  const M = mapaUrls(), r = M.volta.get(a + '/' + b); if (!r) return p;
+  if (c === 'assistir') return r.replace(/^c-/, 'play-');
+  const k = (c || '').match(/^capitulo-(\d+)$/); if (k) return r.replace(/^c-/, 'ler-') + '~' + (+k[1] - 1);
+  return r;
+}
+const urlDe = h => '/' + bonita(h).split('/').map(x => encodeURIComponent(x).replace(/%7E/gi, '~')).join('/');
 const SECOES = { inicio: 'Início', 'ao-vivo': 'Ao vivo: TV', 'ao-vivo-estacoes': 'Ao vivo: Estações', 'ao-vivo-radio': 'Ao vivo: Rádio', 'ao-vivo-especiais': 'Ao vivo: Especiais', channels: 'Channels', programas: 'Programas', podcasts: 'Podcasts', series: 'Séries', filmes: 'Filmes', especiais: 'Especiais', music: 'Music', leituras: 'Leituras', explorar: 'Explorar', busca: 'Busca', enviar: 'Enviar canal', lancamentos: 'Lançamentos', feed: 'Feed', suporte: 'Suporte', mais: 'Mais', graficos: 'Gráficos de audiência' };
 function marcarRota(h) {
   if (h === 'admin') return;
@@ -776,6 +821,7 @@ function marcarRota(h) {
 function route() {
   cleanup(); pubRefresh(); $('#maisPop')?.remove();
   const h = rota();
+  { const bon = urlDe(h); let atual = location.pathname; try { atual = decodeURIComponent(atual); } catch {} let alvo = bon; try { alvo = decodeURIComponent(bon); } catch {} if (atual !== alvo || location.search || (location.hash && !document.getElementById(location.hash.slice(1)))) history.replaceState(null, '', bon); }
   drawNav(h); marcarRota(h);
   if (h === 'inicio') viewHome();
   else if (h === 'ao-vivo') viewLive('tv');
@@ -814,8 +860,9 @@ document.addEventListener('click', e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest('a[href^="#"]'); if (!a || a.target) return;
   const h = a.getAttribute('href').slice(1); if (!h) return;
-  if (document.getElementById(h)) return; // âncora dentro da página
-  e.preventDefault(); ir(h);
+  e.preventDefault();
+  const alvo = document.getElementById(h); if (alvo) { alvo.scrollIntoView({ behavior: 'smooth' }); return; } // âncora dentro da página
+  ir(h);
 });
 $('#q').addEventListener('input', e => { if (rota() !== 'busca') ir('busca'); else viewSearch(e.target.value); });
 
@@ -1292,11 +1339,12 @@ function viewCanal(id) {
   if (!x) { app.innerHTML = '<section class="band"><div class="empty">Canal não encontrado. <a href="#ao-vivo">Voltar ao Ao vivo</a></div></section>'; return; }
   const outros = canais(t).filter(y => y.id !== x.id && (y.nome || y.url));
   const cardOf = y => `<a class="poster" href="#canal-${esc(y.id)}" aria-label="${esc(y.nome)}">${y.capa ? `<img src="${esc(imgU(y.capa))}" alt="" loading="lazy">` : y.logo ? `<img src="${esc(imgU(y.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(y.nome)}</div>`}<span class="new" style="background:var(--red);color:#fff">AO VIVO</span><span class="cap">${esc(y.nome)}</span></a>`;
-  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button>${t === 'tv' || t === 'radio' ? `<a class="btn" href="#graficos~${esc(x.id)}">📊 Gráficos</a>` : ''}</div>${chLocal(x) ? `<p style="color:var(--mute);margin:8px 0 0">📍 ${esc(chLocal(x))}${x.regiao ? ' · ' + esc(x.regiao) : ''}</p>` : ''}</div></div></section>
+  app.innerHTML = `<section class="band cover-grad ${x.banner || x.bannerM ? 'bnr' : ''}" id="cg" style="${bgVars(x.banner || x.bannerM, x.bannerM)}"><a href="#${CHL[t].voltar}" style="color:var(--mute);text-decoration:none">‹ ${CHL[t].pl}</a><div class="det" style="margin-top:14px"><div class="poster">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : x.logo ? `<img src="${esc(imgU(x.logo))}" alt="" style="object-fit:contain;padding:20%">` : `<div class="ph">${esc(x.nome)}</div>`}</div><div><div class="meta"><span class="onair">AO VIVO</span><span class="tag">${CHL[t].Um}</span>${chNum(x) < 1e9 ? `<span class="tag">Canal ${esc(x.numero)}</span>` : ''}${x.principal ? '<span class="tag red">Principal</span>' : ''}<span>${esc(x.genero || '')}</span></div><h1>${esc(x.nome)}</h1>${x.descricao ? `<p class="syn">${esc(x.descricao)}</p>` : ''}<div class="btns"><button class="btn pri" id="goLive"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${t === 'radio' ? 'Ouvir ao vivo' : 'Assistir ao vivo'}</button>${t === 'tv' || t === 'radio' ? `<a class="btn" href="#graficos~${esc(x.id)}">📊 Gráficos</a>` : ''}<button class="btn" id="chSh">${IC_SH}Compartilhar</button></div>${chLocal(x) ? `<p style="color:var(--mute);margin:8px 0 0">📍 ${esc(chLocal(x))}${x.regiao ? ' · ' + esc(x.regiao) : ''}</p>` : ''}</div></div></section>
   <section class="band" id="stage2"></section>${adSlot('aovivo')}${gradeOf(x.id).length || x.principal ? `<section class="band" style="padding-top:0"><h2 style="font-size:28px">Programação</h2>${schedBlock(gradeOf(x.id).length ? x.id : t)}</section>` : ''}
   ${outros.length ? `<section class="band"><div class="rowh"><h2>${({ tv: 'Outros canais', radio: 'Outras rádios', estacao: 'Outras estações' })[t] || 'Outras lives'}</h2></div><div class="rail">${outros.map(cardOf).join('')}</div></section>` : ''}`;
   if (!x.banner && !x.bannerM && x.capa) coverColors(x.capa).then(k => paintGrad($('#cg'), k));
   app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => gradeModal(b.dataset.grade));
+  if ($('#chSh')) $('#chSh').onclick = () => compartilhar(x.nome, '#canal-' + x.id, `${t === 'radio' ? 'Ouça' : 'Assista'} ${x.nome} ao vivo no ${DB.config.nome || 'QuiPlus'}`);
   $('#goLive').onclick = () => {
     const st = $('#stage2');
     if (!x.url) { st.innerHTML = '<div class="note">O link deste canal ainda não foi cadastrado.</div>'; return; }
@@ -1403,7 +1451,7 @@ async function baixarAlbum(c) {
   for (const x of mpQueue(c)) { await baixar(srcFromEmbed(x.e.link), fileName(c, x.e)); await new Promise(r => setTimeout(r, 800)); }
 }
 async function compartilhar(titulo, hash, texto) {
-  const url = location.origin + '/' + String(hash).replace(/^#/, '');
+  const url = location.origin + urlDe(hash);
   if (navigator.share) { try { await navigator.share({ title: titulo, text: texto || titulo, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast('Link copiado. É só colar onde quiser.'); } catch { toast(url); }
 }
@@ -1945,7 +1993,7 @@ function gradeEditor(el, G, full) {
   return () => sync().filter(x => x.inicio && x.titulo).map(({ inicio, fim, titulo, descricao, conteudoId, dias }) => ({ inicio, fim: fim || '', titulo: String(titulo).slice(0, 120), descricao: String(descricao || '').slice(0, 300), conteudoId: conteudoId || '', dias: dias || [] }));
 }
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
-  <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>
+  <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt">Testar o som</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se tocar aqui, toca para todo mundo.</small></div>${pub ? '' : `<details class="epf" id="kRn"><summary style="cursor:pointer;font-weight:700">Só tenho o link do RadiosNet (radios.com.br)</summary><p style="color:var(--mute);margin:8px 0">O RadiosNet não deixa outros sites lerem as páginas dele, então o link de lá não toca aqui. Mas dá para pegar o link verdadeiro da transmissão em 2 cliques:</p><ol style="color:var(--mute);margin:0;padding-left:20px"><li>Arraste este botão para a barra de favoritos do navegador (só na primeira vez): <a class="btn sm" id="kRnB" href="#" title="Arraste para a barra de favoritos">📻 Pegar link da rádio</a></li><li>Abra a página da rádio no RadiosNet e clique no favorito “📻 Pegar link da rádio”.</li><li>O link da transmissão é copiado sozinho. Volte aqui, cole no campo Link e clique em “Testar o som”.</li></ol></details>`}` : ''}
   ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>de onde é a emissora</small><input type="text" id="kCid" maxlength="60" value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF)<input type="text" id="kUf" maxlength="2" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>opcional, ex.: Sertão Central</small><input type="text" id="kRg" maxlength="60" value="${esc(x.regiao || '')}"></label>` : ''}
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
   <div class="f2"><div class="coverbox"><div class="prev" id="kCp" style="${x.capa ? `background-image:url('${esc(x.capa)}')` : ''}">${x.capa ? '' : 'Capa em pé<br>2:3'}</div><label style="flex:1;min-width:150px">Capa<input type="file" accept="image/*" id="kC"></label></div>
@@ -1953,10 +2001,33 @@ const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].
   <div class="coverbox"><div class="prev tall" id="kMp" style="${x.bannerM ? `background-image:url('${esc(x.bannerM)}')` : ''}">${x.bannerM ? '' : 'Banner 9:16'}</div><label style="flex:1;min-width:150px">Banner para celular <small>em pé, 1080×1920 (9:16)</small><input type="file" accept="image/*" id="kM"></label></div>
   ${pub ? '' : `<div class="coverbox"><div class="prev" id="kLp" style="width:80px;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-position:center;${x.logo ? `background-image:url('${esc(imgU(x.logo))}')` : ''}">${x.logo ? '' : 'Logo'}</div><label style="flex:1;min-width:150px">Logo <small>opcional</small><input type="file" accept="image/*" id="kL"></label></div>`}</div>`;
 function bindChImages(x) {
+  bindRadioUrl();
   const hook = (inp, prev, key, w, h, type) => $(inp).onchange = async e => { const f = e.target.files[0]; if (!f) return; x[key] = await readImage(f, w, h, type); const pv = $(prev); pv.style.backgroundImage = `url('${x[key]}')`; pv.textContent = ''; };
   hook('#kC', '#kCp', 'capa', 500, 750); hook('#kB', '#kBp', 'banner', 1280, 720); hook('#kM', '#kMp', 'bannerM', 720, 1280); if ($('#kL')) hook('#kL', '#kLp', 'logo', 240, 240, 'image/png');
 }
-const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: $('#kU').value.trim(), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); if ($('#kCid')) Object.assign(x, { cidade: $('#kCid').value.trim(), uf: $('#kUf').value.trim().toUpperCase(), regiao: $('#kRg').value.trim() }); return x; };
+const BM_RADIO = 'javascript:' + encodeURIComponent('(' + function () {
+  var h = document.documentElement.outerHTML.replace(/\\\//g, '/');
+  var l = (h.match(/https?:\/\/[^"'\s<>\\]+/g) || []).filter(function (u, i, a) { return a.indexOf(u) === i && !/radios\.com\.br|\.(js|css|png|jpe?g|svg|webp|gif|ico|woff2?)(\?|$)/i.test(u) && /(m3u8|\/stream|\/listen|\/;|:\d{4}\/|icecast|shoutcast|\.mp3|\.aac|zeno\.fm)/i.test(u) && !/type=\.flv/.test(u); });
+  if (!l.length) { alert('Não achei o link da transmissão nesta página.'); return; }
+  var u = l[0];
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { alert('Link da rádio copiado:\n' + u + '\n\nAgora cole no painel do QuiPlus.'); }, function () { prompt('Copie o link da rádio:', u); }); else prompt('Copie o link da rádio:', u);
+}.toString() + ')()');
+function testarSom(url, msg) {
+  url = normStream(url); if (!url) { msg.textContent = 'Cole o link primeiro.'; return; }
+  if (/radios\.com\.br/i.test(url)) { msg.innerHTML = '<span style="color:#ff8080">Esse é o link da página do RadiosNet, não da transmissão. Veja logo abaixo como pegar o link certo.</span>'; const d = $('#kRn'); if (d) d.open = true; return; }
+  if (/^http:\/\//i.test(url)) { msg.innerHTML = '<span style="color:#ff8080">Link começa com http:// (sem o "s"). Navegadores bloqueiam esse tipo de link em sites seguros, então ninguém vai ouvir. Peça à rádio um link https://.</span>'; return; }
+  msg.textContent = 'Testando… (até 10 segundos)';
+  const a = new Audio(); a.muted = true; let fim = false; const ok = v => { if (fim) return; fim = true; clearTimeout(t); try { a.pause(); a.removeAttribute('src'); a.load(); } catch {} msg.innerHTML = v ? '<span style="color:#7dff9a">Tocou! Esse link funciona para todo mundo.</span>' : '<span style="color:#ff8080">Não tocou. Esse link não é de transmissão direta (ou a rádio está fora do ar). Confira com a rádio ou use o passo do RadiosNet abaixo.</span>'; };
+  const t = setTimeout(() => ok(false), 10000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
+  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { const h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => { h.destroy(); ok(true); }); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { h.destroy(); ok(false); } }); h.loadSource(url); h.attachMedia(a); return; }
+  a.src = url; a.play().catch(() => {});
+}
+function bindRadioUrl() {
+  if ($('#kUt')) $('#kUt').onclick = () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; } testarSom(v, $('#kUm')); };
+  if ($('#kRnB')) { $('#kRnB').href = BM_RADIO; $('#kRnB').onclick = e => { e.preventDefault(); toast('Arraste o botão para a barra de favoritos'); }; }
+  if ($('#kU')) $('#kU').addEventListener('change', () => { const v = normStream($('#kU').value); if (v !== $('#kU').value.trim()) { $('#kU').value = v; toast('Ajustei o link para o endereço direto da transmissão'); } if (/radios\.com\.br/i.test(v) && $('#kRn')) $('#kRn').open = true; });
+}
+const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), genero: $('#kG').value.trim(), url: normStream($('#kU').value), descricao: $('#kD').value }); if ($('#kNum')) x.numero = $('#kNum').value.trim(); if ($('#kCid')) Object.assign(x, { cidade: $('#kCid').value.trim(), uf: $('#kUf').value.trim().toUpperCase(), regiao: $('#kRg').value.trim() }); return x; };
 function admCanais() {
   const c = DB.config, ab = $('#ab');
   const draw = () => {
@@ -2896,7 +2967,7 @@ async function admPush() {
   $('#pf').onsubmit = async ev => {
     ev.preventDefault();
     const titulo = $('#pT').value.trim(), texto = $('#pX').value.trim(), cid = $('#pC').value, c = DB.all.find(x => x.id === cid);
-    const link = $('#pL').value.trim() || (c ? `${location.origin}/c-${cid}` : location.origin + '/');
+    const link = $('#pL').value.trim() || (c ? location.origin + urlDe('c-' + cid) : location.origin + '/');
     const img = $('#pI').checked && c?.capa && /^https:/.test(c.capa) ? c.capa : '';
     const b = $('#pGo'); b.disabled = true; $('#pM').textContent = 'Pedindo permissão ao Google…';
     let tok; try { tok = await fcmToken(); } catch (e) { console.error(e); b.disabled = false; $('#pM').textContent = 'Não foi possível liberar o envio: ' + (e.code === 'auth/popup-blocked' ? 'o navegador bloqueou a janela do Google. Libere as janelas para quiplus.com.br e tente de novo.' : e.code === 'auth/user-mismatch' ? 'escolha a mesma conta Google que você usa no painel.' : (e.message || e.code)); return; }
