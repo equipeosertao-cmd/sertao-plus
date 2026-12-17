@@ -32,7 +32,7 @@ const TIPO_NOME = { programa: 'Programa', podcast: 'Podcast', serie: 'Série', f
 const CANAL_URL = { tv: 'tv', radio: 'radio', estacao: 'estacao', especial: 'ao-vivo' };
 
 (async () => {
-  const [conts, canais, marcas, artistas, playlists] = await Promise.all(['conteudos', 'canais', 'marcas', 'artistas', 'playlists'].map(n => col(n).catch(e => { if (n === 'conteudos' || n === 'canais') throw e; console.warn(e.message); return []; })));
+  const [conts, canais, marcas, artistas, playlists, colecoes] = await Promise.all(['conteudos', 'canais', 'marcas', 'artistas', 'playlists', 'colecoes'].map(n => col(n).catch(e => { if (n === 'conteudos' || n === 'canais') throw e; console.warn(e.message); return []; })));
   let nomeSite = 'QuiPlus';
   try { const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/config/geral?key=${KEY}`); if (r.ok) nomeSite = val({ mapValue: { fields: (await r.json()).fields || {} } }).nome || nomeSite; } catch {}
   const agora = Date.now();
@@ -101,6 +101,7 @@ const CANAL_URL = { tv: 'tv', radio: 'radio', estacao: 'estacao', especial: 'ao-
     }
   }
   { const m = nomes(marcas, x => x.nome); for (const x of marcas) { if (x.ativo === false) continue; pagina('channel/' + m.get(x.id), { titulo: x.nome, desc: curto(x.descricao) || `${x.nome} no ${nomeSite}.`, img: imagem(x.banner, 'marca-' + x.id + '-b') || imagem(x.capa, 'marca-' + x.id) || imagem(x.logo, 'marca-' + x.id + '-l') }); } }
+  { const m = nomes(colecoes, x => x.nome); for (const x of colecoes) { if (x.ativo === false || (x.ate > 0 && x.ate <= agora)) continue; pagina('evento/' + m.get(x.id), { titulo: x.nome, desc: curto(x.legenda || x.descricao) || `${x.nome} no ${nomeSite}.`, img: imagem(x.fundo, 'evento-' + x.id) || imagem(x.logo, 'evento-' + x.id + '-l') }); } }
   { const m = nomes(playlists, x => x.nome); for (const x of playlists) { if (x.ativo === false) continue; pagina('playlist/' + m.get(x.id), { titulo: x.nome, desc: curto(x.descricao) || `Playlist ${x.nome} no ${nomeSite}.`, img: imagem(x.capa, 'playlist-' + x.id) }); } }
   {
     const vistos = new Map();
