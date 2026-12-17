@@ -197,6 +197,18 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .ch{cursor:pointer;font:inherit;color:inherit}.ch .now{font-size:11px;font-weight:700;color:var(--red);margin-left:6px}
 .chmore{display:flex;justify-content:flex-end;margin:-2px 0 4px}
 .chsel{outline:3px solid var(--acc);outline-offset:2px}
+.evband{position:relative;margin:28px 0;padding:clamp(28px,5vw,64px) 0;background:linear-gradient(90deg,#08060fee 0%,#08060fb0 30%,#08060f40 60%,#08060f30),var(--bd,linear-gradient(135deg,var(--ec),#0b0714)) center/cover no-repeat;overflow:hidden}
+.evin{display:grid;grid-template-columns:minmax(240px,30%) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding-left:max(4vw,14px)}
+.evside{display:grid;justify-items:center;text-align:center;gap:14px}
+.evlogo{max-width:min(320px,100%);max-height:150px;object-fit:contain;filter:drop-shadow(0 6px 20px #000a)}
+.evnome{font-size:clamp(32px,4vw,52px);margin:0;line-height:1.05;text-shadow:0 4px 20px #000a}
+.evselo{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border-top:1px solid #fff6;border-bottom:1px solid #fff6;padding:6px 10px}
+.evleg{margin:0;font-size:clamp(16px,1.4vw,20px);line-height:1.35;max-width:36ch;text-shadow:0 2px 10px #000c}
+.evrail{min-width:0}.evrail .rail{padding-right:4vw}
+@media(max-width:800px){.evband{background:linear-gradient(180deg,#08060f30,#08060fcc 55%,#08060f),var(--bm,var(--bd,linear-gradient(135deg,var(--ec),#0b0714))) center/cover no-repeat}.evin{grid-template-columns:1fr;padding:0 4vw}.evrail .rail{padding-right:0}}
+.evhero{min-height:min(70vh,620px);display:grid;align-items:end;padding:clamp(80px,12vw,140px) 4vw 40px;background:linear-gradient(0deg,var(--bg) 0%,#08060f99 40%,#08060f20),var(--bd,linear-gradient(135deg,var(--ec),#0b0714)) center/cover no-repeat}
+.evhero .in{display:grid;justify-items:start;gap:14px;max-width:720px}.evhero .evlogo{max-height:180px}.evdesc{margin:0;color:#fffd;white-space:pre-line;max-width:60ch}
+@media(max-width:640px){.evhero{background:linear-gradient(0deg,var(--bg) 0%,#08060f99 45%,#08060f20),var(--bm,var(--bd,linear-gradient(135deg,var(--ec),#0b0714))) center/cover no-repeat}}
 .chhint{position:absolute;left:6px;right:6px;bottom:30px;font-size:11px;font-weight:700;background:#000c;color:#fff;border-radius:8px;padding:4px 6px;text-align:center}
 .rnow{display:grid;gap:6px}
 .rn{display:grid;grid-template-columns:110px 92px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#0000003a}
@@ -680,7 +692,7 @@ async function loadAll() {
   if (DEMO) {
     let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
     const s = saved || seed();
-    DB.all = s.conteudos || []; pubRefresh(); DB.novidades = s.novidades || []; DB.canais = s.canais || []; DB.anuncios = s.anuncios || []; DB.marcas = s.marcas || []; DB.artistas = s.artistas || []; DB.playlists = s.playlists || []; Object.assign(DB.config, s.config || {});
+    DB.all = s.conteudos || []; pubRefresh(); DB.novidades = s.novidades || []; DB.canais = s.canais || []; DB.anuncios = s.anuncios || []; DB.marcas = s.marcas || []; DB.colecoes = s.colecoes || []; DB.artistas = s.artistas || []; DB.playlists = s.playlists || []; Object.assign(DB.config, s.config || {});
     try { DB.acessos = JSON.parse(localStorage.getItem(LS + '-acessos')) || {}; } catch {}
     try { DB.votos = JSON.parse(localStorage.getItem(LS + '-votos')) || {}; } catch {}
     arqVirtuais(); return;
@@ -696,6 +708,7 @@ async function loadAll() {
   au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (rota() === 'admin') route(); });
   const none = () => ({ docs: [] });
   const [c, n, g, k, a, mk, ac, ar, pl] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(none), fs.getDocs(fs.collection(FB.db, 'anuncios')).catch(none), fs.getDocs(fs.collection(FB.db, 'marcas')).catch(none), fs.getDocs(fs.collection(FB.db, 'acessos')).catch(none), fs.getDocs(fs.collection(FB.db, 'artistas')).catch(none), fs.getDocs(fs.collection(FB.db, 'playlists')).catch(none)]);
+  fs.getDocs(fs.collection(FB.db, 'colecoes')).then(r => { DB.colecoes = r.docs.map(d => ({ id: d.id, ...d.data() })); _urls = null; if (['inicio', 'admin'].includes(rota()) || rota().startsWith('evento-') || /^evento\//.test(location.pathname.slice(1))) route(); else drawNav(rota()); }).catch(() => {});
   fs.getDocs(fs.collection(FB.db, 'avaliacoes')).then(r => { DB.votos = Object.fromEntries(r.docs.map(d => [d.id, d.data()])); }).catch(() => {});
   DB.artistas = ar.docs.map(d => ({ id: d.id, ...d.data() })); DB.playlists = pl.docs.map(d => ({ id: d.id, ...d.data() }));
   DB.marcas = mk.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -781,6 +794,7 @@ const ICON = {
 };
 function drawNav(cur) {
   const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['channels','Channels'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['music','Music'],['leituras','Leituras']];
+  eventos().filter(e => e.noMenu).forEach(e => top.splice(1, 0, ['evento-' + e.id, e.menu || e.nome]));
   $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'channels' && (cur.startsWith('marca-') || cur === 'canais')) || (h === 'music' && (cur.startsWith('artista~') || cur.startsWith('playlist-'))) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('') + `<button type="button" class="${maisOn(cur) ? 'on' : ''}" data-mais aria-haspopup="menu">Mais <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
   const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['channels','Channels','canais'],['explorar','Explorar','explorar'],['music','Music','music']];
   const isExp = ['explorar','programas','podcasts','series','filmes','especiais','leituras'].includes(cur);
@@ -801,7 +815,7 @@ const TIPO_URL = { programa: 'programa', podcast: 'podcast', serie: 'serie', fil
 const CANAL_URL = { tv: 'tv', radio: 'radio', estacao: 'estacao', especial: 'ao-vivo' };
 let _urls = null, _urlsK = '';
 function mapaUrls() {
-  const k = [DB.all.length, DB.canais.length, (DB.marcas || []).length, (DB.playlists || []).length, DB.all.reduce((a, c) => a + (c.titulo || '').length, 0)].join('|');
+  const k = [DB.all.length, DB.canais.length, (DB.marcas || []).length, (DB.colecoes || []).length, (DB.playlists || []).length, DB.all.reduce((a, c) => a + (c.titulo || '').length, 0)].join('|');
   if (_urls && k === _urlsK) return _urls;
   const ida = new Map(), volta = new Map();
   const add = (pre, lista, nome, rotaDe) => { const usados = new Set(); [...lista].sort((a, b) => (a.criado || a.ordem || 0) - (b.criado || b.ordem || 0) || String(a.id).localeCompare(String(b.id))).forEach(x => { let b = nomeUrl(nome(x)) || String(x.id).toLowerCase(), s = b, n = 2; while (usados.has(s)) s = b + '-' + n++; usados.add(s); ida.set(rotaDe(x), pre + '/' + s); volta.set(pre + '/' + s, rotaDe(x)); }); };
@@ -809,6 +823,7 @@ function mapaUrls() {
   for (const [t, pre] of Object.entries(CANAL_URL)) add(pre, DB.canais.filter(c => c.tipo === t), c => c.nome, c => 'canal-' + c.id);
   add('channel', DB.marcas || [], m => m.nome, m => 'marca-' + m.id);
   add('playlist', DB.playlists || [], p => p.nome, p => 'playlist-' + p.id);
+  add('evento', DB.colecoes || [], e => e.nome, e => 'evento-' + e.id);
   _urlsK = k; return _urls = { ida, volta };
 }
 function bonita(h) {
@@ -838,6 +853,7 @@ function marcarRota(h) {
   const m = h.match(/^(c|play|ler)-([^~]+)/); if (m) return marcar('c:' + m[2]);
   if (h.startsWith('canal-')) return marcar('ch:' + h.slice(6));
   if (h.startsWith('marca-')) return marcar('m:' + h.slice(6));
+  if (h.startsWith('evento-')) return marcar('ev:' + h.slice(7));
   if (h.startsWith('artista~')) return marcar('art:' + decodeURIComponent(h.slice(8)));
   if (h.startsWith('playlist-')) return marcar('pl:' + h.slice(9));
 }
@@ -855,6 +871,7 @@ function route() {
   else if (h === 'canais' || h === 'channels') viewMarcas();
   else if (h === 'lancamentos') viewLancamentos();
   else if (h.startsWith('marca-')) viewMarca(h.slice(6));
+  else if (h.startsWith('evento-')) viewEvento(h.slice(7));
   else if (h === 'music') viewMusic();
   else if (h.startsWith('playlist-')) viewPlaylist(h.slice(9));
   else if (h.startsWith('artista~')) viewArtista(decodeURIComponent(h.slice(8)));
@@ -945,6 +962,7 @@ function viewHome() {
   rows += marcaRail();
   rows += adSlot('inicio', usedAds);
   rows += rail('Lançamentos', all.slice(0, 40), 'lancamentos');
+  rows += eventos().filter(e => e.noInicio !== false).map(eventoBand).join('');
   const byId = new Map(DB.conteudos.map(c => [c.id, c]));
   for (const f of DB.config.fileiras || []) { if (f.ativo === false || !f.titulo) continue; const its = (f.ids || []).map(id => byId.get(id)).filter(Boolean); if (its.length) rows += rail(f.titulo, its, its.length > RAIL_MAX ? 'fileira~' + f.id : ''); }
   rows += top10('Top 10 no ' + (DB.config.nome || 'QuiPlus') + ' hoje', DB.conteudos);
@@ -1744,7 +1762,7 @@ async function viewAdmin() {
     };
     return;
   }
-  const ABAS = [['conteudos','Conteúdos'],['music','Music'],['channels','Channels'],['aovivo','Ao vivo'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios e trailers'],['acessos','Analytics'],['push','Notificações'],['feed','Feed'],['suporte','Suporte'],['visual','Personalizar'],['ajustes','Ajustes'],['acesso','Contas e permissões']].filter(([k]) => k === 'acesso' ? DEMO || FB.dono : pode(k));
+  const ABAS = [['conteudos','Conteúdos'],['music','Music'],['channels','Channels'],['aovivo','Ao vivo'],['envios','Envios'],['feedback','Mensagens'],['anuncios','Anúncios e trailers'],['eventos','Abas especiais'],['acessos','Analytics'],['push','Notificações'],['feed','Feed'],['suporte','Suporte'],['visual','Personalizar'],['ajustes','Ajustes'],['acesso','Contas e permissões']].filter(([k]) => k === 'acesso' ? DEMO || FB.dono : pode(k));
   if (!ABAS.length) { app.innerHTML = '<section class="band"><div class="box" style="margin:30px auto;max-width:440px"><h1 style="font-size:30px">Sem abas liberadas</h1><p style="color:var(--mute)">Sua conta entrou, mas o dono ainda não liberou nenhuma parte do painel para você.</p><button class="btn" id="out">Sair</button></div></section>'; $('#out').onclick = async () => { await FB.au.signOut(FB.auth); viewAdmin(); }; return; }
   if (!ABAS.some(([k]) => k === admTab)) admTab = ABAS[0][0];
   if (!DEMO && pode('conteudos') && pode('aovivo')) arqSalvar();
@@ -1753,7 +1771,7 @@ async function viewAdmin() {
   <div class="tabs" id="at">${ABAS.map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
-  (({ conteudos: admList, channels: admMarcas, aovivo: admCanais, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, trailers: admAds, ajustes: admAjustes, music: admMusic, visual: admBrand, acesso: admAccess, acessos: admRelatorio, push: admPush, feed: admFeed, suporte: admSuporte })[admTab] || admList)();
+  (({ conteudos: admList, channels: admMarcas, aovivo: admCanais, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, trailers: admAds, ajustes: admAjustes, music: admMusic, visual: admBrand, acesso: admAccess, acessos: admRelatorio, push: admPush, feed: admFeed, suporte: admSuporte, eventos: admEventos })[admTab] || admList)();
 }
 /* ---------- importar do Internet Archive ---------- */
 const iaId = u => { const s = String(u || '').trim(); const m = s.match(/archive\.org\/(?:details|download|embed)\/([^/?#\s]+)/i); return m ? decodeURIComponent(m[1]) : /^[\w.-]{3,}$/.test(s) ? s : ''; };
@@ -2447,6 +2465,80 @@ async function adStats(box) {
   const rows = DB.anuncios.map(a => ({ a, v: g('adv:', 'a', a.id), vp: g('adv:', 'p', a.id), c: g('adc:', 'a', a.id), cp: g('adc:', 'p', a.id) })).sort((x, y) => y.v - x.v);
   box.querySelector('#abx').innerHTML = `<table class="rtab"><thead><tr><th>Anunciante</th><th class="n">Visualizações</th><th class="n">Pessoas que viram</th><th class="n">Cliques</th><th class="n">Pessoas que clicaram</th><th class="n">Taxa de clique</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.a.anunciante || 'Sem nome')}</td><td class="n">${nf(r.v)}</td><td class="n">${nf(r.vp)}</td><td class="n">${nf(r.c)}</td><td class="n">${nf(r.cp)}</td><td class="n">${r.v ? (r.c / r.v * 100).toFixed(1).replace('.', ',') + '%' : '–'}</td></tr>`).join('') || '<tr><td colspan="6">Nenhum anúncio.</td></tr>'}</tbody></table><p style="color:var(--mute);font-size:14px">Visualização conta quando o anúncio aparece na tela (faixas) ou é exibido antes do vídeo ou da música. Pessoas conta cada aparelho uma vez por dia. Contagem começou em 12/12/2026.</p>`;
 }
+/* ---------- abas especiais (eventos / coleções em destaque, estilo "Casa dos Animes") ---------- */
+const eventos = () => (DB.colecoes || []).filter(e => e.ativo !== false && e.nome && (!(e.ate > 0) || e.ate > Date.now()) && (!(e.de > 0) || e.de <= Date.now())).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+function eventoItems(e) {
+  const by = new Map(DB.conteudos.map(c => [c.id, c])), ks = String(e.chave || '').split(',').map(norm).map(x => x.trim()).filter(Boolean);
+  const l = (e.ids || []).map(id => by.get(id)).filter(Boolean);
+  if (ks.length) sorted(DB.conteudos.filter(c => !l.includes(c) && [c.selo, c.origem].some(v => v && ks.includes(norm(v).trim())))).forEach(c => l.push(c));
+  return l;
+}
+const evCor = e => /^#[0-9a-f]{6}$/i.test(e.cor || '') ? e.cor : '#2b14ff';
+const evTopo = (e, h1) => `${e.logo ? `<img class="evlogo" src="${esc(imgU(e.logo))}" alt="${esc(e.nome)}">` : `<${h1 ? 'h1' : 'h2'} class="evnome">${esc(e.nome)}</${h1 ? 'h1' : 'h2'}>`}${e.selo ? `<span class="evselo">${esc(e.selo)}</span>` : ''}${e.legenda ? `<p class="evleg">${esc(e.legenda)}</p>` : ''}`;
+function eventoBand(e) {
+  const its = eventoItems(e); if (!its.length) return '';
+  const rid = 'r' + uid();
+  return `<section class="evband" style="--ec:${evCor(e)};${bgVars(e.fundo, e.fundoM)}"><div class="evin"><div class="evside">${evTopo(e)}<a class="btn pri" href="#evento-${esc(e.id)}">Ver tudo</a></div><div class="evrail"><div class="rail${its.every(c => c.tipo === 'musica') ? ' sqr' : ''}" id="${rid}" tabindex="0">${its.slice(0, RAIL_MAX).map(poster).join('')}</div></div></div></section>`;
+}
+function viewEvento(id) {
+  const e = eventos().find(x => x.id === id) || ((FB?.user || window.__adm) && (DB.colecoes || []).find(x => x.id === id));
+  if (!e) { app.innerHTML = '<section class="band"><div class="empty">Esta aba especial não está mais no ar. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
+  const its = eventoItems(e), tipos = Object.keys(TIPOS).filter(t => its.some(c => c.tipo === t));
+  app.innerHTML = `<section class="evhero" style="--ec:${evCor(e)};${bgVars(e.fundo, e.fundoM)}"><div class="in">${evTopo(e, true)}${e.descricao ? `<p class="evdesc">${esc(e.descricao)}</p>` : ''}<div class="btns">${its[0] ? `<a class="btn pri" href="#c-${esc(its[0].id)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Começar</a>` : ''}<button class="btn" id="evSh">${IC_SH}Compartilhar</button></div></div></section>
+  ${tipos.length > 1 ? tipos.map(t => rail(TIPOS[t].nome, its.filter(c => c.tipo === t))).join('') : ''}
+  <section class="band"><div class="rowh"><h2>${tipos.length > 1 ? 'Tudo de ' + esc(e.nome) : 'Catálogo'}</h2></div>${its.length ? `<div class="grid${its.every(c => c.tipo === 'musica') ? ' sqg' : ''}">${its.map(poster).join('')}</div>` : '<div class="empty">Nenhum título nesta aba ainda.</div>'}</section>`;
+  $('#evSh').onclick = () => compartilhar(e.nome, '#evento-' + e.id, e.legenda || `${e.nome} no ${DB.config.nome || 'QuiPlus'}`);
+}
+function admEventos() {
+  const ab = $('#ab');
+  const list = () => {
+    const L = [...(DB.colecoes || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+    const st = e => e.ativo === false ? 'Escondida' : e.ate > 0 && e.ate <= Date.now() ? 'Encerrada' : e.de > Date.now() ? 'Entra em ' + new Date(e.de).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'No ar';
+    ab.innerHTML = `<p style="color:var(--mute);margin-top:0">Crie uma aba especial para um evento ou momento exclusivo: imagem de fundo, logo, uma legenda curta e os títulos escolhidos. Ela aparece como uma faixa de destaque no início, ganha página própria e, se quiser, um botão no menu de cima.</p><div class="btns" style="margin:0 0 16px"><button class="btn red" id="eAdd">+ Nova aba especial</button></div><div class="list">${L.map((e, k) => `<div class="li" style="grid-template-columns:120px minmax(0,1fr) auto">${e.fundo || e.logo ? `<img src="${esc(imgU(e.fundo || e.logo))}" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px">` : '<div class="ph" style="width:120px;aspect-ratio:16/9"></div>'}<div><b>${esc(e.nome)}</b><small style="display:block;color:var(--mute)">${esc(st(e))} · ${eventoItems(e).length} títulos${e.noMenu ? ' · no menu' : ''}${e.noInicio === false ? '' : ' · no início'}</small></div><div class="btns" style="margin:0">${k ? `<button class="btn sm" data-mv="${k}|-1" title="Subir">↑</button>` : ''}${k < L.length - 1 ? `<button class="btn sm" data-mv="${k}|1" title="Descer">↓</button>` : ''}<a class="btn sm" href="#evento-${esc(e.id)}" target="_blank">Ver</a><button class="btn sm" data-ed="${esc(e.id)}">Editar</button><button class="btn sm" data-del="${esc(e.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhuma aba especial ainda.</div>'}</div>`;
+    $('#eAdd').onclick = () => edit({ id: uid(), nome: '', menu: '', selo: 'COLEÇÃO EM DESTAQUE', legenda: '', descricao: '', cor: '#2b14ff', fundo: '', fundoM: '', logo: '', chave: '', ids: [], noInicio: true, noMenu: false, ativo: true, de: 0, ate: 0, ordem: L.length, criado: Date.now() }, true);
+    ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => edit(structuredClone(DB.colecoes.find(x => x.id === b.dataset.ed))));
+    ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar esta aba especial? Os títulos continuam no catálogo.', async () => { try { await del('colecoes', b.dataset.del); toast('Apagada'); } catch { toast('Erro ao apagar'); } list(); }));
+    ab.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => { const [k, d] = b.dataset.mv.split('|').map(Number); const j = k + d; [L[k], L[j]] = [L[j], L[k]]; try { for (let i = 0; i < L.length; i++) if (L[i].ordem !== i) await put('colecoes', { ...L[i], ordem: i }); } catch { toast('Erro ao salvar'); } list(); });
+  };
+  const edit = (e, isNew) => {
+    e.ids ||= []; let q = '';
+    const box = (id, key, cls, txt, lbl, small) => `<div class="coverbox"><div class="prev ${cls}" id="${id}p" style="${cls === 'logo' ? 'width:150px;aspect-ratio:2/1;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#000;' : ''}${e[key] ? `background-image:url('${esc(imgU(e[key]))}')` : ''}">${e[key] ? '' : txt}</div><label style="flex:1;min-width:160px">${lbl} <small>${small}</small><input type="file" accept="image/*" id="${id}"></label>${e[key] ? `<button type="button" class="btn sm" data-rmi="${key}">Remover</button>` : ''}</div>`;
+    const dl = v => v > 0 ? dtLocal(v) : '';
+    const sync = () => Object.assign(e, { nome: $('#eN').value.trim(), menu: $('#eMn').value.trim(), selo: $('#eS').value.trim(), legenda: $('#eL').value.trim(), descricao: $('#eD').value, cor: $('#eC').value, chave: $('#eK').value.trim(), noInicio: $('#eIn').checked, noMenu: $('#eMe').checked, ativo: $('#eOn').checked, de: $('#eDe').value ? new Date($('#eDe').value).getTime() : 0, ate: $('#eAt').value ? new Date($('#eAt').value).getTime() : 0 });
+    const by = () => new Map(DB.all.map(c => [c.id, c]));
+    const drawPick = () => {
+      const B = by(), t = norm(q), res = t ? DB.all.filter(c => !e.ids.includes(c.id) && norm(c.titulo).includes(t)).slice(0, 8) : [];
+      $('#ePk').innerHTML = `<div class="gchips">${e.ids.map(id => B.get(id)).filter(Boolean).map((c, k) => `<button type="button" class="on" data-rmc="${esc(c.id)}" title="Tirar">${k + 1}. ${esc(c.titulo)} ✕</button>`).join('') || '<span style="color:var(--mute)">Nenhum título escolhido ainda.</span>'}</div>${res.length ? `<div class="gchips">${res.map(c => `<button type="button" data-addc="${esc(c.id)}">+ ${esc(c.titulo)} <small>(${esc(TIPOS[c.tipo]?.um || '')})</small></button>`).join('')}</div>` : ''}`;
+    };
+    ab.innerHTML = `<form class="form" id="ef"><div class="rowh"><h2>${isNew ? 'Nova aba especial' : 'Editar aba especial'}</h2><button type="button" class="btn sm" id="eX" style="margin-left:auto">Voltar</button></div>
+    <div class="f2"><label>Nome da aba <small>ex.: Casa dos Animes, Festival de Forró</small><input type="text" id="eN" required maxlength="60" value="${esc(e.nome)}"></label><label>Nome curto no menu <small>opcional, se o nome for grande</small><input type="text" id="eMn" maxlength="20" value="${esc(e.menu || '')}"></label></div>
+    <div class="f2"><label>Linha acima da legenda <small>ex.: COLEÇÃO EM DESTAQUE, EVENTO ESPECIAL. Deixe vazio para não mostrar</small><input type="text" id="eS" maxlength="40" value="${esc(e.selo || '')}"></label><label>Cor de destaque<input type="color" id="eC" value="${esc(evCor(e))}" style="height:46px"></label></div>
+    <label>Legenda <small>texto curto que aparece embaixo da logo (até 200 letras)</small><textarea id="eL" maxlength="200" style="min-height:70px">${esc(e.legenda || '')}</textarea></label>
+    <label>Texto da página <small>opcional, aparece só na página da aba</small><textarea id="eD">${esc(e.descricao || '')}</textarea></label>
+    ${box('eIf', 'fundo', 'wide', 'Fundo<br>16:9', 'Imagem de fundo (computador)', '1920×1080 (16:9). A faixa e a página usam ela de fundo')}
+    ${box('eIm', 'fundoM', 'tall', 'Fundo<br>9:16', 'Imagem de fundo (celular)', '1080×1920 (9:16), opcional')}
+    ${box('eIl', 'logo', 'logo', 'Logo', 'Logo do evento', 'PNG com fundo transparente. Sem logo, aparece o nome escrito')}
+    <h3 style="margin:10px 0 0">Catálogo da aba</h3>
+    <label>Adicionar títulos <small>busque pelo nome. A ordem em que você adiciona é a ordem no site</small><input type="text" id="eQ" placeholder="Digite o nome do conteúdo"></label><div id="ePk" style="display:grid;gap:10px"></div>
+    <label>Puxar também pelo selo <small>opcional: todo conteúdo com este selo entra sozinho</small><input type="text" id="eK" value="${esc(e.chave || '')}"></label>
+    <h3 style="margin:10px 0 0">Onde e quando aparece</h3>
+    <label class="chk"><input type="checkbox" id="eIn" ${e.noInicio === false ? '' : 'checked'}> Mostrar a faixa na página inicial</label>
+    <label class="chk"><input type="checkbox" id="eMe" ${e.noMenu ? 'checked' : ''}> Botão no menu de cima (ao lado de Início)</label>
+    <div class="f2"><label>Entra no ar em <small>opcional</small><input type="datetime-local" id="eDe" value="${dl(e.de)}"></label><label>Sai do ar em <small>opcional: some sozinha nessa hora</small><input type="datetime-local" id="eAt" value="${dl(e.ate)}"></label></div>
+    <label class="chk"><input type="checkbox" id="eOn" ${e.ativo === false ? '' : 'checked'}> Aba ligada</label>
+    <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red">Salvar aba especial</button></div></form>`;
+    drawPick();
+    const hook = (id, key, w, h, type) => $('#' + id).onchange = async ev => { const f = ev.target.files[0]; if (!f) return; sync(); e[key] = await readImage(f, w, h, type); edit(e, isNew); };
+    hook('eIf', 'fundo', 1280, 720); hook('eIm', 'fundoM', 720, 1280); hook('eIl', 'logo', 600, 300, 'image/png');
+    ab.querySelectorAll('[data-rmi]').forEach(b => b.onclick = () => { sync(); e[b.dataset.rmi] = ''; edit(e, isNew); });
+    $('#eQ').oninput = ev => { q = ev.target.value; drawPick(); };
+    $('#ePk').onclick = ev => { const a = ev.target.closest('[data-addc]'), r = ev.target.closest('[data-rmc]'); if (a) { e.ids.push(a.dataset.addc); q = ''; $('#eQ').value = ''; } if (r) e.ids = e.ids.filter(x => x !== r.dataset.rmc); if (a || r) drawPick(); };
+    $('#eX').onclick = list;
+    $('#ef').onsubmit = async ev => { ev.preventDefault(); sync(); if (!e.nome) return toast('Preencha o nome'); try { await put('colecoes', e); _urls = null; toast('Aba especial salva'); drawNav(rota()); list(); } catch (er) { console.error(er); toast('Erro ao salvar (imagens muito grandes?)'); } };
+    scrollTo(0, 0);
+  };
+  list();
+}
 function admMarcas() {
   const ab = $('#ab');
   const list = () => {
@@ -2689,7 +2781,7 @@ const MAIS = [
   ['enviar', 'Enviar canal', 'Mande sua TV, rádio ou live', '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>']
 ];
 const maisOn = cur => ['feed', 'suporte', 'mais', 'graficos'].includes(cur) || cur.startsWith('graficos~') || cur.startsWith('enviar');
-const maisItens = () => MAIS.map(([h, t, d, i]) => `<a href="#${h}"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i}</svg></span><span><b>${t}</b><small>${d}</small></span></a>`).join('');
+const maisItens = () => [...eventos().filter(e => e.noMenu).map(e => ['evento-' + e.id, e.menu || e.nome, e.legenda ? e.legenda.slice(0, 40) + (e.legenda.length > 40 ? '…' : '') : 'Aba especial', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>']), ...MAIS].map(([h, t, d, i]) => `<a href="#${h}"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i}</svg></span><span><b>${t}</b><small>${d}</small></span></a>`).join('');
 function maisMenu(btn) {
   const old = $('#maisPop'); if (old) { old.remove(); return; }
   const m = document.createElement('div'); m.id = 'maisPop'; m.className = 'maisPop';
@@ -2879,7 +2971,7 @@ async function arqSalvar() {
 }
 
 /* ---------- painel: permissões das contas ---------- */
-const PERMS = [['conteudos', 'Conteúdos'], ['music', 'Music'], ['channels', 'Channels'], ['aovivo', 'Ao vivo'], ['envios', 'Envios'], ['feedback', 'Mensagens'], ['anuncios', 'Anúncios e trailers'], ['acessos', 'Analytics'], ['push', 'Notificações'], ['feed', 'Feed e stories'], ['suporte', 'Suporte'], ['visual', 'Personalizar'], ['ajustes', 'Ajustes']];
+const PERMS = [['conteudos', 'Conteúdos'], ['music', 'Music'], ['channels', 'Channels'], ['aovivo', 'Ao vivo'], ['envios', 'Envios'], ['feedback', 'Mensagens'], ['anuncios', 'Anúncios e trailers'], ['eventos', 'Abas especiais'], ['acessos', 'Analytics'], ['push', 'Notificações'], ['feed', 'Feed e stories'], ['suporte', 'Suporte'], ['visual', 'Personalizar'], ['ajustes', 'Ajustes']];
 const pode = k => !FB || DEMO || FB.dono || !Array.isArray(FB.perms) || FB.perms.includes(k);
 async function admFeed() {
   const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando…</p>';
