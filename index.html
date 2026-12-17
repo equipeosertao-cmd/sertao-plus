@@ -635,8 +635,18 @@ function normStream(u) {
   return u;
 }
 function srcFromEmbed(u) { const m = String(u || '').match(/src=["']([^"']+)["']/); return m ? m[1] : String(u || '').trim(); }
+/* Twitch: canal ao vivo (twitch.tv/canal), vídeo salvo (twitch.tv/videos/123) ou clipe. A Twitch exige o nome do site (parent) no link */
+function twitchUrl(u) {
+  u = String(u || '').trim(); if (!/twitch\.tv/i.test(u)) return '';
+  const par = [...new Set([location.hostname, 'quiplus.com.br', 'www.quiplus.com.br'].filter(Boolean))].map(h => 'parent=' + encodeURIComponent(h)).join('&');
+  let m = u.match(/(?:clips\.twitch\.tv\/(?:embed\?clip=)?|twitch\.tv\/[\w]+\/clip\/)([\w-]+)/i); if (m) return `https://clips.twitch.tv/embed?clip=${m[1]}&${par}&autoplay=true`;
+  m = u.match(/twitch\.tv\/videos\/(\d+)/i) || u.match(/[?&]video=v?(\d+)/i); if (m) return `https://player.twitch.tv/?video=v${m[1]}&${par}&autoplay=true`;
+  m = u.match(/[?&]channel=([\w]+)/i) || u.match(/twitch\.tv\/(?!videos|directory|p\/|settings|subscriptions)([\w]{2,})/i); if (m) return `https://player.twitch.tv/?channel=${m[1].toLowerCase()}&${par}&autoplay=true`;
+  return '';
+}
 function embedUrl(ep) {
   const link = srcFromEmbed(ep.link);
+  if (twitchUrl(link)) return twitchUrl(link);
   if (ep.tipo === 'video') {
     const id = ytId(link);
     if (id) return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
@@ -1505,6 +1515,7 @@ function mountTV(box, url) {
   url = srcFromEmbed(url);
   const pl = String(url).match(/[?&]list=([\w-]+)/);
   if (pl && /youtu/.test(url) && !/[?&]v=/.test(url)) return mountStation(box, pl[1]);
+  if (twitchUrl(url)) { box.innerHTML = `<iframe src="${esc(twitchUrl(url))}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; return; }
   if (ytId(url) || /youtube\.com\//.test(url)) { box.innerHTML = `<iframe src="${esc(embedUrl({ tipo:'video', link:url }))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
   if (!/\.m3u8(\?|$)/i.test(url)) { box.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; return; }
   const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true; box.innerHTML = ''; box.append(v);
@@ -1922,7 +1933,7 @@ function editor(orig, isNew) {
   const defTipo = () => c.tipo === 'leitura' ? 'texto' : c.tipo === 'podcast' || c.tipo === 'musica' ? 'audio' : 'video';
   const epForm = (e, k) => `<div class="epf" data-k="${k}"><div class="h"><b>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo' : TIPOS[c.tipo].ep.replace(/s$/, ''))} ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Descer">↓</button><button type="button" class="btn sm" data-rm aria-label="Remover">Remover</button></div>
     <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
-    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube (também serve live). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
+    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube ou na Twitch (canal ao vivo, vídeo salvo ou clipe). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
     <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
     ${c.tipo === 'musica' ? `<label>Letra <small>opcional; aparece no player em tela cheia</small><textarea data-f="letra" style="min-height:120px">${esc(e.letra || '')}</textarea></label>` : `<label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label>`}</div>`;
   const draw = () => {
@@ -2095,7 +2106,7 @@ function gradeEditor(el, G, full) {
   return () => sync().filter(x => x.inicio && x.titulo).map(({ inicio, fim, titulo, descricao, conteudoId, dias }) => ({ inicio, fim: fim || '', titulo: String(titulo).slice(0, 120), descricao: String(descricao || '').slice(0, 300), conteudoId: conteudoId || '', dias: dias || [] }));
 }
 const CH_FIELDS = (x, tipo, pub) => `<div class="f2"><label>Nome do ${CHL[tipo].curto}<input type="text" id="kN" required value="${esc(x.nome)}"></label><label>Gênero <small>ex.: Notícias, Música, Esporte (separe por vírgula)</small><input type="text" id="kG" value="${esc(x.genero || '')}"></label></div>${pub || tipo === 'especial' ? '' : `<label>Número do canal <small>opcional, ex.: 1, 2, 10. A lista segue essa ordem</small><input type="number" min="0" max="9999" id="kNum" value="${esc(x.numero ?? '')}" style="max-width:160px"></label>`}
-  <label>Link ${tipo === 'tv' ? '<small>.m3u8 (ou link de live do YouTube)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' || tipo === 'tv' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt" data-tv="${tipo === 'tv' ? 1 : 0}">${tipo === 'radio' ? 'Testar o som' : 'Testar o link'}</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se ${tipo === 'radio' ? 'tocar' : 'abrir'} aqui, funciona para todo mundo.</small></div>` : ''}
+  <label>Link ${tipo === 'tv' ? '<small>.m3u8, link de live do YouTube ou canal da Twitch (twitch.tv/nome)</small>' : tipo === 'estacao' ? '<small>link da playlist do YouTube (toca como uma TV, em sequência)</small>' : tipo === 'radio' ? '<small>link direto do stream da rádio (mp3, aac ou .m3u8)</small>' : '<small>link da live no YouTube ou na Twitch</small>'}<input type="text" id="kU" value="${esc(x.url)}" placeholder="https://"></label>${tipo === 'radio' || tipo === 'tv' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:-4px"><button type="button" class="btn sm" id="kUt" data-tv="${tipo === 'tv' ? 1 : 0}">${tipo === 'radio' ? 'Testar o som' : 'Testar o link'}</button><small id="kUm" style="color:var(--mute)">Teste antes de salvar: se ${tipo === 'radio' ? 'tocar' : 'abrir'} aqui, funciona para todo mundo.</small></div>` : ''}
   ${tipo === 'tv' || tipo === 'radio' ? `<div class="f2"><label>Cidade <small>obrigatória, de onde é a emissora</small><input type="text" id="kCid" maxlength="60" required value="${esc(x.cidade || '')}" placeholder="Ex.: Quixeramobim"></label><label>Estado (UF) <small>obrigatório</small><input type="text" id="kUf" maxlength="2" minlength="2" required pattern="[A-Za-z]{2}" title="Sigla do estado, ex.: CE" value="${esc(x.uf || '')}" placeholder="CE" style="text-transform:uppercase;max-width:90px"></label></div><label>Região <small>obrigatória, ex.: Sertão Central (usada nos gráficos de audiência)</small><input type="text" id="kRg" maxlength="60" required value="${esc(x.regiao || '')}"></label>
   ${pub ? '' : `<fieldset class="ctf"><legend>Formas de contato da emissora <small>opcional, aparecem para o público na página da ${tipo === 'radio' ? 'rádio' : 'TV'}</small></legend><div class="f2"><label>WhatsApp <small>com DDD</small><input type="tel" id="kWa" maxlength="20" value="${esc(x.whatsapp || '')}" placeholder="(88) 99999-9999"></label><label>E-mail<input type="email" id="kEm" maxlength="120" value="${esc(x.emailPub || '')}" placeholder="contato@emissora.com.br"></label></div><div class="f2"><label>Site<input type="text" id="kSt" maxlength="200" value="${esc(x.site || '')}" placeholder="https://"></label><label>Instagram<input type="text" id="kIg" maxlength="60" value="${esc(x.instagram || '')}" placeholder="@emissora"></label></div></fieldset>`}` : ''}
   <label>Sobre o ${CHL[tipo].curto}<textarea id="kD">${esc(x.descricao || '')}</textarea></label>
@@ -2114,6 +2125,7 @@ function testarSom(url, msg, tv) {
   if (/^http:\/\//i.test(url)) return bad('O link começa com http:// (sem o "s"). Os navegadores bloqueiam esse tipo de link em sites seguros, então ninguém vai conseguir abrir. Peça à emissora um link que comece com https://.');
   if (!/^https:\/\//i.test(url)) return bad('Isso não parece um link. Ele precisa começar com https://');
   if (tv && (ytId(url) || /youtube\.com\/(channel|@)/i.test(url))) return good('Link do YouTube: certo. Ele toca dentro do site quando a live estiver no ar.');
+  if (tv && twitchUrl(url)) return good('Link da Twitch: certo. A transmissão toca dentro do site quando o canal estiver ao vivo.');
   if (/radios\.com\.br|\.html?(\?|$)/i.test(url)) return bad('Esse é o link de uma página da internet, não da transmissão. Peça à emissora o link direto do sinal (stream).');
   const alts = tv ? [url] : streamAlts(url); let k = 0;
   msg.textContent = 'Testando… (pode levar alguns segundos)';
