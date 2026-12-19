@@ -18,3 +18,11 @@ fs.unlinkSync(tmp);
 const s = fs.readFileSync(out, 'utf8');
 require('acorn').parse(s, { ecmaVersion: 2015 }); // garante sintaxe ES2015 (sem async, ?. etc.)
 console.log('legacy.js ok', (s.length / 1024 | 0) + ' KB');
+// jogos (Games): cada jogo é um arquivo à parte, carregado só quando abre; gera a versão compatível de cada um
+const dirJogos = path.join(path.dirname(src), 'jogos');
+if (fs.existsSync(dirJogos)) fs.readdirSync(dirJogos).filter(f => f.endsWith('.js') && !f.endsWith('.legacy.js')).forEach(f => {
+  const saida = path.join(dirJogos, f.replace(/\.js$/, '.legacy.js'));
+  esbuild.buildSync({ entryPoints: [path.join(dirJogos, f)], bundle: false, format: 'iife', target: ['chrome53'], minify: true, outfile: saida, legalComments: 'none', logLevel: 'warning' });
+  require('acorn').parse(fs.readFileSync(saida, 'utf8'), { ecmaVersion: 2015 });
+  console.log('jogos/' + path.basename(saida) + ' ok');
+});
