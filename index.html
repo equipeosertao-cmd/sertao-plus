@@ -2819,12 +2819,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#maisPop'
 const GAMES = [{ id: 'mini-golf', nome: 'Mini Golf', desc: 'Golfe com cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte. 3 níveis, 5 fases cada, até 4 jogadores.' }];
 const ehCelular = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
 let gamesP = null;
-function carregarGames() {
-  return gamesP ||= new Promise((ok, erro) => {
+function carregarGames(tela) {
+  return (gamesP ||= new Promise((ok, erro) => {
     const s = document.createElement('script'); s.src = '/jogos/minigolf' + (window.__qpLegacy ? '.legacy' : '') + '.js?v=' + (document.documentElement.getAttribute('data-v') || '1');
-    s.onload = () => window.QPGames ? window.QPGames.carregarLibs('/jogos/').then(() => ok(window.QPGames)) : erro(new Error('jogo não carregou'));
+    s.onload = () => window.QPGames ? ok(window.QPGames) : erro(new Error('jogo não carregou'));
     s.onerror = () => { gamesP = null; erro(new Error('jogo não carregou')); }; document.head.append(s);
-  });
+  })).then(QG => QG.carregarLibs('/jogos/', tela).then(() => QG)); // a tela grande também carrega o 3D (three.js)
 }
 const golfeCapa = () => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><linearGradient id="gcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="160" height="90" fill="url(#gcS)"/><circle cx="118" cy="34" r="12" fill="#fff3b0"/><rect y="52" width="160" height="38" fill="#2a7fb8"/><path d="M0 60h110M8 60v18M22 60v18M36 60v18M50 60v18M64 60v18M78 60v18M92 60v18" stroke="#3b2a2a" stroke-width="3"/><path d="M14 70 Q80 56 146 74 L150 90 H10Z" fill="#2fae5a"/><circle cx="120" cy="76" r="4" fill="#111"/><path d="M120 76V54" stroke="#fff" stroke-width="1.5"/><path d="M120 54l12 4-12 4z" fill="#f2c14e"/><circle cx="44" cy="78" r="3.2" fill="#ff4d5e" stroke="#fff"/></svg>`;
 function viewGames() {
@@ -2838,7 +2838,7 @@ function viewGames() {
 function viewJogo(id) {
   if (!GAMES.some(g => g.id === id)) return viewGames();
   app.innerHTML = '<section class="band"><div class="empty">Carregando o jogo…</div></section>';
-  carregarGames().then(QG => {
+  carregarGames(true).then(QG => {
     if (rota() !== 'game~' + id) return;
     if (jogoParar) jogoParar();
     jogoParar = QG.tela({ fb: () => FB, sair: () => ir('games') });
