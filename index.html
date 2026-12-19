@@ -70,6 +70,7 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gmw{max-width:1100px;margin:0 auto}.gmsub{color:var(--mute);font-size:17px;max-width:760px}.gmsub b{color:var(--ink)}.gmcel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;display:flex;flex-direction:column;gap:10px}.gmcel .btn{align-self:flex-start}.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:22px 0}.gmcard{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s}.gmcard:hover,.gmcard:focus-visible{transform:translateY(-3px)}.gmimg{aspect-ratio:16/9;display:block}.gmtxt{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px}.gmtxt b{font-size:22px}.gmtxt small{color:var(--mute);font-size:14px}.gmtxt .btn{align-self:flex-start;margin-top:8px}.gmcomo{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px 22px}.gmcomo ol{margin:0;padding-left:20px;color:var(--mute);line-height:1.8}.gmcomo b{color:var(--ink)}
 h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
 .hide{display:none!important}
 /* topo */
@@ -803,7 +804,7 @@ const ICON = {
   music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
 };
 function drawNav(cur) {
-  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['channels','Channels'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['music','Music'],['leituras','Leituras']];
+  const top = [['inicio','Início'],['ao-vivo','Ao vivo'],['channels','Channels'],['programas','Programas'],['podcasts','Podcasts'],['series','Séries'],['filmes','Filmes'],['especiais','Especiais'],['music','Music'],['leituras','Leituras'],['games','Games']];
   eventos().filter(e => e.noMenu).forEach(e => top.splice(1, 0, ['evento-' + e.id, e.menu || e.nome]));
   $('#nav').innerHTML = top.map(([h, t]) => `<a href="#${h}" class="${h === cur || (h === 'ao-vivo' && cur.startsWith('ao-vivo')) || (h === 'channels' && (cur.startsWith('marca-') || cur === 'canais')) || (h === 'music' && (cur.startsWith('artista~') || cur.startsWith('playlist-'))) ? 'on' : ''} ${h === 'ao-vivo' ? 'lv' : ''}">${t}</a>`).join('') + `<button type="button" class="${maisOn(cur) ? 'on' : ''}" data-mais aria-haspopup="menu">Mais <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
   const bot = [['inicio','Início','inicio'],['ao-vivo','Ao vivo','ao-vivo'],['channels','Channels','canais'],['explorar','Explorar','explorar'],['music','Music','music']];
@@ -812,8 +813,8 @@ function drawNav(cur) {
 }
 const PLURAL = { programas:'programa', podcasts:'podcast', series:'serie', filmes:'filme', especiais:'especial', leituras:'leitura', music:'musica' };
 
-let heroTimer = null, hls = null;
-function cleanup() { clearInterval(heroTimer); if (!radioOn()) audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
+let heroTimer = null, hls = null, jogoParar = null;
+function cleanup() { if (jogoParar) { const f = jogoParar; jogoParar = null; try { f(); } catch (e) { console.warn(e); } } clearInterval(heroTimer); if (!radioOn()) audParar(); if (hls) { hls.destroy(); hls = null; } window.speechSynthesis?.cancel?.(); }
 
 /* rota atual: caminho do endereço (quiplus.com.br/music); aceita também o formato antigo com # */
 function rota() { const p = location.pathname.replace(/^\/+|\/+$/g, ''); let h = p && p !== 'index.html' ? p : location.hash.slice(1); try { h = decodeURIComponent(h); } catch {} return interna(h) || 'inicio'; }
@@ -840,6 +841,8 @@ function bonita(h) {
   h = String(h || '').replace(/^#/, ''); try { h = decodeURIComponent(h); } catch {}
   if (!h || h === 'inicio') return '';
   if (h.startsWith('artista~')) return 'artista/' + (nomeUrl(h.slice(8)) || encodeURIComponent(h.slice(8)));
+  if (h.startsWith('controle~')) return 'jogar/' + h.slice(9);
+  if (h.startsWith('game~')) return 'games/' + h.slice(5);
   const M = mapaUrls();
   let m = h.match(/^play-(.+)$/); if (m && M.ida.has('c-' + m[1])) return M.ida.get('c-' + m[1]) + '/assistir';
   m = h.match(/^ler-([^~]+)~(\d+)$/); if (m && M.ida.has('c-' + m[1])) return M.ida.get('c-' + m[1]) + '/capitulo-' + (+m[2] + 1);
@@ -848,6 +851,8 @@ function bonita(h) {
 function interna(p) {
   p = String(p || '').replace(/^\/+|\/+$/g, ''); if (!p.includes('/')) return p;
   const [a, b, c] = p.split('/');
+  if (a === 'jogar') return b ? 'controle~' + b.toUpperCase() : 'jogar';
+  if (a === 'games') return b ? 'game~' + b : 'games';
   if (a === 'artista') { const ar = typeof artistas === 'function' ? artistas().find(x => nomeUrl(x.nome) === b) : null; return 'artista~' + (ar ? ar.nome : b.replace(/-/g, ' ')); }
   const M = mapaUrls(), r = M.volta.get(a + '/' + b); if (!r) return p;
   if (c === 'assistir') return r.replace(/^c-/, 'play-');
@@ -855,7 +860,7 @@ function interna(p) {
   return r;
 }
 const urlDe = h => '/' + bonita(h).split('/').map(x => encodeURIComponent(x).replace(/%7E/gi, '~')).join('/');
-const SECOES = { inicio: 'Início', 'ao-vivo': 'Ao vivo: TV', 'ao-vivo-estacoes': 'Ao vivo: Estações', 'ao-vivo-radio': 'Ao vivo: Rádio', 'ao-vivo-especiais': 'Ao vivo: Especiais', channels: 'Channels', programas: 'Programas', podcasts: 'Podcasts', series: 'Séries', filmes: 'Filmes', especiais: 'Especiais', music: 'Music', leituras: 'Leituras', explorar: 'Explorar', busca: 'Busca', enviar: 'Enviar canal', lancamentos: 'Lançamentos', feed: 'Feed', suporte: 'Suporte', mais: 'Mais', graficos: 'Gráficos de audiência' };
+const SECOES = { inicio: 'Início', 'ao-vivo': 'Ao vivo: TV', 'ao-vivo-estacoes': 'Ao vivo: Estações', 'ao-vivo-radio': 'Ao vivo: Rádio', 'ao-vivo-especiais': 'Ao vivo: Especiais', channels: 'Channels', programas: 'Programas', podcasts: 'Podcasts', series: 'Séries', filmes: 'Filmes', especiais: 'Especiais', music: 'Music', leituras: 'Leituras', explorar: 'Explorar', busca: 'Busca', enviar: 'Enviar canal', lancamentos: 'Lançamentos', feed: 'Feed', suporte: 'Suporte', mais: 'Mais', graficos: 'Gráficos de audiência', games: 'Games', jogar: 'Controle de jogo' };
 function marcarRota(h) {
   if (h === 'admin') return;
   if (h === 'canais') h = 'channels'; if (h.startsWith('enviar')) h = 'enviar';
@@ -866,6 +871,7 @@ function marcarRota(h) {
   if (h.startsWith('evento-')) return marcar('ev:' + h.slice(7));
   if (h.startsWith('artista~')) return marcar('art:' + decodeURIComponent(h.slice(8)));
   if (h.startsWith('playlist-')) return marcar('pl:' + h.slice(9));
+  if (h.startsWith('game~')) return marcar('game:' + h.slice(5));
 }
 function route() {
   cleanup(); pubRefresh(); $('#maisPop')?.remove();
@@ -890,6 +896,9 @@ function route() {
   else if (h === 'feed') viewFeed();
   else if (h === 'suporte') viewSuporte();
   else if (h === 'mais') viewMais();
+  else if (h === 'games') viewGames();
+  else if (h.startsWith('game~')) viewJogo(h.slice(5));
+  else if (h === 'jogar' || h.startsWith('controle~')) viewControle(h.split('~')[1] || '');
   else if (h === 'novidades') { ir('inicio', true); return; }
   else if (h === 'explorar') viewExplore();
   else if (h.startsWith('genero~')) viewGenre(h.slice(7));
@@ -2789,6 +2798,7 @@ async function viewGraficos(canalId) {
 const MAIS = [
   ['feed', 'Feed', 'Novidades, stories e enquetes', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/>'],
   ['suporte', 'Suporte', 'Tire suas dúvidas', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/>'],
+  ['games', 'Games', 'Jogue na TV com o celular de controle', '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="13.5" r="1"/>'],
   ['graficos', 'Gráficos', 'Audiência das TVs e rádios', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ['enviar', 'Enviar canal', 'Mande sua TV, rádio ou live', '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>']
 ];
@@ -2804,6 +2814,44 @@ function maisMenu(btn) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-mais]'); if (b) { e.preventDefault(); maisMenu(b); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#maisPop')?.remove(); });
+
+/* ---------- Games: o jogo roda na tela grande e o celular vira o controle (jogos/minigolf.js) ---------- */
+const GAMES = [{ id: 'mini-golf', nome: 'Mini Golf', desc: 'Golfe com cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte. 3 níveis, 5 fases cada, até 4 jogadores.' }];
+const ehCelular = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+let gamesP = null;
+function carregarGames() {
+  return gamesP ||= new Promise((ok, erro) => {
+    const s = document.createElement('script'); s.src = '/jogos/minigolf' + (window.__qpLegacy ? '.legacy' : '') + '.js?v=' + (document.documentElement.getAttribute('data-v') || '1');
+    s.onload = () => window.QPGames ? window.QPGames.carregarLibs('/jogos/').then(() => ok(window.QPGames)) : erro(new Error('jogo não carregou'));
+    s.onerror = () => { gamesP = null; erro(new Error('jogo não carregou')); }; document.head.append(s);
+  });
+}
+const golfeCapa = () => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><linearGradient id="gcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="160" height="90" fill="url(#gcS)"/><circle cx="118" cy="34" r="12" fill="#fff3b0"/><rect y="52" width="160" height="38" fill="#2a7fb8"/><path d="M0 60h110M8 60v18M22 60v18M36 60v18M50 60v18M64 60v18M78 60v18M92 60v18" stroke="#3b2a2a" stroke-width="3"/><path d="M14 70 Q80 56 146 74 L150 90 H10Z" fill="#2fae5a"/><circle cx="120" cy="76" r="4" fill="#111"/><path d="M120 76V54" stroke="#fff" stroke-width="1.5"/><path d="M120 54l12 4-12 4z" fill="#f2c14e"/><circle cx="44" cy="78" r="3.2" fill="#ff4d5e" stroke="#fff"/></svg>`;
+function viewGames() {
+  const cel = ehCelular();
+  app.innerHTML = `<section class="band"><div class="gmw"><h1 style="font-size:clamp(32px,5vw,50px)">Games</h1>
+    <p class="gmsub">Os jogos rodam no <b>computador</b>, no <b>tablet</b> ou no <b>navegador da TV</b>. O controle é o seu <b>celular</b>: é só ler o QR Code que aparece na tela.</p>
+    ${cel ? `<div class="gmcel"><span><b>Você está no celular.</b> Abra <b>${esc(location.host)}/games</b> no computador ou na TV e use este celular como controle.</span><a class="btn red" href="#jogar">Já abri o jogo: usar como controle</a></div>` : ''}
+    <div class="gmgrid">${GAMES.map(g => `<a class="gmcard" href="#game~${g.id}"><span class="gmimg">${golfeCapa()}</span><span class="gmtxt"><b>${esc(g.nome)}</b><small>${esc(g.desc)}</small><span class="btn ${cel ? '' : 'red'} sm">${cel ? 'Ver como funciona' : 'Jogar'}</span></span></a>`).join('')}</div>
+    <div class="gmcomo"><h2>Como jogar</h2><ol><li>Abra o jogo na tela grande.</li><li>No celular, aponte a câmera para o QR Code (ou abra <b>${esc(location.host)}/jogar</b> e digite o código).</li><li>Segure o celular em pé: ele vira um controle com setas, A, B, C, Start e Select.</li><li>Até 4 pessoas jogam juntas, cada uma com o seu celular.</li></ol></div></div></section>`;
+}
+function viewJogo(id) {
+  if (!GAMES.some(g => g.id === id)) return viewGames();
+  app.innerHTML = '<section class="band"><div class="empty">Carregando o jogo…</div></section>';
+  carregarGames().then(QG => {
+    if (rota() !== 'game~' + id) return;
+    if (jogoParar) jogoParar();
+    jogoParar = QG.tela({ fb: () => FB, sair: () => ir('games') });
+  }).catch(e => { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível abrir o jogo. Recarregue a página.</div></section>'; });
+}
+function viewControle(codigo) {
+  app.innerHTML = '<section class="band"><div class="empty">Abrindo o controle…</div></section>';
+  carregarGames().then(QG => {
+    if (!rota().startsWith('controle~') && rota() !== 'jogar') return;
+    if (jogoParar) jogoParar();
+    jogoParar = QG.controle({ codigo, fb: () => FB, sair: () => ir('games'), aoCodigo: c => { if (rota() === 'jogar') history.replaceState(null, '', urlDe('controle~' + c)); } });
+  }).catch(e => { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível abrir o controle. Recarregue a página.</div></section>'; });
+}
 function viewMais() {
   app.innerHTML = `<section class="band"><div class="feedw"><h1 style="font-size:clamp(32px,5vw,50px)">Mais</h1><div class="mpop mlist">${maisItens()}</div></div></section>`;
 }

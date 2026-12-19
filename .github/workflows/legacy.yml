@@ -2,7 +2,7 @@ name: Versão para navegadores antigos (Smart TVs)
 on:
   push:
     branches: [main]
-    paths: [index.html, tools/legacy/**]
+    paths: [index.html, tools/legacy/**, 'jogos/*.js', '!jogos/*.legacy.js']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,9 +22,9 @@ jobs:
         run: npm ci && node build.js ../../index.html ../../legacy.js
       - name: Publicar se mudou
         run: |
-          if git diff --quiet -- legacy.js; then echo "sem mudanças"; exit 0; fi
+          if git diff --quiet -- legacy.js jogos && [ -z "$(git ls-files --others --exclude-standard jogos)" ]; then echo "sem mudanças"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add legacy.js
+          git add legacy.js jogos/*.legacy.js
           git commit -m "Atualiza legacy.js (Smart TVs)"
           git push
