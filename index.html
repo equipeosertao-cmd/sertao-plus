@@ -2153,15 +2153,44 @@ function admImport() {
     } catch (e) { console.error(e); $('#yM').textContent = ytErr(e); b.disabled = false; b.textContent = 'Buscar playlist'; }
   };
 }
+/* livros de domínio público: o catálogo e os PDFs ficam no próprio site (pasta /livros); aqui vira conteúdo de Leitura */
+async function admLivros() {
+  const ab = $('#ab'); ab.innerHTML = '<div class="empty">Carregando o catálogo de livros…</div>';
+  let cat = [];
+  try { cat = await (await fetch('/livros/catalogo.json', { cache: 'no-store' })).json(); } catch (e) { ab.innerHTML = '<div class="empty">Não foi possível ler o catálogo de livros.</div>'; return; }
+  const tem = await Promise.all(cat.map(l => fetch('/' + l.pdf, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false)));
+  const ja = new Set(DB.all.map(c => c.livro).filter(Boolean));
+  const novos = cat.filter((l, i) => tem[i] && !ja.has(l.slug)), semPdf = cat.filter((l, i) => !tem[i]);
+  ab.innerHTML = `<form class="form" id="lvf"><div class="rowh"><h2>Livros de domínio público</h2><button type="button" class="btn sm" id="lvVolta" style="margin-left:auto">Voltar</button></div>
+  <p style="color:var(--mute);margin-top:0">Clássicos com texto livre (autores mortos há mais de 70 anos). Cada livro entra em Leituras com capa, sinopse, classificação e o PDF para folhear. ${ja.size ? `${cat.filter(l => ja.has(l.slug)).length} já estão no site.` : ''}</p>
+  ${novos.length ? `<label class="chk"><input type="checkbox" id="lvTodos" checked> Marcar todos (${novos.length})</label><div style="display:grid;gap:6px">${novos.map(l => `<label class="chk" style="align-items:flex-start"><input type="checkbox" data-lv="${esc(l.slug)}" checked> <span><b>${esc(l.titulo)}</b> <small style="color:var(--mute)">${esc(l.autor)}, ${esc(l.ano)} · ${ci(l.classificacao)}</small></span></label>`).join('')}</div>
+  <div class="btns"><button class="btn red" id="lvGo">Adicionar os marcados</button></div>` : '<p class="note">Todos os livros do catálogo já estão no site.</p>'}
+  ${semPdf.length ? `<p style="color:var(--mute)">${semPdf.length} do catálogo ainda sem PDF no site: ${semPdf.map(l => esc(l.titulo)).join(', ')}.</p>` : ''}<p id="lvM" style="color:var(--mute)"></p></form>`;
+  $('#lvVolta').onclick = () => admList();
+  if (!novos.length) return;
+  $('#lvTodos').onchange = e => ab.querySelectorAll('[data-lv]').forEach(c => c.checked = e.target.checked);
+  $('#lvf').onsubmit = async ev => {
+    ev.preventDefault();
+    const sel = novos.filter(l => ab.querySelector(`[data-lv="${CSS.escape(l.slug)}"]`)?.checked); if (!sel.length) return toast('Marque pelo menos um livro');
+    const b = $('#lvGo'); b.disabled = true; let n = 0;
+    for (const l of sel) {
+      $('#lvM').textContent = `Adicionando ${n + 1} de ${sel.length}: ${l.titulo}…`;
+      const c = { id: uid(), tipo: 'leitura', titulo: l.titulo, genero: l.genero, classificacao: l.classificacao, selo: 'Domínio público', sinopse: `${l.autor}, ${l.ano}.\n\n${l.sinopse}`, capa: '/' + l.capa, banner: '', destaque: false, criado: Date.now() - n, livro: l.slug, autor: l.autor, episodios: [{ id: uid(), tipo: 'pdf', titulo: l.titulo, link: '/' + l.pdf, texto: '', descricao: `${l.autor}, ${l.ano}`, temporada: 1 }] };
+      try { await put('conteudos', c); n++; } catch (e) { console.error(e); }
+    }
+    toast(`${n} livros adicionados em Leituras`); admLivros();
+  };
+}
 function admList() {
   const ab = $('#ab');
   let filt = '';
   const draw = () => {
     const base = DB.conteudos.filter(c => c.tipo !== 'musica');
     const items = sorted(base).filter(c => !filt || c.tipo === filt);
-    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button><button class="btn" id="impIA">+ Importar podcast do Internet Archive</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${base.length})</option>${Object.entries(TIPOS).filter(([k]) => k !== 'musica').map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><p style="color:var(--mute);margin:-6px 0 14px">Álbuns e músicas ficam na aba <b>Music</b>.${base.some(c => c.lancamento > Date.now()) ? ` Agendados: ${base.filter(c => c.lancamento > Date.now()).length}.` : ''}</p><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}${agTag(c)}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button><button class="btn" id="impIA">+ Importar podcast do Internet Archive</button><button class="btn" id="impLv">+ Livros de domínio público</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${base.length})</option>${Object.entries(TIPOS).filter(([k]) => k !== 'musica').map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><p style="color:var(--mute);margin:-6px 0 14px">Álbuns e músicas ficam na aba <b>Music</b>.${base.some(c => c.lancamento > Date.now()) ? ` Agendados: ${base.filter(c => c.lancamento > Date.now()).length}.` : ''}</p><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}${agTag(c)}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
     $('#add').onclick = () => editor();
     $('#impIA').onclick = () => admImportIA('podcast');
+    $('#impLv').onclick = () => admLivros();
     $('#imp').onclick = () => admImport();
     $('#flt').onchange = e => { filt = e.target.value; draw(); };
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editor(DB.conteudos.find(c => c.id === b.dataset.ed)));
