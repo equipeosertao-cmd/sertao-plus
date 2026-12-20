@@ -368,6 +368,7 @@ const CSS = `
 .pl-letras button{width:clamp(44px,6.4vw,84px);aspect-ratio:1;border-radius:14px;border:none;background:#ffd43b;color:#1a1300;font:800 clamp(22px,3.6vw,46px) Poppins,Arial;cursor:pointer;box-shadow:0 5px 0 #b8901a}
 .pl-letras button.usada{opacity:.18;box-shadow:none}
 .pl-prog{display:flex;gap:8px;justify-content:center}.pl-prog i{width:clamp(26px,3vw,40px);height:8px;border-radius:9px;background:rgba(255,255,255,.18)}.pl-prog i.ok{background:#2fd67a}.pl-prog i.at{background:#ffd43b}
+.pl-pns{display:grid;gap:clamp(10px,1.4vw,18px);width:min(96vw,1400px)}.pl-pns.n2,.pl-pns.n3,.pl-pns.n4{grid-template-columns:1fr 1fr}.pl-pn{background:rgba(10,20,40,.7);border:3px solid var(--c);border-radius:20px;padding:clamp(10px,1.4vw,20px);display:flex;flex-direction:column;gap:10px;align-items:center}.pl-pn>b{font-size:clamp(14px,1.5vw,20px)}.pl-pns.n2 .pl-dica,.pl-pns.n3 .pl-dica,.pl-pns.n4 .pl-dica{font-size:clamp(16px,2vw,28px)}.pl-pns.n3 .pl-slots b,.pl-pns.n4 .pl-slots b,.pl-pns.n2 .pl-slots b{width:clamp(26px,3.4vw,52px);font-size:clamp(16px,2.4vw,32px)}
 .pl-placar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 /* memória */
 .mm{display:grid;gap:clamp(6px,1vw,14px);width:min(94vw,var(--mw,640px))}
@@ -476,10 +477,12 @@ function iniciarMesa(op) {
     },
     html() {
       if (S.modo === 'solo') return `${barra()}${this.blocoJog(S.jog[0], true)}<p style="font-size:13px">${ehCelular() ? '' : 'Digite as letras no teclado. Backspace apaga, ? pede dica.'}</p>`;
-      // na TV: placar da corrida e a palavra de quem está na frente
-      const ord = S.jog.slice().sort((a, b) => b.w - a.w || b.pts - a.pts);
-      return `${barra()}<h2>Corrida de palavras</h2><p>Cada um monta as palavras no próprio celular. Quem fizer as 5 com mais pontos vence.</p>
-        <div class="pl-placar">${ord.map(j => `<div class="dj-chip" style="flex-direction:column;align-items:stretch;min-width:180px;padding:12px 16px"><span><span class="dj-dot" style="background:${CORES[j.slot]}"></span> <b>${esc(j.nome)}</b> · ${j.pts} pts</span><div class="pl-prog">${this.ws.map((x, i) => `<i class="${i < j.w ? 'ok' : i === j.w && !j.fim ? 'at' : ''}"></i>`).join('')}</div><small>${j.fim ? 'Terminou! 🎉' : 'Palavra ' + (j.w + 1) + ': ' + esc(this.ws[j.w].d)}</small></div>`).join('')}</div>`;
+      // na TV: cada jogador tem um painel com a dica e a palavra que ele está montando no celular
+      const pn = j => { if (j.fim) return `<div class="pl-pn" style="--c:${CORES[j.slot]}"><b><span class="dj-dot" style="background:${CORES[j.slot]}"></span> ${esc(j.nome)} · ${j.pts} pts</b><h2>Terminou! 🎉</h2></div>`;
+        const w = this.ws[j.w], m = this.montada(j), okA = j.okT && Date.now() - j.okT < 900, erA = j.erroT && Date.now() - j.erroT < 600;
+        return `<div class="pl-pn" style="--c:${CORES[j.slot]}"><b><span class="dj-dot" style="background:${CORES[j.slot]}"></span> ${esc(j.nome)} · ${j.pts} pts · palavra ${j.w + 1}/5</b><div class="pl-dica">${esc(w.d)}</div>
+          <div class="pl-slots ${okA ? 'ok' : ''} ${erA ? 'erro' : ''}">${w.n.split('').map((_, i) => `<b class="${i < j.fix.length ? 'dica' : ''}">${m[i] || ''}</b>`).join('')}</div></div>`; };
+      return `${barra()}<div class="pl-pns n${S.jog.length}">${S.jog.slice().sort((a, b) => a.slot - b.slot).map(pn).join('')}</div><p>Monte a palavra com as letras do seu celular. Quem fizer as 5 com mais pontos vence.</p>`;
     },
     estado(j) { if (!j) return { tipo: 'palavras' }; const w = this.ws[Math.min(j.w, 4)]; return { tipo: 'palavras', fim: j.fim ? 1 : 0, w: j.w, d: w.d, len: w.n.length, l: w.letras, sel: j.sel, fix: j.fix, m: this.montada(j), ok: j.okT && Date.now() - j.okT < 900 ? 1 : 0, er: j.erroT && Date.now() - j.erroT < 600 ? 1 : 0 }; },
     info() { const j = S.jog[0]; return S.modo === 'solo' ? `Palavra do Dia · ${j.pts} pontos` : 'Palavra do Dia'; },
@@ -544,7 +547,7 @@ function iniciarMesa(op) {
     } else if (S.tela === 'lobby') {
       const url = location.origin + '/jogar/' + codigo;
       h = `<div class="dj-lobby"><div class="dj-qr">${qrHTML(url)}</div><div><h2>${esc(J.nome)} em grupo</h2><p style="margin-top:8px">Leia o QR Code com o celular ou abra <b>${esc(location.host)}/jogar</b> e digite:</p><div class="dj-code">${codigo}</div>
-        <p>${qual === 'sudoku' ? 'Cada um tem o seu cursor e ganha pontos pelas casas que acertar.' : qual === 'palavras' ? 'Corrida: cada um monta as palavras no próprio celular.' : 'Cada um na sua vez; quem acha o par joga de novo.'}</p>
+        <p>${qual === 'sudoku' ? 'Cada um tem o seu cursor e ganha pontos pelas casas que acertar.' : qual === 'palavras' ? 'Corrida: a dica e a palavra de cada um aparecem na TV; no celular ficam só as letras.' : 'Cada um na sua vez; quem acha o par joga de novo.'}</p>
         <div class="dj-slots">${[0, 1, 2, 3].map(s => { const j = S.jog.find(x => x.slot === s); return `<div class="dj-slot ${j ? 'on' : ''}"><span class="dj-dot" style="background:${CORES[s]};${j ? '' : 'opacity:.3'}"></span><br>${j ? esc(j.nome) : 'Jogador ' + (s + 1)}</div>`; }).join('')}</div>
         <div class="dj-row" style="margin-top:16px;justify-content:flex-start">${S.jog.length ? '<button class="dj-btn" data-a="comecar">Começar</button>' : ''}<button class="dj-btn sec" data-a="voltar">Voltar</button></div></div></div>`;
     } else if (S.tela === 'jogo') h = JG.html();
@@ -636,7 +639,7 @@ function iniciarControle(op) {
         c = grade + `</div><div class="sd-num" style="width:min(94vw,420px);grid-template-columns:repeat(5,1fr)">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="num" data-d="${n}">${n}</button>`).join('')}<button data-k="apagar">⌫</button></div><p>Toque numa casa e no número (ou use as setas da TV).</p>`;
       } else if (g.tipo === 'palavras') {
         if (g.fim) c = '<h2>Você montou as 5 palavras! 🎉</h2><p>Espere os outros terminarem.</p>';
-        else c = `<p>Palavra ${g.w + 1} de 5</p><h2>${esc(g.d)}</h2><div class="pl-slots ${g.ok ? 'ok' : ''} ${g.er ? 'erro' : ''}">${Array.from({ length: g.len }, (_, i) => `<b class="${i < g.fix.length ? 'dica' : ''}" style="width:min(10vw,48px)">${g.m[i] || ''}</b>`).join('')}</div>
+        else c = `<p>📺 Veja a dica e a palavra na TV · palavra ${g.w + 1} de 5</p><h2 style="color:${g.ok ? '#6dffad' : g.er ? '#ff8f9f' : '#fff'}">${g.ok ? 'Acertou!' : g.er ? 'Não é essa' : g.sel.length + g.fix.length + ' de ' + g.len + ' letras'}</h2>
           <div class="pl-letras">${g.l.map((l, i) => `<button data-k="letra" data-d="${i}" class="${g.sel.indexOf(i) >= 0 || g.fix.indexOf(i) >= 0 ? 'usada' : ''}" style="width:min(15vw,64px)">${l}</button>`).join('')}</div>
           <div class="dj-row"><button class="dj-btn sec" data-k="apagar">⌫ Apagar</button><button class="dj-btn sec" data-k="dica">💡 Dica</button></div>`;
       } else if (g.tipo === 'memoria') {
