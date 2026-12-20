@@ -180,6 +180,8 @@ const CSS = `
 .lt-cal-top{position:absolute;left:0;right:0;top:0;padding:16px 60px 16px 16px;background:linear-gradient(rgba(0,0,0,.8),transparent);text-align:left}
 .lt-amostra{display:flex;align-items:center;gap:10px;font-weight:700}.lt-amostra i{width:44px;height:44px;border-radius:12px;border:3px solid #fff}
 .lt-hud{position:absolute;inset:0;pointer-events:none}
+.lt-pes{position:absolute;border:3px solid rgba(255,255,255,.55);border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}.lt-pes.on{border-color:#2fff9a;box-shadow:0 0 18px #2fff9a}.lt-pes span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#2fff9a;color:#03120a;font-weight:800;font-size:14px;border-radius:8px;padding:2px 9px;white-space:nowrap}
+.lt-ia{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:rgba(0,0,0,.6);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}.lt-ia:empty{display:none}
 .lt-mira{position:absolute;left:50%;top:50%;width:min(24vmin,120px);height:min(24vmin,120px);transform:translate(-50%,-50%)}
 .lt-mira:before,.lt-mira:after{content:'';position:absolute;background:#ff3b6b;box-shadow:0 0 8px #ff3b6b}
 .lt-mira:before{left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px}.lt-mira:after{top:50%;left:0;right:0;height:3px;margin-top:-1.5px}
@@ -224,15 +226,19 @@ function iniciar(op) {
   const H = { tela: 'lobby', modo: 'todos', min: 3, fim: 0, jog: [], feed: [] };
 
   /* ---------- câmera ---------- */
+  let camTok = 0;
   async function camera(lado) {
-    pararCamera();
+    pararCamera(); const tok = camTok;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Este navegador não deixa usar a câmera.');
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lado, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-    video = document.createElement('video'); video.setAttribute('playsinline', ''); video.muted = true; video.srcObject = stream; await video.play().catch(() => {});
-    if (lado === 'user') video.style.transform = 'scaleX(-1)';
-    return video;
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lado, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    if (tok !== camTok || !vivo) { st.getTracks().forEach(t => t.stop()); throw new Error('cancelado'); }
+    const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.muted = true; v.srcObject = st; stream = st; video = v;
+    if (lado === 'user') v.style.transform = 'scaleX(-1)';
+    await v.play().catch(() => {});
+    if (tok !== camTok) throw new Error('cancelado');
+    return v;
   }
-  function pararCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video = null; }
+  function pararCamera() { camTok++; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video = null; }
 
   /* ---------- telas ---------- */
   const x = '<button class="lt-x" data-a="sair">✕ Sair</button>';
@@ -240,10 +246,10 @@ function iniciar(op) {
   function inicio() {
     L.tela = 'inicio'; pararCamera();
     const aviso = ehCelular() ? '' : `<p style="background:rgba(255,59,107,.15);border:1px solid #ff3b6b;border-radius:14px;padding:12px">Este jogo é para celular: ele usa a câmera de trás como mira. Abra <b>${esc(location.host)}/games/laser-tag</b> no celular ou leia o QR Code.</p><div class="lt-qr">${qrHTML(location.origin + '/games/laser-tag')}</div>`;
-    pagina(`<h1>Laser Tag<br><span>do Sertão</span></h1><p>Use a câmera do celular como mira e acerte os amigos pela cor da roupa. Crie uma sala, mande o link e que comece o duelo!</p>${aviso}
+    pagina(`<h1>Laser Tag<br><span>do Sertão</span></h1><p>A câmera do celular reconhece o rival: é só mirar e atirar. Crie uma sala, mande o link e que comece o duelo!</p>${aviso}
       <button class="lt-btn" data-a="criar">Criar sala</button><button class="lt-btn sec" data-a="teste">Modo teste (sozinho)</button>
       <div style="display:flex;gap:8px;width:min(100%,360px)"><input id="ltC" maxlength="4" placeholder="Código" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="lt-btn sec" data-a="entrarCod" style="width:auto">Entrar</button></div>
-      <details style="max-width:520px;text-align:left;color:#d6c8e6;font-size:14px"><summary style="cursor:pointer;font-weight:700;color:#fff">Como jogar</summary><ol style="padding-left:20px;line-height:1.6"><li>Cada um usa uma roupa de cor forte e diferente (vermelha, azul, verde, amarela…).</li><li>Na entrada, o jogo aprende a cor da sua roupa pela câmera da frente.</li><li>Na partida, mire com a câmera de trás e aperte FOGO. Se a cor no meio da mira for a de alguém, acertou!</li><li>Cada um tem 100 de vida. Quem zera volta em 6 segundos. Use o escudo para se proteger.</li><li>Joguem em lugar aberto e seguro, sem correr perto de escadas, ruas ou piscinas.</li></ol></details>`);
+      <details style="max-width:520px;text-align:left;color:#d6c8e6;font-size:14px"><summary style="cursor:pointer;font-weight:700;color:#fff">Como jogar</summary><ol style="padding-left:20px;line-height:1.6"><li>A mira inteligente reconhece as pessoas pela câmera: mire no rival e aperte FOGO quando o quadro ficar verde.</li><li>No duelo (1 contra 1) é só isso. Com 3 ou mais, o jogo usa a cor da roupa para saber quem você acertou: cada um com uma cor forte e diferente.</li><li>Cada um tem 100 de vida. Quem zera volta em 6 segundos. Use o escudo para se proteger.</li><li>Joguem em lugar aberto e seguro, sem correr perto de escadas, ruas ou piscinas.</li></ol></details>`);
   }
   function pedirNome(depois) {
     pagina(`<h2>Seu nome no jogo</h2><input id="ltN" maxlength="14" placeholder="Seu nome" value="${esc(L.nome)}"><button class="lt-btn" id="ltOk">Continuar</button>`);
@@ -254,10 +260,11 @@ function iniciar(op) {
   async function calibrar(depois) {
     L.tela = 'calibrar'; cancelAnimationFrame(raf);
     raiz.innerHTML = x + `<div class="lt-cal-top"><h2 style="font-size:20px">Qual é a cor da sua roupa?</h2><p style="font-size:13px">Segure o celular à sua frente e enquadre a sua camisa no quadrado. Os outros vão mirar nessa cor.</p></div><div class="lt-cal-box"></div>
-      <div class="lt-cal-ui"><div class="lt-amostra"><i id="ltAm"></i><span id="ltAmT">Procurando uma cor forte…</span></div><button class="lt-btn ok" id="ltUsar" disabled>Usar esta cor</button><button class="lt-btn sec" id="ltMan">Escolher a cor na mão</button></div>`;
+      <div class="lt-cal-ui"><div class="lt-amostra"><i id="ltAm"></i><span id="ltAmT">Procurando uma cor forte…</span></div><button class="lt-btn ok" id="ltUsar" disabled>Usar esta cor</button><button class="lt-btn sec" id="ltMan">Escolher a cor na mão</button><button class="lt-btn sec" id="ltPular">Pular (no duelo de 2 não precisa)</button></div>`;
     raiz.querySelector('#ltMan').onclick = () => escolherCor(depois);
+    raiz.querySelector('#ltPular').onclick = () => { L.cor = null; pararCamera(); depois(); };
     try { const v = await camera('user'); if (!vivo || L.tela !== 'calibrar') return; raiz.insertBefore(v, raiz.firstChild); }
-    catch (e) { return escolherCor(depois, 'Não consegui abrir a câmera (' + esc(e.message || e.name) + '). Escolha a cor da sua roupa:'); }
+    catch (e) { if (e.message === 'cancelado' || L.tela !== 'calibrar') return; return escolherCor(depois, 'Não consegui abrir a câmera (' + esc(e.message || e.name) + '). Escolha a cor da sua roupa:'); }
     let atual = null;
     const passo = () => {
       if (!vivo || L.tela !== 'calibrar') return;
@@ -279,11 +286,13 @@ function iniciar(op) {
 
   /* ---------- sala ---------- */
   function criarSala() {
+    carregarMira();
     souHost = true; codigo = 'L'; for (let i = 0; i < 3; i++) codigo += LETRAS[Math.floor(Math.random() * LETRAS.length)];
     H.jog = [novoJog(pid, L.nome, L.cor)]; H.tela = 'lobby'; H.feed = [];
     rede = redeTela(codigo, op.fb, aoMsgHost); L.tela = 'lobby'; desenharLobby(); tVivo = setInterval(() => emitir(true), 1500);
   }
   function entrarSala(c) {
+    carregarMira();
     souHost = false; codigo = String(c || '').toUpperCase().trim(); if (!/^L[A-Z0-9]{3}$/.test(codigo)) return inicio();
     L.tela = 'lobby'; pagina('<h2>Entrando na sala ' + esc(codigo) + '…</h2><p>Deixe o celular de quem criou a sala com o jogo aberto.</p>');
     rede = redeControle(codigo, pid, op.fb, s => { try { L.st = JSON.parse(s); L.stT = Date.now(); } catch (e) { return; } aoEstado(); }, s => { if (s === 'sem-tela' && !L.st) pagina(`<h2>Não achei a sala ${esc(codigo)}</h2><p>Confira o código com quem criou a sala.</p><button class="lt-btn sec" data-a="inicio">Voltar</button>`); });
@@ -293,7 +302,7 @@ function iniciar(op) {
   function novoJog(p, nome, cor) { const time = H.jog.length % 2; return { pid: p, n: String(nome || 'Jogador').slice(0, 14), cor, time, hp: VIDA, pts: 0, k: 0, d: 0, morto: 0, esc: 0, seq: 0, visto: Date.now() }; }
   function aoMsgHost(m) {
     let j = H.jog.find(q => q.pid === m.pid);
-    if (m.k === 'nome' && m.cor && typeof m.cor.h === 'number') {
+    if (m.k === 'nome') { if (m.cor && typeof m.cor.h !== 'number') m.cor = null;
       if (!j) { if (H.jog.length >= MAX_JOG) return; j = novoJog(m.pid, m.nome, m.cor); H.jog.push(j); addFeed(`${j.n} entrou`); SOM.acerto(); }
       else { j.n = String(m.nome || j.n).slice(0, 14); j.cor = m.cor; }
       return atualizarHost();
@@ -311,6 +320,9 @@ function iniciar(op) {
       if (H.modo === 'times' && alvo.time === j.time) return;
       if (alvo.esc > agora) { aviso(j.pid, '🛡️ ' + alvo.n + ' está de escudo'); return; }
       alvo.hp -= arma.dano; j.pts += arma.dano; aviso(alvo.pid, 'dano:' + j.n); aviso(j.pid, 'acerto:' + alvo.n);
+      if (alvo.hp <= 0 && H.modo === 'duelo') { alvo.hp = 0; alvo.d++; j.k++; j.pts += 100; j.rod = (j.rod || 0) + 1; aviso(j.pid, 'abate:' + alvo.n); aviso(alvo.pid, 'morte:' + j.n);
+        if (j.rod >= 3) { addFeed(`🏆 ${j.n} venceu o duelo!`); H.tela = 'fim'; } else { addFeed(`${j.n} venceu a rodada (${j.rod} x ${alvo.rod || 0})`); alvo.morto = agora + 3500; j.hp = VIDA; }
+        return atualizarHost(); }
       if (alvo.hp <= 0) { alvo.hp = 0; alvo.morto = agora + VOLTA_MS; alvo.d++; alvo.seq = 0; j.k++; j.seq++; j.pts += 100; let extra = ''; if (j.seq >= 3) { j.pts += 50; extra = ` · sequência de ${j.seq}! +50`; } addFeed(`${j.n} ${arma.em} ${alvo.n}${extra}`); aviso(j.pid, 'abate:' + alvo.n); aviso(alvo.pid, 'morte:' + j.n); }
       return atualizarHost();
     }
@@ -320,15 +332,15 @@ function iniciar(op) {
   function addFeed(t) { H.feed.unshift({ t, h: Date.now() }); H.feed = H.feed.slice(0, 5); }
   function comecarPartida() {
     if (!souHost || H.jog.length < 1) return;
-    H.jog.forEach((j, i) => { j.hp = VIDA; j.pts = 0; j.k = 0; j.d = 0; j.morto = 0; j.esc = 0; j.seq = 0; if (H.modo === 'times') j.time = i % 2; });
-    H.tela = 'jogo'; H.fim = Date.now() + H.min * 60000; H.feed = []; addFeed('Valendo! Boa sorte 🎯'); atualizarHost();
+    H.jog.forEach((j, i) => { j.hp = VIDA; j.pts = 0; j.k = 0; j.d = 0; j.morto = 0; j.esc = 0; j.seq = 0; j.rod = 0; if (H.modo === 'times') j.time = i % 2; });
+    H.tela = 'jogo'; H.fim = Date.now() + (H.modo === 'duelo' ? 60 : H.min) * 60000; H.feed = []; addFeed('Valendo! Boa sorte 🎯'); atualizarHost();
   }
   function atualizarHost() {
     const agora = Date.now();
     if (H.tela === 'jogo') { H.jog.forEach(j => { if (j.morto && j.morto <= agora && j.hp <= 0) { j.hp = VIDA; j.morto = 0; } }); if (agora >= H.fim) H.tela = 'fim'; }
     emitir(); L.st = estadoHost(); L.stT = Date.now(); aoEstado();
   }
-  function estadoHost() { return { jogo: 'laser', tela: H.tela, modo: H.modo, min: H.min, resta: H.tela === 'jogo' ? H.fim - Date.now() : 0, host: pid, jog: H.jog.map(j => ({ pid: j.pid, n: j.n, cor: j.cor, time: j.time, hp: j.hp, pts: j.pts, k: j.k, d: j.d, morto: j.morto > Date.now() ? j.morto - Date.now() : 0, esc: j.esc > Date.now() ? 1 : 0 })), feed: H.feed.map(f => f.t), av: avisos }; }
+  function estadoHost() { return { jogo: 'laser', tela: H.tela, modo: H.modo, min: H.min, resta: H.tela === 'jogo' ? H.fim - Date.now() : 0, host: pid, jog: H.jog.map(j => ({ pid: j.pid, n: j.n, cor: j.cor, time: j.time, hp: j.hp, pts: j.pts, k: j.k, d: j.d, morto: j.morto > Date.now() ? j.morto - Date.now() : 0, esc: j.esc > Date.now() ? 1 : 0, rod: j.rod || 0 })), feed: H.feed.map(f => f.t), av: avisos }; }
   let ultimoEnvio = 0;
   function emitir(forcar) {
     if (!rede || !souHost) return; if (!forcar && Date.now() - ultimoEnvio < 120) return; ultimoEnvio = Date.now();
@@ -355,9 +367,9 @@ function iniciar(op) {
     pagina(`<h2>Sala de Laser Tag</h2>
       ${souHost ? `<div class="lt-qr">${qrHTML(link)}</div><div class="lt-code">${codigo}</div><button class="lt-btn sec" data-a="convidar">📲 Mandar o link da sala</button>` : `<div class="lt-code">${codigo}</div>`}
       <div class="lt-lista">${st.jog.map(j => `<div class="lt-jog"><i style="background:${rgb(j.cor)}"></i><b>${esc(j.n)}${j.pid === st.host ? ' 👑' : ''}${j.pid === pid ? ' (você)' : ''}</b>${st.modo === 'times' ? `<small style="color:${TIMES[j.time].c}">${TIMES[j.time].n}</small>` : ''}</div>`).join('')}</div>
-      ${souHost ? `<div class="lt-opc"><button data-modo="todos" class="${st.modo === 'todos' ? 'on' : ''}">Todos contra todos</button><button data-modo="times" class="${st.modo === 'times' ? 'on' : ''}">Em times</button></div>
-        <div class="lt-opc">${[2, 3, 5, 10].map(m => `<button data-min="${m}" class="${st.min === m ? 'on' : ''}">${m} min</button>`).join('')}</div>
-        <button class="lt-btn" data-a="comecar" ${st.jog.length < 2 ? 'disabled' : ''}>${st.jog.length < 2 ? 'Espere alguém entrar' : 'Começar a partida'}</button>`
+      ${souHost ? `<div class="lt-opc"><button data-modo="todos" class="${st.modo === 'todos' ? 'on' : ''}">Todos contra todos</button><button data-modo="times" class="${st.modo === 'times' ? 'on' : ''}">Em times</button><button data-modo="duelo" class="${st.modo === 'duelo' ? 'on' : ''}">Duelo 1 contra 1</button></div>
+        <div class="lt-opc" style="${st.modo === 'duelo' ? 'display:none' : ''}">${[2, 3, 5, 10].map(m => `<button data-min="${m}" class="${st.min === m ? 'on' : ''}">${m} min</button>`).join('')}</div>
+        ${st.modo === 'duelo' ? '<p>Duelo: melhor de 5 rodadas. Quem zerar a vida do outro 3 vezes vence.</p>' : ''}<button class="lt-btn" data-a="comecar" ${st.jog.length < 2 || (st.modo === 'duelo' && st.jog.length !== 2) ? 'disabled' : ''}>${st.jog.length < 2 ? 'Espere alguém entrar' : st.modo === 'duelo' && st.jog.length !== 2 ? 'Duelo é só com 2 pessoas' : 'Começar a partida'}</button>`
       : '<p>Espere quem criou a sala começar.</p>'}
       ${(() => { const par = []; st.jog.forEach((j, i) => st.jog.slice(i + 1).forEach(k => { if (j.cor && k.cor && difH(j.cor.h, k.cor.h) < 25) par.push(esc(j.n) + ' e ' + esc(k.n)); })); return par.length ? `<p style="color:#ffd43b">⚠️ ${par.join(', ')} estão com cores de roupa parecidas: a mira pode confundir.${st.modo === 'times' ? ' Em times, tudo bem se forem do mesmo time.' : ''}</p>` : ''; })()}
       <p style="font-size:13px">Dica: cada um com uma cor de roupa bem diferente. Cores parecidas confundem a mira.</p>`);
@@ -367,14 +379,15 @@ function iniciar(op) {
   /* ---------- a partida (câmera de trás + mira) ---------- */
   async function entrarJogo() {
     L.tela = 'jogo'; L.mun = ARMAS.map(a => a.mun); L.recarregando = 0;
-    raiz.innerHTML = x + `<div class="lt-hud"><div class="lt-topo" id="ltTopo"></div><div class="lt-vida"><i id="ltVida" style="width:100%"></i></div><div class="lt-feed" id="ltFeed"></div><div class="lt-mira" id="ltMira"><b></b></div><div id="ltAlvos"></div><div class="lt-msg" id="ltMsg"></div><div class="lt-flash" id="ltFlash"></div><div id="ltMorto"></div></div>
+    raiz.innerHTML = x + `<div class="lt-hud"><div class="lt-topo" id="ltTopo"></div><div class="lt-vida"><i id="ltVida" style="width:100%"></i></div><div class="lt-feed" id="ltFeed"></div><div id="ltPessoas"></div><div class="lt-mira" id="ltMira"><b></b></div><div id="ltAlvos"></div><div class="lt-ia" id="ltIA"></div><div class="lt-msg" id="ltMsg"></div><div class="lt-flash" id="ltFlash"></div><div id="ltMorto"></div></div>
       <div class="lt-ctl"><div class="lt-armas">${ARMAS.map((a, i) => `<button data-arma="${i}" class="${i === L.arma ? 'on' : ''}">${a.em} ${a.nome}</button>`).join('')}</div>
       <div class="lt-mini"><span class="lt-mun" id="ltMun"></span><button data-a="recarregar" aria-label="Recarregar">🔄</button><small>Recarregar</small></div>
       <div class="lt-mini"><button data-a="escudo" id="ltEsc" aria-label="Escudo">🛡️</button><small id="ltEscT">Escudo</small></div>
       <button class="lt-fogo" id="ltFogo">FOGO</button></div>`;
     try { const v = await camera('environment'); if (!vivo || L.tela !== 'jogo') return; raiz.insertBefore(v, raiz.firstChild); }
-    catch (e) { mostrarAviso('Sem câmera: ' + (e.message || e.name)); }
+    catch (e) { if (e.message !== 'cancelado') mostrarAviso('Sem câmera: ' + (e.message || e.name)); }
     ligarFogo(); if (L.teste) iniciarTeste(); loopJogo();
+    if (!IA.det && !IA.falhou) { const e = raiz.querySelector('#ltIA'); if (e) e.textContent = 'Carregando a mira inteligente…'; carregarMira().then(d => { const e2 = raiz.querySelector('#ltIA'); if (e2) { e2.textContent = d ? 'Mira inteligente pronta: mire na pessoa' : 'Mira pela cor da roupa'; setTimeout(() => { if (e2) e2.textContent = ''; }, 2500); } }); }
   }
   function ligarFogo() {
     const f = raiz.querySelector('#ltFogo'); let segurando = null;
@@ -398,11 +411,47 @@ function iniciar(op) {
   }
   function recarregar() { const a = ARMAS[L.arma]; if (L.recarregando > Date.now() || L.mun[L.arma] === a.mun) return; L.recarregando = Date.now() + a.rec; const i = L.arma; setTimeout(() => { if (!vivo) return; L.mun[i] = ARMAS[i].mun; hud(); }, a.rec); hud(); }
   /* quem está no meio da mira (pela cor da roupa) */
+  /* ---------- mira inteligente: a câmera reconhece pessoas (MediaPipe, modelo servido pelo próprio site) ---------- */
+  const IA = { det: null, carregando: null, pessoas: [], ult: 0, falhou: false };
+  function carregarMira() {
+    if (IA.carregando) return IA.carregando; const base = location.origin + '/jogos/lib/mediapipe';
+    return IA.carregando = (new Function('u', 'return import(u)'))(base + '/vision_bundle.mjs').then(async V => {
+      const fs = await V.FilesetResolver.forVisionTasks(base);
+      const opc = d => ({ baseOptions: { modelAssetPath: base + '/efficientdet_lite0.tflite', delegate: d }, runningMode: 'VIDEO', scoreThreshold: .35, maxResults: 6, categoryAllowlist: ['person'] });
+      try { IA.det = await V.ObjectDetector.createFromOptions(fs, opc('GPU')); } catch (e) { IA.det = await V.ObjectDetector.createFromOptions(fs, opc('CPU')); }
+      return IA.det;
+    }).catch(e => { console.warn('mira inteligente', e); IA.falhou = true; return null; });
+  }
+  let tsIA = 0;
+  function detectar(agora) {
+    if (!IA.det || !video || video.readyState < 2 || !video.videoWidth || agora - IA.ult < 80) return; IA.ult = agora;
+    try { let ts = performance.now(); if (ts <= tsIA) ts = tsIA + 1; tsIA = ts; const r = IA.det.detectForVideo(video, ts); IA.pessoas = (r.detections || []).filter(d => d.categories && d.categories[0] && d.categories[0].categoryName === 'person').map(d => d.boundingBox); } catch (e) {}
+  }
+  /* caixa do vídeo para a tela (o vídeo cobre a tela inteira) */
+  function paraTela(b) { const W = raiz.clientWidth, Hh = raiz.clientHeight, vw = video.videoWidth, vh = video.videoHeight, k = Math.max(W / vw, Hh / vh), ox = (W - vw * k) / 2, oy = (Hh - vh * k) / 2; return { x: ox + b.originX * k, y: oy + b.originY * k, w: b.width * k, h: b.height * k }; }
+  function pessoaNaMira() { if (!video) return null; const cx = raiz.clientWidth / 2, cy = raiz.clientHeight / 2; let m = null, area = 1e12; IA.pessoas.forEach(b => { const t = paraTela(b), mx = t.w * .1; if (cx > t.x + mx && cx < t.x + t.w - mx && cy > t.y && cy < t.y + t.h && t.w * t.h < area) { area = t.w * t.h; m = b; } }); return m; }
+  /* pixels do peito da pessoa (para saber quem é pela cor da roupa) */
+  function pixelsDoPeito(b) { const N = 32; cv.width = N; cv.height = N; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, b.originX + b.width * .25, b.originY + b.height * .22, b.width * .5, b.height * .35, 0, 0, N, N); return g.getImageData(0, 0, N, N).data; }
   function quemEstaNaMira() {
-    const st = L.st; if (!video || !st) return null; const px = pixelsDoMeio(video, cv, .12); if (!px) return null;
-    let melhor = null, mv = 0; const me = eu();
-    st.jog.forEach(j => { if (j.pid === pid || !j.cor || j.morto) return; if (st.modo === 'times' && me && j.time === me.time) return; const v = parecida(px, j.cor); if (v > mv) { mv = v; melhor = j; } });
+    const st = L.st; if (!video || !st) return null; const me = eu();
+    const cands = st.jog.filter(j => j.pid !== pid && !j.morto && !(st.modo === 'times' && me && j.time === me.time));
+    if (!cands.length) return null;
+    if (IA.det) {
+      const b = pessoaNaMira(); if (!b) return null;
+      if (cands.length === 1) return cands[0]; // duelo (ou só sobrou um rival): pessoa na mira = o rival
+      const px = pixelsDoPeito(b); let melhor = null, mv = 0;
+      cands.forEach(j => { if (!j.cor) return; const v = parecida(px, j.cor); if (v > mv) { mv = v; melhor = j; } });
+      return mv >= .12 ? melhor : null;
+    }
+    // sem a mira inteligente (celular antigo): só pela cor no meio da mira
+    const px = pixelsDoMeio(video, cv, .12); if (!px) return null; let melhor = null, mv = 0;
+    cands.forEach(j => { if (!j.cor) return; const v = parecida(px, j.cor); if (v > mv) { mv = v; melhor = j; } });
     return mv >= .3 ? melhor : null;
+  }
+  let alvoAtual = null;
+  function desenharPessoas() {
+    const box = raiz.querySelector('#ltPessoas'); if (!box || !video) return; const na = pessoaNaMira();
+    box.innerHTML = IA.pessoas.map(b => { const t = paraTela(b), on = b === na; return `<div class="lt-pes ${on ? 'on' : ''}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px">${on && alvoAtual ? `<span>${esc(alvoAtual.n)}</span>` : ''}</div>`; }).join('');
   }
   function mostrarAviso(t) {
     const [tipo, quem] = String(t).split(':');
@@ -419,6 +468,7 @@ function iniciar(op) {
     if (L.tela !== 'jogo') return; const st = L.st, agora = Date.now(), a = ARMAS[L.arma];
     const me = L.teste ? { hp: T.hp, pts: T.pts, esc: T.esc > agora, morto: T.morto > agora ? T.morto - agora : 0 } : eu();
     const topo = L.teste ? `<span class="lt-chip">🎯 ${T.pts} pts</span><span class="lt-chip">Onda ${T.onda}</span><span class="lt-chip">Drones ${T.alvos.length}</span>`
+      : st && st.modo === 'duelo' && me ? (() => { const r = st.jog.find(j => j.pid !== pid) || {}; return `<span class="lt-chip">Você ${me.rod} x ${r.rod || 0} ${esc(r.n || 'Rival')}</span><span class="lt-chip">Rodada ${Math.min(5, me.rod + (r.rod || 0) + 1)}</span>`; })()
       : st ? `<span class="lt-chip">⏱ ${fmtT(st.resta - (agora - (L.stT || agora)))}</span>${me ? `<span class="lt-chip">⭐ ${me.pts}</span><span class="lt-chip">🎯 ${me.k} · 💀 ${me.d}</span>` : ''}${st.modo === 'times' && me ? `<span class="lt-chip" style="color:${TIMES[me.time].c}">${TIMES[me.time].n}</span>` : ''}` : '';
     const feed = L.teste ? '' : (st && st.feed || []).map(t => `<span>${esc(t)}</span>`).join('');
     const mun = L.recarregando > agora ? 'Recarregando…' : `${a.em} ${L.mun[L.arma]}/${a.mun}`;
@@ -431,12 +481,14 @@ function iniciar(op) {
     raiz.querySelectorAll('[data-arma]').forEach(b => b.classList.toggle('on', +b.dataset.arma === L.arma));
     const fl = q('#ltFlash'); if (me && me.esc && fl.className === 'lt-flash') fl.className = 'lt-flash escudo'; else if (!(me && me.esc) && fl.className === 'lt-flash escudo') fl.className = 'lt-flash';
   }
-  let ultMira = 0;
+  let ultMira = 0, ultCaixas = 0;
   function loopJogo() {
     if (!vivo || L.tela !== 'jogo') return;
     const agora = Date.now();
     if (souHost && !L.teste) { if (agora - ultimoEnvio > 400) atualizarHost(); }
-    if (!L.teste && agora - ultMira > 150) { ultMira = agora; const m = raiz.querySelector('#ltMira'); if (m) m.classList.toggle('alvo', !!quemEstaNaMira()); }
+    detectar(agora);
+    if (!L.teste && agora - ultMira > 120) { ultMira = agora; alvoAtual = quemEstaNaMira(); const m = raiz.querySelector('#ltMira'); if (m) m.classList.toggle('alvo', !!alvoAtual); }
+    if (agora - ultCaixas > 90) { ultCaixas = agora; desenharPessoas(); }
     if (L.teste) passoTeste(agora);
     if (L.msg && agora - L.msgT > 1400) { L.msg = ''; const e = raiz.querySelector('#ltMsg'); if (e) e.textContent = ''; }
     hud(); raf = requestAnimationFrame(loopJogo);
@@ -445,6 +497,7 @@ function iniciar(op) {
     L.tela = 'fim'; pararCamera(); cancelAnimationFrame(raf); const st = souHost ? estadoHost() : L.st; if (!st) return;
     let corpo;
     if (st.modo === 'times') { const pts = [0, 1].map(t => st.jog.filter(j => j.time === t).reduce((a, j) => a + j.pts, 0)); const v = pts[0] === pts[1] ? -1 : pts[0] > pts[1] ? 0 : 1; corpo = `<h1>${v < 0 ? 'Empate!' : `<span style="color:${TIMES[v].c}">${TIMES[v].n}</span> venceu!`}</h1><p>${TIMES[0].n}: ${pts[0]} · ${TIMES[1].n}: ${pts[1]}</p>`; }
+    else if (st.modo === 'duelo') { const o = st.jog.slice().sort((a, b) => b.rod - a.rod); corpo = `<h1><span>${esc(o[0].n)}</span> venceu o duelo!</h1><p style="font-size:22px;font-weight:800">${o[0].rod} x ${(o[1] || {}).rod || 0}</p>`; }
     else { const o = st.jog.slice().sort((a, b) => b.pts - a.pts); corpo = `<h1><span>${esc(o[0].n)}</span> venceu!</h1>`; }
     const o = st.jog.slice().sort((a, b) => b.pts - a.pts);
     pagina(`${corpo}<table class="lt-rank">${o.map((j, i) => `<tr><td>${i + 1}º</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${rgb(j.cor)};vertical-align:middle"></span> ${esc(j.n)}</td><td class="n">🎯${j.k} 💀${j.d}</td><td class="n">${j.pts}</td></tr>`).join('')}</table>
@@ -484,7 +537,7 @@ function iniciar(op) {
   }
   function droneNaMira() { const W = raiz.clientWidth, Hh = raiz.clientHeight; let melhor = null, md = 1e9; T.alvos.forEach(d => { if (!d._p || d._p.fora) return; const r = 40 * clamp(1 / d.dist, .6, 3.5), dd = Math.hypot(d._p.x - W / 2, d._p.y - Hh / 2); if (dd < r && dd < md) { md = dd; melhor = d; } }); return melhor; }
   function tiroTeste(a) {
-    const d = droneNaMira(); if (!d) { hud(); if (L.mun[L.arma] <= 0) recarregar(); return; }
+    const d = droneNaMira(); if (!d) { if (pessoaNaMira()) { T.pts += 20; SOM.acerto(); msg('Acertou a pessoa! +20', '#2fff9a'); } hud(); if (L.mun[L.arma] <= 0) recarregar(); return; }
     d.hp -= a.dano; SOM.acerto(); vibrar(30);
     if (d.hp <= 0) { T.alvos.splice(T.alvos.indexOf(d), 1); T.pts += 100; SOM.abate(); msg('+100', '#ffd43b'); if (T.pts >= T.onda * 600) { T.onda++; msg('Onda ' + T.onda + '!', '#ffd43b'); } }
     if (L.mun[L.arma] <= 0) recarregar(); hud();
@@ -511,7 +564,7 @@ function iniciar(op) {
   const aoEstadoOrig = aoEstado; void aoEstadoOrig;
 
   if (op.codigo) pedirNome(() => entrarSala(op.codigo)); else inicio();
-  raiz._t = { L, H, T, criarSala, comecarPartida, acaoHost, quemEstaNaMira, corDominante, parecida, droneNaMira };
+  raiz._t = { L, H, T, IA, criarSala, comecarPartida, acaoHost, quemEstaNaMira, corDominante, parecida, droneNaMira };
   return function parar() { vivo = false; cancelAnimationFrame(raf); clearInterval(tVivo); pararCamera(); if (ori) removeEventListener('deviceorientation', ori); rede && rede.parar(); raiz.remove(); document.documentElement.style.overflow = ''; const f = op.fb && op.fb(); if (souHost && codigo && f && f.db) f.fs.deleteDoc(f.fs.doc(f.db, 'jogos', codigo)).catch(() => {}); };
 }
 
