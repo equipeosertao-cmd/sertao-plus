@@ -699,6 +699,74 @@ function seed() {
   };
 }
 
+/* ---------- plano B das Smart TVs: se o Firebase (SDK) não abrir no navegador da TV, lê e grava pelo endereço REST do Firestore.
+   Imita só as funções do SDK que o site usa (doc, collection, getDoc(s), setDoc, updateDoc, deleteDoc, increment, query/where/limit, onSnapshot). ---------- */
+function restFirestore(cfg) {
+  const raiz = `projects/${cfg.projectId}/databases/(default)/documents`, url = `https://firestore.googleapis.com/v1/${raiz}`, chave = 'key=' + encodeURIComponent(cfg.apiKey);
+  const xhr = (metodo, u, corpo) => new Promise((ok, erro) => {
+    const x = new XMLHttpRequest(); x.open(metodo, u + (u.indexOf('?') < 0 ? '?' : '&') + chave); x.timeout = 20000;
+    if (corpo) x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = () => { let j = null; try { j = x.responseText ? JSON.parse(x.responseText) : {}; } catch (e) {} if (x.status >= 200 && x.status < 300) ok(j || {}); else { const e = new Error((j && j.error && j.error.message) || 'HTTP ' + x.status); e.code = x.status === 403 ? 'permission-denied' : x.status === 404 ? 'not-found' : 'http-' + x.status; erro(e); } };
+    x.onerror = x.ontimeout = () => { const e = new Error('rede'); e.code = 'unavailable'; erro(e); };
+    x.send(corpo ? JSON.stringify(corpo) : null);
+  });
+  const ler = v => { if (!v) return null; if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return +v.integerValue; if ('doubleValue' in v) return +v.doubleValue; if ('booleanValue' in v) return v.booleanValue; if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return Date.parse(v.timestampValue); if ('mapValue' in v) return campos(v.mapValue.fields); if ('arrayValue' in v) return (v.arrayValue.values || []).map(ler); if ('referenceValue' in v) return v.referenceValue; if ('geoPointValue' in v) return v.geoPointValue; return null; };
+  const campos = f => { const o = {}; for (const k in f || {}) o[k] = ler(f[k]); return o; };
+  const valor = v => v == null ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? (Number.isInteger(v) && Math.abs(v) < 9e15 ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === 'string' ? { stringValue: v }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(valor) } } : v instanceof Date ? { timestampValue: v.toISOString() } : { mapValue: { fields: paraCampos(v) } };
+  const paraCampos = o => { const f = {}; for (const k in o) if (o[k] !== undefined && !(o[k] && o[k].__inc !== undefined)) f[k] = valor(o[k]); return f; };
+  const caminho = (partes) => partes.map(String).join('/');
+  const ref = (db, ...p) => { const partes = p.join('/').split('/').filter(Boolean); return { path: caminho(partes), id: partes[partes.length - 1], tipo: partes.length % 2 ? 'col' : 'doc' }; };
+  const snapDoc = (id, d) => ({ id, exists: () => !!d, data: () => d ? campos(d.fields) : undefined, _t: d ? d.updateTime : '' });
+  const idDe = nome => nome.split('/').pop();
+  async function listar(path) { const out = []; let tk = ''; for (let i = 0; i < 50; i++) { const r = await xhr('GET', `${url}/${path}?pageSize=300${tk ? '&pageToken=' + encodeURIComponent(tk) : ''}`); (r.documents || []).forEach(d => out.push(d)); tk = r.nextPageToken; if (!tk) break; } return out; }
+  const cmp = (a, op, b) => op === '==' ? a === b : op === '!=' ? a !== b : op === '>=' ? a >= b : op === '<=' ? a <= b : op === '>' ? a > b : op === '<' ? a < b : op === 'in' ? (b || []).indexOf(a) >= 0 : op === 'array-contains' ? (a || []).indexOf(b) >= 0 : true;
+  const DOCID = { __docId: 1 };
+  async function getDocs(q) {
+    const base = q.base || q, filtros = q.filtros || [], lim = q.lim || 0;
+    let docs = (await listar(base.path)).map(d => snapDoc(idDe(d.name), d));
+    docs = docs.filter(s => filtros.every(f => cmp(f.campo === DOCID ? s.id : s.data()[f.campo], f.op, f.v)));
+    if (lim) docs = docs.slice(0, lim);
+    return { docs, empty: !docs.length, size: docs.length, forEach: fn => docs.forEach(fn) };
+  }
+  async function getDoc(r) { try { return snapDoc(r.id, await xhr('GET', `${url}/${r.path}`)); } catch (e) { if (e.code === 'not-found') return snapDoc(r.id, null); throw e; } }
+  const commit = writes => xhr('POST', `${url.replace(/\/documents$/, '')}/documents:commit`, { writes });
+  function escrita(r, dados, opcoes, existe) {
+    const nome = `${raiz}/${r.path}`, w = { update: { name: nome, fields: paraCampos(dados) } };
+    const tr = Object.keys(dados).filter(k => dados[k] && dados[k].__inc !== undefined).map(k => ({ fieldPath: k, increment: valor(dados[k].__inc) }));
+    if (tr.length) w.updateTransforms = tr;
+    if ((opcoes && opcoes.merge) || existe) w.updateMask = { fieldPaths: Object.keys(dados).filter(k => dados[k] !== undefined && !(dados[k] && dados[k].__inc !== undefined)).map(k => /^[A-Za-z_][A-Za-z_0-9]*$/.test(k) ? k : '`' + k + '`') };
+    if (existe) w.currentDocument = { exists: true };
+    return commit([w]);
+  }
+  const fs = {
+    getFirestore: () => ({ rest: true }), doc: ref, collection: ref, documentId: () => DOCID,
+    query: (base, ...c) => ({ base, filtros: c.filter(x => x && x.op), lim: (c.find(x => x && x.lim) || {}).lim }),
+    where: (campo, op, v) => ({ campo, op, v }), limit: n => ({ lim: n }), orderBy: () => null,
+    increment: n => ({ __inc: n }), getDocs, getDoc,
+    setDoc: (r, d, o) => escrita(r, d, o, false), updateDoc: (r, d) => escrita(r, d, null, true),
+    deleteDoc: r => commit([{ delete: `${raiz}/${r.path}` }]),
+    addDoc: (c, d) => { const r = ref(null, c.path, Math.random().toString(36).slice(2) + Date.now().toString(36)); return escrita(r, d, null, false).then(() => r); },
+    /* "tempo real" do plano B: pergunta de novo a cada 1,5 s */
+    onSnapshot(r, aoMudar, aoErro) {
+      let vivo = true, visto = {}, t = null;
+      const rodar = async () => {
+        if (!vivo) return;
+        try {
+          if (r.tipo === 'doc') { const s = await getDoc(r); if (vivo && s._t !== visto.t) { visto.t = s._t; aoMudar(s); } }
+          else { const q = await getDocs(r), mud = q.docs.filter(s => visto[s.id] !== s._t).map(s => ({ type: visto[s.id] ? 'modified' : 'added', doc: s })); q.docs.forEach(s => { visto[s.id] = s._t; }); if (vivo && mud.length) aoMudar(Object.assign(q, { docChanges: () => mud })); }
+        } catch (e) { if (aoErro) aoErro(e); }
+        if (vivo) t = setTimeout(rodar, 1500);
+      };
+      rodar(); return () => { vivo = false; clearTimeout(t); };
+    }
+  };
+  const semLogin = () => Promise.reject(Object.assign(new Error('O login não funciona neste navegador. Use um computador ou celular.'), { code: 'auth/operation-not-supported-in-this-environment' }));
+  const au = { getAuth: () => ({ currentUser: null }), onAuthStateChanged: (a, fn) => { setTimeout(() => fn(null), 0); return () => {}; }, signOut: () => Promise.resolve(), signInWithEmailAndPassword: semLogin, signInWithPopup: semLogin, signInWithRedirect: semLogin, reauthenticateWithPopup: semLogin, GoogleAuthProvider: function () { this.addScope = () => {}; this.setCustomParameters = () => {}; } };
+  au.GoogleAuthProvider.credentialFromResult = () => null;
+  return { fs, au };
+}
 async function loadAll() {
   if (DEMO) {
     let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
@@ -709,13 +777,10 @@ async function loadAll() {
     arqVirtuais(); return;
   }
   const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
-  window.__qpStage = 'baixando Firebase';
-  const [{ initializeApp }, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
-  window.__qpStage = 'lendo dados';
-  const fapp = initializeApp(CFG.firebase);
-  // App Check só é ligado quando o assistente de IA é usado, para não atrasar a abertura do site
-  let acP = null; const initAC = () => acP ||= (async () => { if (!CFG.recaptchaSiteKey) return; try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } })();
-  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null, initAC };
+  const prazo = (p, ms, o) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou: ' + o)), ms))]);
+  /* lê tudo do banco com o fs/au que vier (SDK do Firebase ou plano B REST) */
+  const lerTudo = async (fs, au, fapp, initAC) => {
+  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null, initAC, rest: !fapp };
   au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (rota() === 'admin') route(); });
   const none = () => ({ docs: [] });
   const [c, n, g, k, a, mk, ac, ar, pl] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(none), fs.getDocs(fs.collection(FB.db, 'anuncios')).catch(none), fs.getDocs(fs.collection(FB.db, 'marcas')).catch(none), fs.getDocs(fs.collection(FB.db, 'acessos')).catch(none), fs.getDocs(fs.collection(FB.db, 'artistas')).catch(none), fs.getDocs(fs.collection(FB.db, 'playlists')).catch(none)]);
@@ -729,6 +794,19 @@ async function loadAll() {
   DB.all = c.docs.map(d => ({ id: d.id, ...d.data() })); pubRefresh();
   DB.novidades = n.docs.map(d => ({ id: d.id, ...d.data() }));
   if (g.exists()) Object.assign(DB.config, g.data());
+  };
+  let sdkOk = false;
+  if (!/[?&]rest=1/.test(location.search)) try {
+    window.__qpStage = 'baixando Firebase';
+    const [{ initializeApp }, fs, au] = await prazo(Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]), 12000, 'baixar o Firebase');
+    window.__qpStage = 'lendo dados';
+    const fapp = initializeApp(CFG.firebase);
+  // App Check só é ligado quando o assistente de IA é usado, para não atrasar a abertura do site
+    let acP = null; const initAC = () => acP ||= (async () => { if (!CFG.recaptchaSiteKey) return; try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fapp, { provider: new ac.ReCaptchaEnterpriseProvider(CFG.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn('App Check indisponível', e); } })();
+    await prazo(lerTudo(fs, au, fapp, initAC), 15000, 'ler os dados');
+    sdkOk = true;
+  } catch (e) { console.warn('Firebase não abriu, usando o plano B (REST):', e); (window.__qpErr || []).push('SDK: ' + (e && (e.message || e.code) || e)); }
+  if (!sdkOk) { window.__qpStage = 'lendo dados (plano B)'; window.__qpRest = 1; const r = restFirestore(CFG.firebase); await lerTudo(r.fs, r.au, null, () => Promise.resolve()); }
   arqVirtuais();
 }
 /* conteúdo agendado só aparece no site depois da data de lançamento; no painel aparece tudo */
@@ -2861,6 +2939,13 @@ function jogosBand() {
   const cel = ehCelular();
   return `<section class="band"><div class="rowh"><h2>Jogos</h2><a href="#games">Ver todos</a></div><div class="gmrail">${GAMES.map(g => gameCard(g, cel)).join('')}</div></section>`;
 }
+/* "Relatar erro" dos jogos: vai para as Mensagens do painel (coleção feedback), como o botão Feedback */
+function relatarJogo(r) {
+  const mensagem = `[${r.jogo}] ${r.motivo}\nTema: ${r.tema}\nPergunta: ${r.pergunta}\nAlternativas: ${r.alternativas}\nResposta dada como certa: ${r.certa}\nOrigem: ${r.fonte === 'ia' ? 'gerada pela IA' : 'banco fixo'}${r.quem ? '\nRelatado por: ' + r.quem : ''}`;
+  const obj = { tipo: 'Problema técnico', mensagem: mensagem.slice(0, 3000), email: '', pagina: rota().slice(0, 200), criado: Date.now() };
+  if (DEMO) { try { const l = JSON.parse(localStorage.getItem(LS + '-feedback')) || []; l.push({ id: uid(), ...obj }); localStorage.setItem(LS + '-feedback', JSON.stringify(l)); } catch {} return; }
+  FB.fs.setDoc(FB.fs.doc(FB.db, 'feedback', uid()), obj).catch(e => console.warn('relatar', e));
+}
 function viewGames() {
   const cel = ehCelular();
   app.innerHTML = `<section class="band"><div class="gmw"><h1 style="font-size:clamp(32px,5vw,50px)">Games</h1>
@@ -2876,7 +2961,7 @@ function viewJogo(id) {
     if (rota() !== 'game~' + id) return;
     if (jogoParar) jogoParar();
     const base = { fb: () => FB, sair: () => ir('games'), entrar: () => ir('jogar') };
-    jogoParar = id === 'mini-golf' ? QG.tela(base) : DIARIO[id] ? QG.mesa({ ...base, jogo: DIARIO[id] }) : QG.mesa({ ...base, ia: iaTexto });
+    jogoParar = id === 'mini-golf' ? QG.tela(base) : DIARIO[id] ? QG.mesa({ ...base, jogo: DIARIO[id] }) : QG.mesa({ ...base, ia: iaTexto, relatar: relatarJogo });
   }).catch(e => { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível abrir o jogo. Recarregue a página.</div></section>'; });
 }
 /* /jogar/CODIGO: a primeira letra do código diz qual controle abrir */
@@ -3331,7 +3416,7 @@ async function admPush() {
 /* ---------- iniciar ---------- */
 { const r = new URLSearchParams(location.search).get('r'); if (r != null) history.replaceState(null, '', '/' + r.replace(/^\/+/, '') + location.hash); }
 if (location.hash.length > 1 && (location.pathname === '/' || location.pathname === '/index.html')) history.replaceState(null, '', '/' + location.hash.slice(1));
-try { await loadAll(); window.__qpStage = 'montando a página'; } catch (e) { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e a configuração do Firebase.</div></section>'; }
+try { await loadAll(); window.__qpStage = 'montando a página'; } catch (e) { console.error(e); app.innerHTML = `<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e tente de novo.<br><small style="opacity:.7;word-break:break-all">${String((e && (e.message || e.code)) || e).replace(/[<>&]/g, '')} · ${navigator.userAgent.replace(/[<>&]/g, '')}</small></div></section>`; }
 applyBrand();
 route();
 marcar('site');

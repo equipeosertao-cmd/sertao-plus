@@ -194,6 +194,7 @@ function pedirIA(tema, dif) {
   const T = TEMAS.find(t => t.id === tema), ja = (D.ia[tema] || []).map(q => q.p).concat(BANCO[tema].map(q => q.p)).slice(-40);
   const prompt = `Crie 8 perguntas de múltipla escolha, em português do Brasil, sobre o tema "${T.nome}"${tema === 'ceara' ? ' (estado do Ceará, Brasil)' : tema === 'nordeste' ? ' (cultura do Nordeste brasileiro)' : ''}.
 Dificuldade ${dif} numa escala de 1 a 5 (1 = muito fácil, para qualquer pessoa; 5 = difícil, para quem entende muito do assunto).
+TODAS as perguntas têm que ser claramente do tema "${T.nome}": nada de outros assuntos.
 Regras: só fatos certos e verificáveis, sem datas recentes que possam mudar, uma única resposta correta, alternativas curtas (até 60 letras), sem "todas as anteriores", sem pegadinha.
 Não repita nem parafraseie estas perguntas: ${ja.map(p => '"' + p + '"').join('; ')}.
 Responda só com JSON, sem texto fora dele, no formato: [{"p":"pergunta","certa":"resposta correta","erradas":["errada 1","errada 2","errada 3"]}]`;
@@ -206,9 +207,10 @@ Responda só com JSON, sem texto fora dele, no formato: [{"p":"pergunta","certa"
   }).catch(e => console.warn('quiz ia', e && e.message)).then(() => { setTimeout(() => { delete pedindo[k]; }, 20000); });
 }
 function pegarPergunta(tema, dif, evitar) {
-  const iaL = (D.ia[tema] || []).filter(q => !visto(q) && Math.abs((q.d || 3) - dif) <= 1 && q.p !== evitar);
+  const ruim = q => (D.ruins || []).indexOf(hash(q.p)) >= 0;
+  const iaL = (D.ia[tema] || []).filter(q => !visto(q) && !ruim(q) && Math.abs((q.d || 3) - dif) <= 1 && q.p !== evitar);
   if ((D.ia[tema] || []).filter(q => !visto(q)).length < 4) pedirIA(tema, dif);
-  const nb = nivelBanco(dif), b = BANCO[tema].filter(q => q.p !== evitar);
+  const nb = nivelBanco(dif), b = BANCO[tema].filter(q => q.p !== evitar && !ruim(q));
   let q = iaL.length ? iaL[Math.floor(Math.random() * iaL.length)] : null;
   if (!q) { const nv = b.filter(x => !visto(x)); const mesmo = nv.filter(x => x.n === nb), perto = nv.filter(x => Math.abs(x.n - nb) <= 1); const l = mesmo.length ? mesmo : perto.length ? perto : nv.length ? nv : b; q = l[Math.floor(Math.random() * l.length)]; }
   marcarVisto(q);
@@ -216,6 +218,7 @@ function pegarPergunta(tema, dif, evitar) {
   return { tema, p: q.p, alts: ordem.map(i => q.a[i]), c: ordem.indexOf(0), dif, fonte: q.fonte };
 }
 
+const RAZOES = [['tema', 'A pergunta não é do tema'], ['resposta', 'A resposta certa está errada'], ['repetida', 'Pergunta repetida'], ['outro', 'Outro problema']];
 /* ---------- pesquisa (pode errar) e cartas ---------- */
 function fazerPesquisa(q, rem) {
   const acerto = [.9, .8, .68, .56, .45][q.dif - 1] || .6;
@@ -356,6 +359,10 @@ const CSS = `
 .qz-pb{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}.qz-pb i{display:block;height:100%;background:#7ad7ff}
 .qz-ajudas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .qz-aj{background:#2b2150;border:2px solid rgba(255,255,255,.15);color:#fff;border-radius:14px;padding:10px 16px;font:700 clamp(13px,1.4vw,18px) Poppins,Arial;cursor:pointer;display:flex;gap:8px;align-items:center}
+.qz-rel{background:none;border:none;color:#b9a9e6;font:600 13px Poppins,Arial;cursor:pointer;text-decoration:underline;margin-top:6px;padding:6px}
+.qz-rel-ok{color:#6dffad;font-size:14px}
+.qz-relbox{display:flex;flex-direction:column;gap:8px;background:rgba(20,10,45,.92);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;margin:8px auto 0;max-width:420px;width:100%}
+.qz-relbox b{font-size:15px}.qz-relbox button{background:#2b2150;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:10px;font:600 14px Poppins,Arial;cursor:pointer}.qz-relbox button.sec{background:none}
 .qz-aj[disabled]{opacity:.3;cursor:default}
 .qz-tempo{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.qz-tempo i{display:block;height:100%;background:linear-gradient(90deg,#2fd67a,#ffd43b,#ff4d5e);transition:width .25s linear}
 .qz-cartas{display:flex;gap:clamp(10px,2vw,26px);justify-content:center}
@@ -419,7 +426,19 @@ function iniciarMesa(op) {
     if (k === 'ajuda' && G.tela === 'pergunta' && ehVez && G.escolha < 0) return ajuda(atual(), d);
     if (k === 'carta' && G.tela === 'cartas' && ehVez) return abrirCarta(d);
     if (k === 'denovo' && G.tela === 'fim' && ehP1) { G.tela = 'temas'; return desenhar(); }
+    if (k === 'relatar' && G.q && (G.tela === 'pergunta' || G.tela === 'resposta')) return relatar(d, j ? j.nome : '');
+    if (k === 'relato' && (G.tela === 'pergunta' || G.tela === 'resposta')) { G.relato = !G.relato; return desenhar(); }
     if (k === 'sair') return op.sair && op.sair();
+  }
+  /* relatar erro: avisa a equipe (mensagens do painel), tira a pergunta do jogo e, se ainda não respondeu, troca por outra do mesmo tema */
+  function relatar(motivo, quem) {
+    const r = RAZOES.find(x => x[0] === motivo) || RAZOES[3], q = G.q, T = temaDe(q.tema);
+    try { op.relatar && op.relatar({ jogo: 'Roda do Saber', motivo: r[1], tema: T.nome, pergunta: q.p, alternativas: q.alts.join(' | '), certa: q.alts[q.c], fonte: q.fonte || 'banco', quem: quem || '' }); } catch (e) {}
+    const h = hash(q.p); D.ruins = D.ruins || []; if (D.ruins.indexOf(h) < 0) D.ruins.push(h);
+    if (D.ia[q.tema]) D.ia[q.tema] = D.ia[q.tema].filter(x => x.p !== q.p); gravar(D);
+    G.relato = false; G.obrigado = Date.now();
+    if (G.tela === 'pergunta' && G.escolha < 0) { G.t0 = Date.now(); return novaPergunta(q.p); }
+    desenhar();
   }
   function aoMsg(m) {
     let j = G.jog.find(x => x.pid === m.pid);
@@ -437,14 +456,14 @@ function iniciarMesa(op) {
     if (G.girando) return; G.girando = true; G.tela = 'girando'; SOM.clique();
     const n = G.temas.length, alvo = Math.floor(Math.random() * n), seg = Math.PI * 2 / n;
     // a seta fica no topo (-90°): gira até o meio do setor sorteado ficar lá
-    const fim = G.ang + Math.PI * 2 * (5 + Math.random() * 2) + ((-Math.PI / 2 - (alvo + .5) * seg - G.ang) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2);
+    const fim = G.ang + Math.PI * 2 * (5 + Math.floor(Math.random() * 3)) + ((-Math.PI / 2 - (alvo + .5) * seg - G.ang) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2);
     const ini = G.ang, t0 = performance.now(), dur = 4200; let ultimoSetor = -1;
     desenhar();
     const passo = agora => {
       if (!vivo) return; const k = clamp((agora - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 4);
       G.ang = ini + (fim - ini) * e; desenharRoda();
       const s = Math.floor((((-Math.PI / 2 - G.ang) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2)) / seg); if (s !== ultimoSetor) { ultimoSetor = s; SOM.tic(); }
-      if (k < 1) giroRAF = requestAnimationFrame(passo); else { G.girando = false; G.temaSorteado = G.temas[alvo]; setTimeout(() => novaPergunta(), 900); emitir(); }
+      if (k < 1) giroRAF = requestAnimationFrame(passo); else { G.girando = false; G.ang = fim; const sf = Math.floor((((-Math.PI / 2 - G.ang) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2)) / seg); G.temaSorteado = G.temas[clamp(sf, 0, n - 1)]; setTimeout(() => novaPergunta(), 900); emitir(); }
     };
     giroRAF = requestAnimationFrame(passo); emitir();
   }
@@ -524,6 +543,11 @@ function iniciarMesa(op) {
     return `<div class="qz-alts">${G.q.alts.map((a, i) => { let cl = G.rem.indexOf(i) >= 0 ? 'sai' : ''; if (rev) { if (i === G.q.c) cl = 'certa'; else if (i === G.escolha) cl = 'errada'; }
       return `<button type="button" class="qz-alt ${cl}" data-resp="${i}"><i>${'ABCD'[i]}</i><span>${esc(a)}${G.pesq && G.rem.indexOf(i) < 0 ? `<div class="qz-pb"><i style="width:${G.pesq[i]}%"></i></div>` : ''}</span>${G.pesq && G.rem.indexOf(i) < 0 ? `<small>${G.pesq[i]}%</small>` : ''}</button>`; }).join('')}</div>`;
   }
+  function relatoHTML() {
+    if (G.obrigado && Date.now() - G.obrigado < 4000) return '<p class="qz-rel-ok">Obrigado! A equipe vai revisar essa pergunta.</p>';
+    if (!G.relato) return '<button type="button" class="qz-rel" data-a="relato">⚠️ Relatar erro</button>';
+    return `<div class="qz-relbox"><b>O que está errado?</b>${RAZOES.map(r => `<button type="button" data-rel="${r[0]}">${r[1]}</button>`).join('')}<button type="button" data-a="relato" class="sec">Cancelar</button></div>`;
+  }
   function qrHTML(url) { try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch (e) { return ''; } }
   function desenhar() {
     if (!vivo) return; const t = G.tema; void t; let h = '';
@@ -555,7 +579,8 @@ function iniciarMesa(op) {
         ${rev ? `<div class="qz-msg" style="color:${G.acertou ? '#6dffad' : '#ff8f9f'}">${G.acertou ? 'Acertou! +' + G.ganho : G.escolha === 99 ? 'Tempo esgotado!' : 'Errou!'}</div>${G.subiu ? '<p>As perguntas vão ficar mais difíceis!</p>' : ''}${G.pesq && !rev ? '' : ''}`
         : `<div class="qz-tempo"><i style="width:${clamp((TEMPO - (Date.now() - G.t0) / 1000) / TEMPO * 100, 0, 100)}%"></i></div>
         <div class="qz-ajudas"><button type="button" class="qz-aj" data-aj="cartas" ${j.aj.cartas ? '' : 'disabled'}>🃏 Cartas</button><button type="button" class="qz-aj" data-aj="pesquisa" ${j.aj.pesquisa ? '' : 'disabled'}>📊 Pesquisa</button><button type="button" class="qz-aj" data-aj="pular" ${j.aj.pular ? '' : 'disabled'}>⏭️ Pular</button><span class="qz-chip" data-seg>${Math.ceil(TEMPO - (Date.now() - G.t0) / 1000)}s</span></div>
-        ${G.pesq ? '<p style="font-size:14px">📊 A pesquisa mostra o que o público acha. Ela pode estar errada: confie se quiser!</p>' : ''}`}</div>`;
+        ${G.pesq ? '<p style="font-size:14px">📊 A pesquisa mostra o que o público acha. Ela pode estar errada: confie se quiser!</p>' : ''}`}
+        ${relatoHTML()}</div>`;
     } else if (G.tela === 'cartas') {
       const c = G.cartas;
       h = `<h2>Escolha uma carta</h2><p>O número da carta é quantas alternativas erradas vão sair.</p>
@@ -575,8 +600,9 @@ function iniciarMesa(op) {
     emitir();
   }
   raiz.addEventListener('click', e => {
-    const b = e.target.closest('[data-a],[data-tema],[data-resp],[data-aj],[data-carta]'); if (!b) return;
+    const b = e.target.closest('[data-a],[data-tema],[data-resp],[data-aj],[data-carta],[data-rel]'); if (!b) return;
     const a = b.dataset.a;
+    if (b.dataset.rel) return acao('tela', 'relatar', b.dataset.rel);
     if (a === 'solo') return solo(); if (a === 'grupo') return grupo(); if (a === 'entrar') return op.entrar && op.entrar();
     if (a === 'voltar') { rede && rede.parar(); rede = null; G.tela = 'inicio'; return desenhar(); }
     if (a) return acao('tela', a);
@@ -626,7 +652,7 @@ function iniciarControle(op) {
     rede = redeControle(codigo, pid, op.fb, s => { try { est = JSON.parse(s); } catch (e) { return; } status = 'ok'; desenhar(); }, s => { status = s; desenhar(); });
     setTimeout(() => rede && rede.enviar({ k: 'nome', nome }), 300); desenhar();
   }
-  let ultimoHTML = '';
+  let ultimoHTML = '', relCel = false;
   function desenhar() {
     if (!vivo || !rede) return;
     const eu = est && est.jog ? est.jog.find(j => j.pid === pid) : null; let c = '';
@@ -641,6 +667,7 @@ function iniciarControle(op) {
         const rev = est.tela === 'resposta';
         c = `<p>${esc(q.tema)}</p><h2 style="font-size:19px">${esc(q.p)}</h2>${q.a.map((a, i) => `<button class="qzc-alt ${q.rem.indexOf(i) >= 0 ? 'sai' : ''}" ${vez && !rev ? `data-k="resp" data-d="${i}"` : ''} style="${rev && i === q.c ? 'background:#1f8f4e' : rev && i === q.e ? 'background:#a8263a' : ''}"><i>${'ABCD'[i]}</i>${esc(a)}${q.pq && q.rem.indexOf(i) < 0 ? ` <small style="margin-left:auto;color:#ffd43b">${q.pq[i]}%</small>` : ''}</button>`).join('')}
           ${vez && !rev && est.aj ? `<div class="qz-ajudas"><button class="qz-aj" data-k="ajuda" data-d="cartas" ${est.aj.cartas ? '' : 'disabled'}>🃏 Cartas</button><button class="qz-aj" data-k="ajuda" data-d="pesquisa" ${est.aj.pesquisa ? '' : 'disabled'}>📊 Pesquisa</button><button class="qz-aj" data-k="ajuda" data-d="pular" ${est.aj.pular ? '' : 'disabled'}>⏭️ Pular</button></div>` : ''}
+          ${relCel ? `<div class="qz-relbox"><b>O que está errado?</b>${RAZOES.map(r => `<button data-k="relatar" data-d="${r[0]}">${r[1]}</button>`).join('')}<button data-k="relcel" class="sec">Cancelar</button></div>` : '<button class="qz-rel" data-k="relcel">⚠️ Relatar erro</button>'}
           ${rev ? `<h2 style="color:${q.ok ? '#6dffad' : '#ff8f9f'}">${vez ? (q.ok ? 'Você acertou!' : 'Não foi dessa vez') : (q.ok ? 'Acertou!' : 'Errou!')}</h2>` : vez ? '' : '<p>Vez de outra pessoa responder.</p>'}`;
       } else if (est.tela === 'cartas') c = vez ? `<h2>Escolha uma carta</h2><div class="qz-cartas">${[0, 1, 2, 3].map(i => `<button class="qz-carta ${est.ca === i ? 'aberta' : ''}" data-k="carta" data-d="${i}" style="width:20vw">${est.ca === i ? est.cv : '?'}</button>`).join('')}</div>` : '<h2>Escolhendo uma carta…</h2>';
       else if (est.tela === 'fim') { const ord = est.jog.slice().sort((a, b) => b.pts - a.pts); c = `<h2>${ord[0].pid === pid ? 'Você venceu! 🏆' : esc(ord[0].n) + ' venceu!'}</h2><p>Você fez ${eu.pts} pontos.</p>${p1 ? '<button class="qz-btn" data-k="denovo">Jogar de novo</button>' : ''}`; }
@@ -649,7 +676,7 @@ function iniciarControle(op) {
     const html = `<div class="qzc-top" style="--c:${cor}"><span class="qz-dot" style="background:${cor};width:26px;height:26px"></span><div><b>${eu ? esc(eu.n) + ' · Jogador ' + (eu.s + 1) : 'Roda do Saber'}</b><small>${eu ? eu.pts + ' pontos' : 'Código ' + esc(codigo)}</small></div><button data-k="sair">Sair</button></div><div class="qzc-c">${c}</div>`;
     if (html !== ultimoHTML) { ultimoHTML = html; raiz.innerHTML = html; }
   }
-  raiz.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; if (k === 'sair') return op.sair && op.sair(); const d = b.dataset.d; enviar(k, k === 'resp' || k === 'carta' ? +d : d); });
+  raiz.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; if (k === 'sair') return op.sair && op.sair(); if (k === 'relcel') { relCel = !relCel; return desenhar(); } if (k === 'relatar') { relCel = false; setTimeout(desenhar, 0); } const d = b.dataset.d; enviar(k, k === 'resp' || k === 'carta' ? +d : d); });
   if (nome) ligar(); else entrar();
   return function parar() { vivo = false; rede && rede.parar(); raiz.remove(); document.documentElement.style.overflow = ''; };
 }
