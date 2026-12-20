@@ -19,7 +19,7 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /* ---------- utilidades ---------- */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const novoCodigo = () => { let s = ''; for (let i = 0; i < 4; i++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; return s; };
+const novoCodigo = () => { let s = ''; for (let i = 0; i < 4; i++) { let c; do { c = LETRAS[Math.floor(Math.random() * LETRAS.length)]; } while (i === 0 && 'QSPM'.indexOf(c) >= 0); s += c; } return s; }; // Q, S, P e M são dos outros jogos (Roda do Saber, Sudoku, Palavra, Memória)
 const carregados = {};
 function script(src) {
   if (carregados[src]) return carregados[src];
@@ -1042,7 +1042,7 @@ function iniciarControle(op) {
       const c = raiz.querySelector('#mgcCod'); if (c) codigo = c.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
       if (codigo.length !== 4) { c && c.focus(); return; }
       nome = (raiz.querySelector('#mgcNome').value || '').trim().slice(0, 14); try { localStorage.setItem('qp-golf-nome', nome); } catch (e) {}
-      if (op.aoCodigo) op.aoCodigo(codigo);
+      if (op.aoCodigo && op.aoCodigo(codigo)) return; // código de outro jogo: o site abre o controle certo
       try { const el = document.documentElement; el.requestFullscreen && el.requestFullscreen().catch(() => {}); } catch (e) {}
       try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {}
       controle();
