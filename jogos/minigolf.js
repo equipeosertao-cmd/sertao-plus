@@ -19,7 +19,7 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /* ---------- utilidades ---------- */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const novoCodigo = () => { let s = ''; for (let i = 0; i < 4; i++) { let c; do { c = LETRAS[Math.floor(Math.random() * LETRAS.length)]; } while (i === 0 && c === 'Q'); s += c; } return s; }; // começando com Q é a Roda do Saber
+const novoCodigo = () => { let s = ''; for (let i = 0; i < 4; i++) { let c; do { c = LETRAS[Math.floor(Math.random() * LETRAS.length)]; } while (i === 0 && 'QSPM'.indexOf(c) >= 0); s += c; } return s; }; // Q, S, P e M são dos outros jogos (Roda do Saber, Sudoku, Palavra, Memória)
 const carregados = {};
 function script(src) {
   if (carregados[src]) return carregados[src];
