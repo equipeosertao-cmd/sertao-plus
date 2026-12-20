@@ -32,17 +32,18 @@ const NOMES_BOT = ['Boneca Rosa', 'Sr. Pano', 'Menina do Poço', 'Zé Costura', 
 
 /* ---------- som: efeitos + música de cada cenário (tudo sintetizado) ---------- */
 let AC = null, MASTER = null, MUS = null;
-function somIniciar() { try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); MASTER.gain.value = .9; MASTER.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function somIniciar() { try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); MASTER.gain.value = 1.8; const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6; MASTER.connect(comp); comp.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
 function osc(f, d, tipo, vol, f2, atraso, destino) { if (!AC) return; try { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (atraso || 0); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .1, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(destino || MASTER); o.start(t); o.stop(t + d + .05); } catch (e) {} }
 let RUIDO = null;
 function ruidoBuf() { if (RUIDO || !AC) return RUIDO; const n = AC.sampleRate * 2, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return RUIDO = b; }
 function ruido(d, vol, filtro, freq, q, atraso, destino, f2) { if (!AC) return; try { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime + (atraso || 0); s.buffer = ruidoBuf(); s.loop = true; f.type = filtro || 'lowpass'; f.frequency.setValueAtTime(freq || 1000, t); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + d); f.Q.value = q || 1; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(destino || MASTER); s.start(t); s.stop(t + d + .05); } catch (e) {} }
 const SOM = {
-  clique: () => { osc(1800, .05, 'square', .06); ruido(.06, .12, 'highpass', 3000); },
+  clique: () => { osc(1800, .06, 'square', .15); ruido(.08, .3, 'highpass', 2500); },
+  estalo: () => { ruido(.12, .35, 'bandpass', 1500, 6); osc(300, .15, 'sawtooth', .06, 120); },
   rangido: () => { osc(90, .9, 'sawtooth', .05, 60); ruido(.9, .05, 'bandpass', 700, 8, 0, null, 300); },
   meia: () => { ruido(.35, .5, 'lowpass', 2500, 1, 0, null, 200); osc(70, .4, 'square', .25, 35); osc(1200, .25, 'sawtooth', .05, 300); },
   fatal: () => { ruido(.5, .7, 'lowpass', 4000, 1, 0, null, 150); osc(55, .7, 'square', .35, 25); ruido(1.2, .35, 'bandpass', 900, 3, .12, null, 200); osc(620, 1.3, 'sawtooth', .16, 180, .05); osc(660, 1.3, 'sawtooth', .1, 200, .05); },
-  coracao: () => { osc(55, .18, 'sine', .4, 40); osc(50, .18, 'sine', .3, 38, .22); },
+  coracao: () => { osc(70, .2, 'sine', .7, 45); osc(62, .2, 'sine', .55, 40, .22); ruido(.08, .2, 'lowpass', 200); },
   sino: () => { [0, .4, .8].forEach(t => osc(196, 1.6, 'triangle', .08, 0, t)); },
   vez: () => { osc(146.8, 1.2, 'sine', .1); osc(155.6, 1.2, 'sine', .08); }
 };
@@ -52,19 +53,19 @@ function musicaTocar(cen) {
   musicaParar(); if (!AC) return;
   const g = AC.createGain(); g.gain.value = .0001; g.connect(MASTER); g.gain.setTargetAtTime(.55, AC.currentTime, 1.2);
   const m = { g, nos: [], t: 0, cen }; MUS = m;
-  const drone = (f, tipo, vol, lfoF) => { const o = AC.createOscillator(), gg = AC.createGain(), fl = AC.createBiquadFilter(); o.type = tipo; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 400; gg.gain.value = vol; o.connect(fl); fl.connect(gg); gg.connect(g); if (lfoF) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = lfoF; lg.gain.value = 180; l.connect(lg); lg.connect(fl.frequency); l.start(); m.nos.push(l); } o.start(); m.nos.push(o); };
+  const drone = (f, tipo, vol, lfoF) => { const o = AC.createOscillator(), gg = AC.createGain(), fl = AC.createBiquadFilter(); o.type = tipo; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 1400; gg.gain.value = vol; o.connect(fl); fl.connect(gg); gg.connect(g); if (lfoF) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = lfoF; lg.gain.value = 180; l.connect(lg); lg.connect(fl.frequency); l.start(); m.nos.push(l); } o.start(); m.nos.push(o); };
   const vento = (vol, f) => { const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), gg = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(); s.buffer = ruidoBuf(); s.loop = true; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = .8; gg.gain.value = vol; l.frequency.value = .07; lg.gain.value = f * .6; l.connect(lg); lg.connect(fl.frequency); s.connect(fl); fl.connect(gg); gg.connect(g); s.start(); l.start(); m.nos.push(s, l); };
   let passo = 0;
   if (cen === 'quarto') { // caixinha de música desafinada + zumbido grave
-    drone(55, 'sawtooth', .05, .05); drone(58.3, 'sine', .08);
+    drone(110, 'sawtooth', .07, .05); drone(116.5, 'sawtooth', .05); drone(220, 'triangle', .04, .08);
     const mel = [659, 622, 659, 494, 587, 523, 440, 0, 262, 330, 440, 494, 0, 330, 415, 494, 523, 0];
-    m.t = setInterval(() => { const f = mel[passo % mel.length]; if (f) { const desaf = 1 + (Math.random() - .5) * .025; osc(f * desaf, 1.4, 'sine', .05, 0, 0, g); osc(f * 2 * desaf, .5, 'triangle', .012, 0, 0, g); } if (passo % 24 === 20) ruido(1.2, .05, 'bandpass', 500, 9, 0, g, 250); passo++; }, 420);
+    m.t = setInterval(() => { const f = mel[passo % mel.length]; if (f) { const desaf = 1 + (Math.random() - .5) * .025; osc(f * desaf, 1.6, 'sine', .16, 0, 0, g); osc(f * 2 * desaf, .6, 'triangle', .05, 0, 0, g); } if (passo % 24 === 20) ruido(1.2, .05, 'bandpass', 500, 9, 0, g, 250); passo++; }, 420);
   } else if (cen === 'floresta') { // vento, galhos, coruja e sussurros
-    vento(.09, 500); vento(.05, 1500); drone(41.2, 'sine', .12); drone(61.7, 'triangle', .03, .03);
-    m.t = setInterval(() => { passo++; if (passo % 9 === 3) { osc(420, .35, 'sine', .05, 380, 0, g); osc(400, .5, 'sine', .05, 360, .45, g); } if (Math.random() < .25) ruido(.08, .08, 'highpass', 2000, 1, Math.random(), g); if (passo % 13 === 7) ruido(2.2, .05, 'bandpass', 1800, 12, 0, g, 900); if (passo % 6 === 0) { const f = [110, 103.8, 98, 92.5][(passo / 6) % 4]; osc(f, 3, 'sine', .07, 0, 0, g); } }, 700);
+    vento(.22, 500); vento(.12, 1500); drone(82.4, 'sawtooth', .06, .04); drone(123.5, 'triangle', .06, .03);
+    m.t = setInterval(() => { passo++; if (passo % 9 === 3) { osc(420, .35, 'sine', .05, 380, 0, g); osc(400, .5, 'sine', .05, 360, .45, g); } if (Math.random() < .25) ruido(.08, .08, 'highpass', 2000, 1, Math.random(), g); if (passo % 13 === 7) ruido(2.2, .05, 'bandpass', 1800, 12, 0, g, 900); if (passo % 6 === 0) { const f = [110, 103.8, 98, 92.5][(passo / 6) % 4]; osc(f * 2, 3, 'triangle', .12, 0, 0, g); } }, 700);
   } else { // fábrica: batida de metal, vapor, motor
-    drone(36.7, 'sawtooth', .07, .11); drone(73.4, 'square', .015); vento(.03, 3000);
-    m.t = setInterval(() => { passo++; if (passo % 4 === 0) { ruido(.18, .18, 'bandpass', 220, 4, 0, g); osc(48, .3, 'sine', .25, 30, 0, g); } if (passo % 4 === 2) osc(48, .2, 'sine', .12, 30, 0, g); if (passo % 16 === 9) { ruido(.5, .09, 'bandpass', 1600 + Math.random() * 1500, 25, 0, g); ruido(.5, .06, 'bandpass', 2600, 30, .03, g); } if (passo % 22 === 5) ruido(1.8, .07, 'highpass', 4000, 1, 0, g); }, 330);
+    drone(73.4, 'sawtooth', .09, .11); drone(146.8, 'square', .025); vento(.07, 3000);
+    m.t = setInterval(() => { passo++; if (passo % 4 === 0) { ruido(.18, .4, 'bandpass', 260, 4, 0, g); osc(90, .3, 'sine', .35, 45, 0, g); } if (passo % 4 === 2) osc(48, .2, 'sine', .12, 30, 0, g); if (passo % 16 === 9) { ruido(.5, .09, 'bandpass', 1600 + Math.random() * 1500, 25, 0, g); ruido(.5, .06, 'bandpass', 2600, 30, .03, g); } if (passo % 22 === 5) ruido(1.8, .07, 'highpass', 4000, 1, 0, g); }, 330);
   }
 }
 
@@ -188,6 +189,7 @@ const CSS = `
 .tr-teclas{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:560px}.tr-teclas button{width:46px;height:46px;border-radius:50%;border:2px solid #f55;background:radial-gradient(circle at 40% 35%,#e0393f,#6a0b0f);color:#fff;font:800 16px Poppins,Arial;cursor:pointer;box-shadow:0 3px 0 #300}
 .tr-teclas button:active{transform:translateY(2px)}
 .tr-tempo{height:5px;width:min(90%,420px);background:#3a2b28;border-radius:9px;overflow:hidden}.tr-tempo i{display:block;height:100%;background:#e33}
+.tr-grao{position:absolute;inset:0;z-index:8;pointer-events:none;width:100%;height:100%;opacity:.09;mix-blend-mode:overlay}.tr-vinheta{position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#000c 100%)}
 .tr-sangue{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,#a0000aee 100%);opacity:0;transition:opacity .25s}
 .tr-preto{position:absolute;inset:0;z-index:9;pointer-events:none;background:#000;opacity:0;transition:opacity .6s}
 @media (max-width:720px){.tr-cust,.tr-lobby{grid-template-columns:1fr;justify-items:center;text-align:center}.tr-prev{max-width:220px}.tr-op .ops{justify-content:center}.tr-top{right:10px;top:52px}.tr-teclas button{width:42px;height:42px}}
@@ -195,37 +197,93 @@ const CSS = `
 
 /* ---------- cena 3D ---------- */
 function mat(cor, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: .8, metalness: 0 }, o || {})); }
-function criarBoneco(b) {
-  b = limpaBoneco(b); const T = THREE, g = new T.Group(), pele = mat(PELES[b.pele], { roughness: .5 }), roupa = mat(CORES_ROUPA[b.roupa], { roughness: .9 }), cabM = mat(CORES_CAB[b.cc], { roughness: .95 });
+/* bonecos de porcelana: cabeça esculpida (órbitas fundas e vazias, rachaduras, boca costurada),
+   corpo torneado, articulações de bola, dedos compridos e cabelo em mechas. Texturas pintadas em canvas. */
+const TEX = {};
+function texCanvas(chave, w, h, pinta) { if (TEX[chave]) return TEX[chave]; const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace || t.colorSpace; t.anisotropy = 4; return TEX[chave] = t; }
+function semente(s) { let a = 0; for (const ch of String(s)) a = (a * 31 + ch.charCodeAt(0)) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rachadura(x, rnd, x0, y0, passos, ang, larg) { x.beginPath(); x.moveTo(x0, y0); let px = x0, py = y0; for (let i = 0; i < passos; i++) { ang += (rnd() - .5) * 1.1; px += Math.cos(ang) * 9; py += Math.sin(ang) * 9; x.lineTo(px, py); if (rnd() < .18) rachadura(x, rnd, px, py, passos / 2 | 0, ang + (rnd() - .5) * 2, larg * .6); } x.lineWidth = larg; x.stroke(); }
+function texRosto(peleHex, chave) {
+  return texCanvas('rosto' + chave, 1024, 512, (x, W, H) => {
+    const rnd = semente(chave);
+    x.fillStyle = peleHex; x.fillRect(0, 0, W, H);
+    // manchas e sujeira
+    for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${60 + rnd() * 40 | 0},${40 + rnd() * 30 | 0},${30 + rnd() * 20 | 0},${rnd() * .07})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, 4 + rnd() * 40, 0, 7); x.fill(); }
+    const fx = W * .25, fy = H * .5; // centro do rosto
+    // órbitas vazias: fundo preto, borda roxa e escorrido escuro
+    [-1, 1].forEach(l => { const ex = fx + l * 58, ey = fy - 26;
+      const g = x.createRadialGradient(ex, ey, 4, ex, ey, 58); g.addColorStop(0, '#000'); g.addColorStop(.38, '#0a0405'); g.addColorStop(.6, 'rgba(70,25,40,.75)'); g.addColorStop(1, 'rgba(70,25,40,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(ex, ey, 60, 46, 0, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(20,5,8,.85)'; for (let k = 0; k < 3; k++) { x.lineWidth = 3 + rnd() * 4; x.beginPath(); const sx = ex - 14 + rnd() * 28; x.moveTo(sx, ey + 20); x.bezierCurveTo(sx + rnd() * 8 - 4, ey + 60, sx + rnd() * 10 - 5, ey + 90, sx + rnd() * 6 - 3, ey + 100 + rnd() * 60); x.stroke(); } });
+    // bochechas rosadas de boneca antiga
+    [-1, 1].forEach(l => { const g = x.createRadialGradient(fx + l * 70, fy + 38, 2, fx + l * 70, fy + 38, 40); g.addColorStop(0, 'rgba(200,70,80,.45)'); g.addColorStop(1, 'rgba(200,70,80,0)'); x.fillStyle = g; x.beginPath(); x.arc(fx + l * 70, fy + 38, 40, 0, 7); x.fill(); });
+    // boca costurada
+    x.strokeStyle = '#3a0a0e'; x.lineWidth = 6; x.beginPath(); x.moveTo(fx - 44, fy + 74); x.quadraticCurveTo(fx, fy + 84, fx + 44, fy + 74); x.stroke();
+    x.strokeStyle = '#1a0405'; x.lineWidth = 3.5; for (let k = -4; k <= 4; k++) { const sx = fx + k * 10; x.beginPath(); x.moveTo(sx - 2, fy + 64); x.lineTo(sx + 2, fy + 92); x.stroke(); }
+    x.fillStyle = 'rgba(110,0,8,.6)'; x.beginPath(); x.ellipse(fx + 10, fy + 96, 5, 14, 0, 0, 7); x.fill();
+    // nariz pequeno
+    x.fillStyle = 'rgba(120,70,60,.35)'; x.beginPath(); x.ellipse(fx, fy + 30, 9, 5, 0, 0, 7); x.fill();
+    // rachaduras
+    x.strokeStyle = 'rgba(25,12,10,.85)'; for (let k = 0; k < 4; k++) rachadura(x, rnd, fx - 120 + rnd() * 240, fy - 150 + rnd() * 120, 18, rnd() * 7, 2.6);
+    x.strokeStyle = 'rgba(25,12,10,.6)'; for (let k = 0; k < 6; k++) rachadura(x, rnd, rnd() * W, rnd() * H, 12, rnd() * 7, 1.6);
+  });
+}
+function texPano(corHex, chave, sangue) {
+  return texCanvas('pano' + chave + corHex + (sangue ? 's' : ''), 512, 512, (x, W, H) => {
+    const rnd = semente(chave + corHex); x.fillStyle = corHex; x.fillRect(0, 0, W, H);
+    x.globalAlpha = .05; for (let i = 0; i < W; i += 4) { x.fillStyle = i % 8 ? '#000' : '#fff'; x.fillRect(i, 0, 2, H); x.fillRect(0, i, W, 2); } x.globalAlpha = 1;
+    for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(20,14,10,${rnd() * .18})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, 6 + rnd() * 50, 0, 7); x.fill(); }
+    if (sangue) for (let i = 0; i < 9; i++) { const sx = rnd() * W, sy = rnd() * H * .7; x.fillStyle = `rgba(${90 + rnd() * 40 | 0},0,6,.8)`; x.beginPath(); x.arc(sx, sy, 8 + rnd() * 22, 0, 7); x.fill(); x.fillRect(sx - 3, sy, 6, 40 + rnd() * 120); }
+    x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 2; x.setLineDash([6, 6]); for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(rnd() * W, 0); x.lineTo(rnd() * W, H); x.stroke(); }
+  });
+}
+function cabecaGeo() { // esfera esculpida: rosto mais comprido, queixo fino, órbitas afundadas
+  const g = new THREE.SphereGeometry(.17, 56, 40), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);
+    const y = v.y / .17, z = v.z / .17, x = v.x / .17;
+    let s = 1; if (y < 0) { s *= 1 - (-y) * .18 * Math.max(0, z); v.x *= 1 - (-y) * .22; } v.y *= y < 0 ? 1.12 : 1.04;
+    [-1, 1].forEach(l => { const dx = x - l * .36, dy = y - .16, dz = z - .9; const d = Math.sqrt(dx * dx + dy * dy * 1.6 + dz * dz); if (d < .42) s -= (1 - d / .42) * .2; });
+    if (z > .7 && Math.abs(x) < .12 && y > -.25 && y < .05) s += .06 * (1 - Math.abs(x) / .12);
+    v.multiplyScalar(s); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+function torneado(perfil, segs) { return new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), segs || 28); }
+function criarBoneco(b, chave) {
+  b = limpaBoneco(b); const T = THREE, g = new T.Group(); chave = chave || JSON.stringify(b);
+  const peleHex = PELES[b.pele], roupaHex = CORES_ROUPA[b.roupa], rnd = semente(chave);
+  const pele = new T.MeshStandardMaterial({ color: '#ffffff', map: texRosto(peleHex, chave + 'r'), roughness: .38, metalness: 0 });
+  const peleCorpo = new T.MeshStandardMaterial({ color: peleHex, roughness: .42 });
+  const junta = new T.MeshStandardMaterial({ color: new T.Color(peleHex).multiplyScalar(.7), roughness: .5 });
+  const roupa = new T.MeshStandardMaterial({ color: '#ffffff', map: texPano(roupaHex, chave, rnd() < .6), roughness: .95, side: T.DoubleSide });
+  const cabM = new T.MeshStandardMaterial({ color: CORES_CAB[b.cc], roughness: .9, side: T.DoubleSide });
   const partes = [];
-  const add = (geo, m, x, y, z, pai) => { const me = new T.Mesh(geo, m); me.position.set(x, y, z); (pai || g).add(me); partes.push(me); return me; };
-  // pernas / saia
-  if (b.g === 'f') { add(new T.ConeGeometry(.26, .42, 14, 1, true), roupa, 0, .55, 0).material.side = T.DoubleSide; add(new T.CylinderGeometry(.045, .04, .4, 6), pele, -.08, .2, 0); add(new T.CylinderGeometry(.045, .04, .4, 6), pele, .08, .2, 0); }
-  else { add(new T.CylinderGeometry(.065, .055, .55, 8), mat('#1d1a18'), -.08, .3, 0); add(new T.CylinderGeometry(.065, .055, .55, 8), mat('#1d1a18'), .08, .3, 0); }
-  // tronco
-  const tr = add(new T.CylinderGeometry(.15, .18, .5, 12), roupa, 0, .95, 0);
-  add(new T.SphereGeometry(.16, 12, 8), roupa, 0, 1.18, 0).scale.set(1.15, .55, .8);
-  void tr;
-  // braços (o direito anda até o botão)
-  const braco = (lado) => { const piv = new T.Group(); piv.position.set(lado * .2, 1.17, 0); g.add(piv); const m1 = add(new T.CylinderGeometry(.05, .045, .26, 8), roupa, 0, -.13, 0, piv); const m2 = add(new T.CylinderGeometry(.042, .035, .26, 8), pele, 0, -.38, 0, piv); const mao = add(new T.SphereGeometry(.05, 8, 6), pele, 0, -.53, 0, piv); void m1; void m2; void mao; piv.rotation.z = lado * .12; return piv; };
+  const add = (geo, m, x, y, z, pai) => { const me = new T.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = true; (pai || g).add(me); partes.push(me); return me; };
+  // pernas com joelhos de bola
+  const perna = l => { add(new T.CapsuleGeometry(.05, .26, 6, 12), b.g === 'm' ? roupa : peleCorpo, l * .085, .5, 0); add(new T.SphereGeometry(.05, 14, 10), junta, l * .085, .34, 0); add(new T.CapsuleGeometry(.042, .24, 6, 12), peleCorpo, l * .085, .18, 0); add(new T.SphereGeometry(.05, 12, 8), new T.MeshStandardMaterial({ color: '#1a1412', roughness: .6 }), l * .085, .03, .03).scale.set(1, .6, 1.7); };
+  perna(-1); perna(1);
+  // corpo torneado
+  if (b.g === 'f') { const saia = add(torneado([[.06, 1.1], [.17, 1.02], [.19, .92], [.24, .76], [.3, .6], [.33, .5]], 30), roupa, 0, 0, 0); const pa = saia.geometry.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) < .52) pa.setY(i, pa.getY(i) - rnd() * .06); saia.geometry.computeVertexNormals();
+    add(torneado([[.001, 1.38], [.12, 1.36], [.17, 1.3], [.15, 1.18], [.13, 1.08], [.001, 1.06]], 24), roupa, 0, 0, 0); }
+  else add(torneado([[.001, 1.38], [.13, 1.37], [.19, 1.31], [.17, 1.15], [.15, .98], [.16, .78], [.001, .74]], 26), roupa, 0, 0, 0);
+  // braços com cotovelo de bola e dedos compridos
+  const braco = lado => { const piv = new T.Group(); piv.position.set(lado * .2, 1.31, 0); g.add(piv);
+    add(new T.SphereGeometry(.055, 14, 10), junta, 0, 0, 0, piv); add(new T.CapsuleGeometry(.042, .2, 6, 12), roupa, 0, -.14, 0, piv);
+    const cot = new T.Group(); cot.position.set(0, -.28, 0); piv.add(cot); add(new T.SphereGeometry(.042, 12, 8), junta, 0, 0, 0, cot); add(new T.CapsuleGeometry(.034, .2, 6, 12), peleCorpo, 0, -.13, 0, cot);
+    const mao = add(new T.SphereGeometry(.04, 12, 8), peleCorpo, 0, -.27, 0, cot); mao.scale.set(1, 1.3, .55);
+    for (let k = 0; k < 4; k++) { const d = add(new T.CapsuleGeometry(.007, .075, 3, 6), peleCorpo, (k - 1.5) * .016, -.34, .004, cot); d.rotation.z = (k - 1.5) * .08; }
+    piv.rotation.z = lado * .1; piv.userData.cot = cot; return piv; };
   const bE = braco(-1), bD = braco(1);
-  // pescoço e cabeça SEM OLHOS: só costura no lugar da boca
-  add(new T.CylinderGeometry(.045, .05, .1, 8), pele, 0, 1.26, 0);
-  const cab = new T.Group(); cab.position.set(0, 1.42, 0); g.add(cab);
-  add(new T.SphereGeometry(.17, 18, 14), pele, 0, 0, 0, cab).scale.set(.92, 1.05, .95);
-  const costura = mat('#2a0d0d');
-  add(new T.BoxGeometry(.11, .008, .01), costura, 0, -.075, .158, cab);
-  for (let i = -2; i <= 2; i++) add(new T.BoxGeometry(.006, .03, .01), costura, i * .022, -.075, .16, cab);
-  // olhos: duas cavidades escuras e rasas (não tem olho)
-  add(new T.SphereGeometry(.028, 8, 6), mat('#140707', { roughness: 1 }), -.055, .02, .145, cab).scale.set(1, .7, .35);
-  add(new T.SphereGeometry(.028, 8, 6), mat('#140707', { roughness: 1 }), .055, .02, .145, cab).scale.set(1, .7, .35);
-  // cabelo
+  add(new T.CylinderGeometry(.038, .045, .1, 12), junta, 0, 1.42, 0);
+  const cab = new T.Group(); cab.position.set(0, 1.6, 0); g.add(cab);
+  const cabeca = add(cabecaGeo(), pele, 0, 0, 0, cab); void cabeca;
+  // cabelo em mechas
   const tipo = CABELOS[b.cab][0];
-  if (tipo !== 'careca') { const topo = add(new T.SphereGeometry(.18, 16, 10, 0, Math.PI * 2, 0, Math.PI * .55), cabM, 0, .015, -.01, cab); topo.scale.set(.98, 1.08, 1.02); }
-  if (tipo === 'longo') add(new T.BoxGeometry(.32, .38, .08), cabM, 0, -.17, -.12, cab);
-  if (tipo === 'rabo') { add(new T.SphereGeometry(.06, 8, 6), cabM, 0, .02, -.2, cab); add(new T.CylinderGeometry(.04, .015, .3, 6), cabM, 0, -.14, -.23, cab); }
-  if (tipo === 'coque') add(new T.SphereGeometry(.08, 10, 8), cabM, 0, .2, -.06, cab);
-  g.userData = { bD, bE, cab, partes };
+  if (tipo !== 'careca') { const topo = add(new T.SphereGeometry(.182, 32, 18, 0, Math.PI * 2, 0, Math.PI * .5), cabM, 0, .012, -.012, cab); topo.scale.set(1, 1.08, 1.04); topo.rotation.x = -.18;
+    const n = tipo === 'longo' ? 46 : tipo === 'curto' ? 26 : 18, comp = tipo === 'longo' ? .42 : tipo === 'curto' ? .12 : .08;
+    for (let k = 0; k < n; k++) { const a = (rnd() - .5) * Math.PI * (tipo === 'curto' ? 1.5 : 1.25), L = comp * (.7 + rnd() * .6); const m = add(new T.CylinderGeometry(.012, .004, L, 5), cabM, Math.sin(a) * .17, .02 - L / 2, -Math.cos(a) * .15 - .02, cab); m.rotation.z = Math.sin(a) * (.12 + rnd() * .1); m.rotation.x = -Math.cos(a) * (.1 + rnd() * .1); m.userData.mecha = rnd() * 6; }
+    if (tipo === 'rabo') { add(new T.SphereGeometry(.05, 10, 8), cabM, 0, .03, -.19, cab); for (let k = 0; k < 10; k++) { const m = add(new T.CylinderGeometry(.012, .003, .32, 5), cabM, (rnd() - .5) * .04, -.13, -.21 - rnd() * .03, cab); m.rotation.x = .15 + rnd() * .1; } }
+    if (tipo === 'coque') add(new T.TorusKnotGeometry(.05, .02, 40, 6), cabM, 0, .2, -.07, cab); }
+  g.userData = { bD, bE, cab, partes, fase: rnd() * 10 };
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
 const CENARIOS = { quarto: { nome: 'Quarto', ic: '🛏️' }, floresta: { nome: 'Floresta', ic: '🌲' }, fabrica: { nome: 'Fábrica abandonada', ic: '🏭' } };
@@ -276,12 +334,13 @@ function montarCenario(cena, cen) {
   }
   return luzes;
 }
+function texFerrugem() { return texCanvas('ferrugem', 512, 256, (x, W, H) => { const rnd = semente('fer'); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#a9adb2'); g.addColorStop(1, '#6a6e74'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(${70 + rnd() * 40 | 0},${38 + rnd() * 20 | 0},${22 + rnd() * 12 | 0},${rnd() * .22})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 14, 0, 7); x.fill(); } x.strokeStyle = 'rgba(40,30,25,.25)'; for (let i = 0; i < 14; i++) { x.lineWidth = 1 + rnd() * 2; x.beginPath(); const sx = rnd() * W; x.moveTo(sx, 0); x.lineTo(sx + (rnd() - .5) * 20, H); x.stroke(); }  }); }
 function criarBoca() {
-  const T = THREE, g = new T.Group(), metal = mat('#9aa0a8', { roughness: .4, metalness: .45 }), escuro = mat('#2a2c30', { roughness: .5, metalness: .6 }), dente = mat('#e8e3d6', { roughness: .25, metalness: .3 }), gengiva = mat('#3a0a0c', { roughness: .6 });
+  const T = THREE, g = new T.Group(), metal = new T.MeshStandardMaterial({ color: '#ffffff', map: texFerrugem(), roughness: .55, metalness: .5 }), escuro = mat('#2a2c30', { roughness: .5, metalness: .6 }), dente = mat('#ddd3bd', { roughness: .3, metalness: .35 }), gengiva = mat('#3a0a0c', { roughness: .6 });
   const base = new T.Mesh(new T.CylinderGeometry(1, 1.05, .28, 36), metal); base.scale.z = .82; base.position.y = .14; g.add(base);
   const fundo = new T.Mesh(new T.CylinderGeometry(.92, .92, .02, 36), gengiva); fundo.scale.z = .82; fundo.position.y = .285; g.add(fundo);
   const dentesB = [];
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, d = new T.Mesh(new T.ConeGeometry(.065, .24, 5), dente); d.position.set(Math.cos(a) * .93, .4, Math.sin(a) * .93 * .82); d.rotation.z = -Math.cos(a) * .15; d.rotation.x = Math.sin(a) * .15; g.add(d); dentesB.push(d); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, hD = .18 + Math.random() * .14, d = new T.Mesh(new T.ConeGeometry(.055 + Math.random() * .025, hD, 5), dente); d.position.set(Math.cos(a) * .93, .29 + hD / 2, Math.sin(a) * .93 * .82); d.rotation.z = -Math.cos(a) * .15; d.rotation.x = Math.sin(a) * .15; g.add(d); dentesB.push(d); }
   // rebites
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = new T.Mesh(new T.SphereGeometry(.03, 6, 4), escuro); r.position.set(Math.cos(a) * 1.04, .14, Math.sin(a) * 1.04 * .82); g.add(r); }
   // mandíbula de cima, presa na dobradiça de trás
@@ -347,7 +406,7 @@ function iniciar(op) {
     const el = raiz.querySelector('#trPrev'); if (!window.THREE) return;
     const T = THREE, r = new T.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); el.appendChild(r.domElement);
     const cena = new T.Scene(); cena.background = new T.Color('#0c0808'); cena.add(new T.AmbientLight('#fff', .35)); const sp = new T.SpotLight('#ffd0a0', 30, 10, .6, .5); sp.position.set(1.5, 3.5, 2.5); cena.add(sp); const fr = new T.PointLight('#a01010', 3, 6); fr.position.set(-2, 1, -1); cena.add(fr);
-    const cam = new T.PerspectiveCamera(32, 3 / 4, .1, 50); cam.position.set(0, 1.1, 3.4); cam.lookAt(0, .85, 0);
+    const cam = new T.PerspectiveCamera(30, 3 / 4, .1, 50); cam.position.set(0, 1.15, 3.6); cam.lookAt(0, .95, 0);
     let bon = criarBoneco(b); cena.add(bon);
     previa = { r, raf: 0, refazer() { cena.remove(bon); bon = criarBoneco(L.boneco); cena.add(bon); } };
     const pass = (t) => { if (!previa) return; const w = el.clientWidth, h = el.clientHeight; if (r.domElement.width !== Math.floor(w * r.getPixelRatio())) r.setSize(w, h, false); bon.rotation.y = Math.sin(t / 1400) * .9; bon.userData.cab.rotation.z = Math.sin(t / 900) * .06; r.render(cena, cam); previa.raf = requestAnimationFrame(pass); };
@@ -445,29 +504,30 @@ function iniciar(op) {
   function lugar(i, n) { const a = Math.PI / 2 + i / n * Math.PI * 2; return { a, x: Math.cos(a), z: Math.sin(a) }; }
   function montarJogo(st) {
     fecharCena(); pararPrevia(); const T = THREE;
-    raiz.innerHTML = topo() + '<canvas class="tr3d"></canvas><div class="tr-sangue"></div><div class="tr-preto"></div><div class="tr-top" id="trTop"></div><div class="tr-msg" id="trMsg"></div><div class="tr-baixo" id="trBaixo"></div>';
+    raiz.innerHTML = topo() + '<canvas class="tr3d"></canvas><canvas class="tr-grao" width="160" height="90"></canvas><div class="tr-vinheta"></div><div class="tr-sangue"></div><div class="tr-preto"></div><div class="tr-top" id="trTop"></div><div class="tr-msg" id="trMsg"></div><div class="tr-baixo" id="trBaixo"></div>';
     const cv = raiz.querySelector('canvas'); const r = new T.WebGLRenderer({ canvas: cv, antialias: true }); r.setPixelRatio(Math.min(1.6, devicePixelRatio || 1));
-    r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+    r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.2; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     const cena = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, .05, 120);
     cena.add(new T.AmbientLight('#ffffff', .2)); cena.add(new T.HemisphereLight('#7a6a7a', '#140a0a', .4));
     const luzes = montarCenario(cena, st.cen);
-    const foco = new T.SpotLight('#fff1dd', 26, 14, .5, .6, 1.4); foco.position.set(0, 7, 0); foco.target.position.set(0, 1, 0); cena.add(foco, foco.target);
+    const foco = new T.SpotLight('#fff1dd', 26, 14, .5, .6, 1.4); foco.position.set(.6, 7, .4); foco.target.position.set(0, 1, 0); foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); foco.shadow.bias = -.0004; foco.shadow.radius = 4; cena.add(foco, foco.target);
+    const poeira = []; { const pg = new T.BufferGeometry(), pp = new Float32Array(240 * 3); for (let i = 0; i < 240; i++) { pp[i * 3] = (Math.random() - .5) * 4; pp[i * 3 + 1] = 1.2 + Math.random() * 5; pp[i * 3 + 2] = (Math.random() - .5) * 4; } pg.setAttribute('position', new T.BufferAttribute(pp, 3)); const po = new T.Points(pg, new T.PointsMaterial({ color: '#d8cbb0', size: .018, transparent: true, opacity: .55, map: gota(), depthWrite: false })); cena.add(po); poeira.push(po); }
     // mesa e cadeiras
     const n = st.jog.length, RM = 2.3;
-    const mesa = new T.Mesh(new T.CylinderGeometry(RM, RM, .12, 48), mat('#2a1a12', { roughness: .6 })); mesa.position.y = 1; cena.add(mesa);
+    const mesa = new T.Mesh(new T.CylinderGeometry(RM, RM, .12, 48), mat('#2a1a12', { roughness: .6 })); mesa.position.y = 1; mesa.receiveShadow = true; cena.add(mesa);
     const pe = new T.Mesh(new T.CylinderGeometry(.25, .5, 1, 12), mat('#1a100b')); pe.position.y = .5; cena.add(pe);
-    const pano = new T.Mesh(new T.CircleGeometry(RM - .1, 48), mat('#3b0d0f', { roughness: 1 })); pano.rotation.x = -Math.PI / 2; pano.position.y = 1.065; cena.add(pano);
-    const boca = criarBoca(); boca.position.y = 1.06; boca.scale.setScalar(.78); cena.add(boca);
+    const pano = new T.Mesh(new T.CircleGeometry(RM - .1, 48), mat('#3b0d0f', { roughness: 1 })); pano.rotation.x = -Math.PI / 2; pano.position.y = 1.065; pano.receiveShadow = true; cena.add(pano);
+    const boca = criarBoca(); boca.position.y = 1.06; boca.scale.setScalar(.78); boca.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); cena.add(boca);
     // botões
     const pos = posBotoes(st.bot.length), botoes = [];
     pos.forEach(([x, z], i) => { const m = new T.Mesh(new T.CylinderGeometry(.085, .095, .07, 18), [mat('#7a0d12', { roughness: .4 }), mat('#ffffff', { map: texNumero(i + 1, '#c4141c'), roughness: .4, emissive: '#300', emissiveMap: null }), mat('#300')]); m.position.set(x, .33, z * .9); m.userData.id = i; boca.add(m); botoes.push(m); });
     boca.userData.botoes = botoes;
     const bonecos = {}, cadeiras = [];
     st.jog.forEach((j, i) => { const l = lugar(i, n); const cad = new T.Group(); const ass = new T.Mesh(new T.BoxGeometry(.6, .08, .6), mat('#24160f')); ass.position.y = .55; const enc = new T.Mesh(new T.BoxGeometry(.6, 1.1, .08), mat('#24160f')); enc.position.set(0, 1.1, -.3); cad.add(ass, enc); cad.position.set(l.x * (RM + .55), 0, l.z * (RM + .55)); cad.lookAt(0, 0, 0); cena.add(cad); cadeiras.push(cad);
-      const bo = criarBoneco(j.b); bo.position.set(l.x * (RM + .5), .3, l.z * (RM + .5)); bo.lookAt(0, .3, 0); bo.userData.base = bo.position.clone(); bo.userData.l = l; bo.visible = j.pid !== pid && !!j.v; cena.add(bo); bonecos[j.pid] = bo; });
+      const bo = criarBoneco(j.b); bo.position.set(l.x * (RM + .5), .12, l.z * (RM + .5)); bo.lookAt(0, .12, 0); bo.userData.base = bo.position.clone(); bo.userData.l = l; bo.visible = j.pid !== pid && !!j.v; cena.add(bo); bonecos[j.pid] = bo; });
     const tam = () => { const w = raiz.clientWidth, h = raiz.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 78 : 62; cam.updateProjectionMatrix(); };
     addEventListener('resize', tam);
-    C = { r, cena, cam, boca, botoes, bonecos, luzes, tam, n, RM, chave: st.jog.map(j => j.pid).join(',') + '|' + st.cen + '|' + st.bot.length, abertura: 1.05, alvoAb: 1.05, yaw: 0, alvoYaw: 0, pedacos: [], sangue: null, tremor: 0, anim: null, euIdx: Math.max(0, st.jog.findIndex(j => j.pid === pid)), em_pe: 0, morri: false };
+    C = { r, cena, cam, boca, botoes, bonecos, luzes, tam, n, RM, poeira, grao: raiz.querySelector('.tr-grao'), olhar: null, proxOlhar: 6, chave: st.jog.map(j => j.pid).join(',') + '|' + st.cen + '|' + st.bot.length, abertura: 1.05, alvoAb: 1.05, yaw: 0, alvoYaw: 0, pedacos: [], sangue: null, tremor: 0, anim: null, euIdx: Math.max(0, st.jog.findIndex(j => j.pid === pid)), em_pe: 0, morri: false };
     tam();
     // tocar nos botões dentro da boca
     const ray = new T.Raycaster(), v2 = new T.Vector2();
@@ -482,13 +542,18 @@ function iniciar(op) {
   function quadro(dt, t) {
     const st = L.st; if (!st) return; const { cam, boca } = C;
     C.luzes.forEach(f => f(t));
+    if (C.poeira[0]) C.poeira[0].rotation.y = t * .02;
+    if (C.grao && (!C.graoT || t - C.graoT > .07)) { C.graoT = t; const gx = C.grao.getContext('2d'), im = gx.createImageData(160, 90); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } gx.putImageData(im, 0, 0); }
+    if (t > C.proxOlhar && st.tela === 'jogo') { const outros = st.jog.filter(j => j.v && j.pid !== pid && j.pid !== st.vez && C.bonecos[j.pid]); if (outros.length) { C.olhar = { pid: outros[sorteio(outros.length)].pid, ate: t + 1.6 }; SOM.estalo(); } C.proxOlhar = t + 7 + Math.random() * 9; }
+    if (C.olhar && t > C.olhar.ate) C.olhar = null;
     // boca vira para quem joga
     const iv = st.jog.findIndex(j => j.pid === st.vez); if (iv >= 0) { const l = lugar(iv, C.n); C.alvoYaw = Math.atan2(l.x, l.z); }
     let dy = C.alvoYaw - C.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; C.yaw += dy * Math.min(1, dt * 2.2); boca.rotation.y = C.yaw;
     // animação do evento (o boneco se levanta, estica o braço, a boca responde)
     const A = C.anim; let alvoAb = 1.05;
     st.jog.forEach(j => { const bo = C.bonecos[j.pid]; if (!bo) return; const ud = bo.userData; const ativo = j.pid === st.vez && st.tela === 'jogo' && !(A && A.feito && A.r === 2 && A.pid === j.pid); const alvo = ativo ? 1 : 0; ud.pe = (ud.pe || 0) + (alvo - (ud.pe || 0)) * Math.min(1, dt * 3);
-      const inc = ud.pe; bo.position.set(ud.base.x * (1 - inc * .22), .3 + inc * .55, ud.base.z * (1 - inc * .22)); bo.rotation.x = 0; ud.cab.rotation.x = -.25 + Math.sin(t * .8 + ud.base.x) * .05 - inc * .2; ud.cab.rotation.z = Math.sin(t * .5 + ud.base.z) * .08; if (!A || A.pid !== j.pid) { ud.bD.rotation.x = -inc * .6; ud.bE.rotation.x = -inc * .3; } });
+      const inc = ud.pe; bo.position.set(ud.base.x * (1 - inc * .22), .12 + inc * .5, ud.base.z * (1 - inc * .22)); bo.rotation.x = 0; ud.cab.rotation.x = -.15 + Math.sin(t * .8 + ud.base.x) * .04 - inc * .2; ud.cab.rotation.z = Math.sin(t * .5 + ud.base.z) * .06 + (Math.sin(t * 7 + ud.fase) > .985 ? .35 : 0);
+      { let alvoY = 0; if (C.olhar && C.olhar.pid === j.pid) { const v = new THREE.Vector3(); cam.getWorldPosition(v); bo.worldToLocal(v); alvoY = Math.atan2(v.x, v.z); ud.cab.rotation.z = .25; } else if (iv >= 0 && j.pid !== st.vez) { const ba = C.bonecos[st.vez]; if (ba) { const v = ba.position.clone(); bo.worldToLocal(v); alvoY = clamp(Math.atan2(v.x, v.z), -1.2, 1.2) * .8; } } const vel = C.olhar && C.olhar.pid === j.pid ? 18 : 2; ud.cab.rotation.y += (alvoY - ud.cab.rotation.y) * Math.min(1, dt * vel); } if (!A || A.pid !== j.pid) { ud.bD.rotation.x = -inc * .6; ud.bE.rotation.x = -inc * .3; } });
     if (A) {
       A.t += dt; const bo = C.bonecos[A.pid];
       const alcance = clamp(A.t / 1.1, 0, 1);
@@ -586,6 +651,6 @@ function iniciar(op) {
 
 window.QPTerror = {
   carregarLibs(base) { return Promise.all([script(base + 'lib/qrcode.js').catch(() => {}), script(base + 'lib/peerjs.min.js').catch(() => {}), script(base + 'lib/three.min.js').catch(() => {})]); },
-  mesa: op => iniciar(op), controle: op => iniciar(op)
+  mesa: op => iniciar(op), controle: op => iniciar(op), _boneco: (b, k) => criarBoneco(b, k)
 };
 })();
