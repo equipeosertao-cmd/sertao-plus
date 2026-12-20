@@ -563,6 +563,61 @@ footer{padding:30px max(4vw,14px) 20px;color:var(--mute);font-size:14px;border-t
 </head>
 <body>
 <div id="splash" role="status" aria-label="Carregando"><img src="logo-quiplus.png" alt="QuiPlus" width="480" height="210"><div class="bar"><i></i></div><p>Carregando…</p></div>
+<script>/* clima de época (temporário e automático pelo horário de Fortaleza): Natal até 25/12 23:59; de 26/12 a 01/01, Ano Novo com fogos. ?temporada=natal|anonovo para testar */
+(function(){
+var agora=new Date(Date.now()-3*3600e3),m=agora.getUTCMonth()+1,d=agora.getUTCDate(),ano=agora.getUTCFullYear();
+var forca=(location.search.match(/[?&]temporada=(natal|anonovo)/)||[])[1];
+var T=forca||(m===12&&d>=1&&d<=25?'natal':(m===12&&d>=26)||(m===1&&d===1)?'anonovo':'');
+if(!T)return;window.__qpTemporada=T;document.documentElement.className+=' t-'+T;
+var anoNovo=m===12?ano+1:ano,reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var css=document.createElement('style');css.textContent=
+'.qp-noel{position:fixed;z-index:60;pointer-events:none;width:200px;top:70px;left:-220px;animation:qpvoa 14s linear forwards}'+
+'@keyframes qpvoa{0%{transform:translate(0,0)}25%{transform:translate(30vw,-12px)}50%{transform:translate(60vw,10px)}75%{transform:translate(90vw,-8px)}100%{transform:translate(calc(100vw + 260px),0)}}'+
+'#splash .qp-noel-sp{width:min(260px,60vw);animation:qpbal 1.4s ease-in-out infinite}@keyframes qpbal{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}'+
+'.qp-neve{position:fixed;inset:0;z-index:55;pointer-events:none}'+
+'.qp-gorro{position:absolute;width:30px;height:26px;margin:-16px 0 0 -10px;pointer-events:none;transform:rotate(-18deg);z-index:2}'+
+'.top .logo{position:relative}'+
+'.qp-fogos{position:fixed;inset:0;z-index:9500;pointer-events:none}'+
+'.qp-feliz{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9501;pointer-events:none;text-align:center;font:800 clamp(34px,8vw,84px)/1 Poppins,Arial,sans-serif;color:#fff;text-shadow:0 0 24px #ffd43b,0 4px 14px #000;transition:opacity 1s}'+
+'.qp-feliz small{display:block;font-size:.38em;font-weight:600;margin-top:12px;color:#ffe9a8}';
+document.head.appendChild(css);
+var NOEL='<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><g fill="#8b5a2b"><path d="M8 52c4-8 10-12 18-12l4 6c-6 0-10 3-12 8z"/><ellipse cx="24" cy="60" rx="12" ry="7"/><path d="M14 50l-6-10M20 46l-2-12M26 46l4-11" stroke="#6b3f1a" stroke-width="2.4" fill="none"/></g><path d="M34 60h26" stroke="#d9b46a" stroke-width="1.4"/><g fill="#8b5a2b"><ellipse cx="72" cy="58" rx="12" ry="7"/><path d="M62 50l-6-10M68 46l-2-12M74 46l4-11" stroke="#6b3f1a" stroke-width="2.4" fill="none"/></g><circle cx="12" cy="52" r="3.4" fill="#ff2b2b"/><path d="M82 60h22" stroke="#d9b46a" stroke-width="1.4"/><path d="M104 46h70c10 0 16 8 16 18v4h-92c-6 0-8-6-4-10z" fill="#c4102b"/><path d="M98 72h96c6 0 10-3 12-8" stroke="#ffd43b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 46h70" stroke="#ffd43b" stroke-width="3"/><circle cx="150" cy="30" r="11" fill="#ffd9b8"/><path d="M138 32c2 12 22 12 24 0-4 6-20 6-24 0z" fill="#fff"/><path d="M139 26c2-12 20-14 24-2z" fill="#d11a2a"/><path d="M163 24c6 2 9 6 9 11" stroke="#d11a2a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="173" cy="37" r="3.6" fill="#fff"/><path d="M137 25h27" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="140" y="40" width="20" height="10" rx="3" fill="#d11a2a"/><rect x="118" y="34" width="16" height="13" rx="2" fill="#2fae5a"/><path d="M126 34v13M118 40h16" stroke="#ffd43b" stroke-width="2"/></svg>';
+var GORRO='<svg viewBox="0 0 30 26" xmlns="http://www.w3.org/2000/svg"><path d="M3 20C6 9 14 2 24 4c-3 3-4 8-3 14z" fill="#d11a2a"/><rect x="1" y="18" width="24" height="6" rx="3" fill="#fff"/><circle cx="25" cy="5" r="3.5" fill="#fff"/></svg>';
+function quando(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+var sp=document.getElementById('splash');
+if(T==='natal'){
+  if(sp){var w=document.createElement('div');w.className='qp-noel-sp';w.innerHTML=NOEL;sp.insertBefore(w,sp.firstChild);var p=sp.querySelector('p');if(p)p.textContent='Ho ho ho! Carregando…';}
+  quando(function(){
+    var lg=document.querySelector('.top .logo');if(lg){var g=document.createElement('span');g.className='qp-gorro';g.innerHTML=GORRO;lg.appendChild(g);}
+    if(reduz)return;
+    var voa=function(){var n=document.createElement('div');n.className='qp-noel';n.innerHTML=NOEL;n.style.top=(60+Math.random()*90)+'px';document.body.appendChild(n);setTimeout(function(){n.remove();},15000);};
+    setTimeout(voa,4000);setInterval(voa,60000);
+    /* neve leve */
+    var c=document.createElement('canvas');c.className='qp-neve';document.body.appendChild(c);var g2=c.getContext('2d'),fl=[],W=0,H=0;
+    var tam=function(){W=c.width=innerWidth;H=c.height=innerHeight;};tam();addEventListener('resize',tam);
+    for(var i=0;i<45;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.3+Math.random()*.8,o:Math.random()*6});
+    (function cai(){g2.clearRect(0,0,W,H);g2.fillStyle='rgba(255,255,255,.7)';for(var i=0;i<fl.length;i++){var f=fl[i];f.y+=f.v;f.o+=.01;f.x+=Math.sin(f.o)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W;}g2.beginPath();g2.arc(f.x,f.y,f.r,0,7);g2.fill();}requestAnimationFrame(cai);})();
+  });
+}
+if(T==='anonovo'){
+  if(sp){var p2=sp.querySelector('p');if(p2)p2.textContent='Feliz '+anoNovo+'! Carregando…';}
+  quando(function(){
+    var visto=false;try{visto=sessionStorage.getItem('qp-fogos')==='1';sessionStorage.setItem('qp-fogos','1');}catch(e){}
+    if(visto&&!forca)return;
+    var c=document.createElement('canvas');c.className='qp-fogos';document.body.appendChild(c);var g=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,ps=[],t0=Date.now();
+    var msg=document.createElement('div');msg.className='qp-feliz';msg.innerHTML='Feliz Ano Novo!<small>Que '+anoNovo+' seja cheio de alegria. Boas festas do QuiPlus! 🎆</small>';document.body.appendChild(msg);
+    var cores=['#ffd43b','#ff4d5e','#3f8cff','#2fd67a','#ff8ad8','#ffffff','#ff9f1c'];
+    var estoura=function(){var x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),cor=cores[Math.floor(Math.random()*cores.length)],n=60;for(var i=0;i<n;i++){var a=i/n*6.283,v=2+Math.random()*3.5;ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,cor:cor});}};
+    var dur=reduz?2500:7000,prox=0;
+    (function anima(){var t=Date.now()-t0;g.fillStyle='rgba(0,0,0,.18)';g.globalCompositeOperation='destination-out';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';
+      if(t<dur-1500&&t>prox){estoura();prox=t+350+Math.random()*350;}
+      for(var i=ps.length-1;i>=0;i--){var p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.vy*=.985;p.v-=.012;if(p.v<=0){ps.splice(i,1);continue;}g.globalAlpha=p.v;g.fillStyle=p.cor;g.fillRect(p.x,p.y,2.6,2.6);}g.globalAlpha=1;
+      if(t>dur-1200)msg.style.opacity='0';
+      if(t<dur)requestAnimationFrame(anima);else{c.remove();msg.remove();}})();
+  });
+}
+})();</script>
+
 <script>/* diagnóstico: se o site não abrir (ex.: Smart TV), mostra o motivo na tela de abertura */
 window.__qpErr=[];window.__qpStage='inicio';
 window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href)){__qpErr.push('falhou '+String(t.src||t.href).split('?')[0].split('/').slice(-2).join('/'))}else{__qpErr.push((e.message||'erro')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))}},true);
@@ -3061,6 +3116,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#maisPop'
 
 /* ---------- Games: jogam na tela grande com o celular de controle (QR Code), no próprio celular ou no teclado ---------- */
 const GAMES = [
+  { id: 'treno-do-noel', nome: 'Trenó do Noel', desc: 'Jogo de Natal: o Papai Noel voa com as renas pela noite sem fim. Toque ou fale (até grite!) para subir e desvie das chaminés. Sozinho ou na TV com até 4 celulares.', sinopse: 'Ajude o Papai Noel a entregar os presentes! Toque na tela, ou use a voz, para o trenó subir e desviar das chaminés e das nuvens de gelo. A rota não tem fim e fica mais difícil a cada metro. Na TV, até 4 pessoas voam juntas para ver quem vai mais longe.', tags: ['Natal', 'Voz ou toque', 'Até 4'], cel: 1, tv: 1 },
   { id: 'mini-golf', nome: 'Mini Golf', desc: 'Golfe em 3D com cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte. 3 níveis, 5 fases cada, até 4 jogadores.', sinopse: 'Tacadas em ilhas flutuantes diante dos cartões-postais do Ceará. Puxe, mire e solte: quem fizer mais pontos nas 5 fases leva o troféu.', tags: ['TV', 'Até 4'], tv: 1 },
   { id: 'roda-do-saber', nome: 'Roda do Saber', desc: 'Perguntas e respostas: gire a roleta de temas e responda. Ajudas de cartas, pesquisa e pular. Joga no celular ou na TV com amigos.', sinopse: 'Gire a roleta, escolha o tema e responda. Use as cartas, a pesquisa com a plateia ou pule. As perguntas ficam mais difíceis conforme você sobe de nível.', tags: ['Celular', 'TV', 'Até 4'], cel: 1 },
   { id: 'sudoku', nome: 'Sudoku do Dia', desc: 'Três sudokus novos todo dia (fácil, médio e difícil), iguais para todo mundo. Sozinho, ou na TV com até 4 celulares.', sinopse: 'Todo dia, à meia-noite, chegam três grades novas. Complete com números de 1 a 9 sem repetir na linha, na coluna e no quadrado. Na TV, cada um tem o seu cursor.', tags: ['Novo todo dia', 'Celular', 'TV', 'Teclado'], cel: 1 },
@@ -3069,10 +3125,10 @@ const GAMES = [
   { id: 'memoria', nome: 'Memória do Sertão', desc: 'Jogo da memória com mandacaru, sanfona, jangada e outras figuras do Nordeste. Sozinho ou com até 4 pessoas.', sinopse: 'Vire as cartas e encontre os pares de figuras do Nordeste. Em grupo, quem acha um par joga de novo e quem juntar mais pares vence.', tags: ['Celular', 'TV', 'Teclado', 'Até 4'], cel: 1 }
 ];
 const ehCelular = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
-const ARQ_JOGO = { 'mini-golf': ['minigolf', 'QPGames'], 'roda-do-saber': ['quiz', 'QPQuiz'], sudoku: ['diarios', 'QPDiarios'], 'palavra-do-dia': ['diarios', 'QPDiarios'], memoria: ['diarios', 'QPDiarios'], 'laser-tag': ['laser', 'QPLaser'] };
+const ARQ_JOGO = { 'mini-golf': ['minigolf', 'QPGames'], 'roda-do-saber': ['quiz', 'QPQuiz'], sudoku: ['diarios', 'QPDiarios'], 'palavra-do-dia': ['diarios', 'QPDiarios'], memoria: ['diarios', 'QPDiarios'], 'laser-tag': ['laser', 'QPLaser'], 'treno-do-noel': ['natal', 'QPNatal'] };
 const DIARIO = { sudoku: 'sudoku', 'palavra-do-dia': 'palavras', memoria: 'memoria' };
 /* códigos de sala: Q = Roda do Saber, S = Sudoku, P = Palavra, M = Memória, L = Laser Tag, o resto = Mini Golf */
-const jogoDoCodigo = c => ({ Q: 'roda-do-saber', S: 'sudoku', P: 'palavra-do-dia', M: 'memoria', L: 'laser-tag' })[String(c || '')[0]] || 'mini-golf';
+const jogoDoCodigo = c => ({ Q: 'roda-do-saber', S: 'sudoku', P: 'palavra-do-dia', M: 'memoria', L: 'laser-tag', N: 'treno-do-noel' })[String(c || '')[0]] || 'mini-golf';
 const jogosP = {};
 function carregarJogo(id, tela) {
   const [arq, glob] = ARQ_JOGO[id];
@@ -3092,6 +3148,7 @@ async function iaTexto(prompt) {
 /* capas dos jogos (desenhadas aqui, 16:9) */
 const capaTitulo = (t, cor) => `<text x="10" y="80" font-family="Poppins,Arial" font-weight="800" font-size="12" fill="${cor || '#fff'}" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">${t}</text>`;
 const CAPAS = {
+  'treno-do-noel': () => { let st = ''; for (let i = 0; i < 26; i++) st += `<circle cx="${(i * 37) % 160}" cy="${(i * 23) % 55}" r="${i % 3 ? .5 : .9}" fill="#fff" opacity="${.5 + (i % 4) / 8}"/>`; return `<defs><linearGradient id="ntG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a24"/><stop offset="1" stop-color="#24407e"/></linearGradient></defs><rect width="160" height="90" fill="url(#ntG)"/>${st}<circle cx="132" cy="20" r="11" fill="#fff6d0"/><path d="M0 90 L0 70 Q30 58 60 68 T120 64 T160 66 L160 90Z" fill="#1b2d5e"/><rect x="0" y="84" width="160" height="6" fill="#e9f1ff"/><rect x="18" y="62" width="16" height="28" fill="#7a2e2e"/><rect x="16" y="60" width="20" height="3" fill="#fff"/><rect x="132" y="56" width="18" height="34" fill="#5a3a6e"/><rect x="130" y="54" width="22" height="3" fill="#fff"/><g transform="translate(88 34) rotate(-8)"><ellipse cx="22" cy="0" rx="6" ry="3.2" fill="#8b5a2b"/><circle cx="28" cy="-3" r="2.4" fill="#8b5a2b"/><circle cx="30.4" cy="-3" r="1.1" fill="#ff2b2b"/><path d="M27 -5 l-2 -5 M29 -5 l2 -5" stroke="#6b3f1a" stroke-width=".9"/><path d="M-16 -3 h26 q5 0 4 6 h-28 q-4 -2 -2 -6z" fill="#d11a2a"/><path d="M-17 6 h30 q4 0 4 -3" stroke="#ffd43b" stroke-width="1.2" fill="none"/><path d="M12 0 L17 0" stroke="#d9b46a" stroke-width=".5"/><rect x="-7" y="-10" width="8" height="7" fill="#d11a2a"/><circle cx="-3" cy="-13" r="3.4" fill="#ffd9b8"/><path d="M-6.4 -12 a3.4 3.4 0 0 0 6.8 0z" fill="#fff"/><path d="M-6.8 -14.6 q3 -6 7.6 -1.6 h-1z" fill="#d11a2a"/><rect x="-14" y="-8" width="5" height="5" fill="#2fae5a"/></g>${capaTitulo('Trenó do Noel')}`; },
   'mini-golf': () => `<defs><linearGradient id="gcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="160" height="90" fill="url(#gcS)"/><circle cx="118" cy="30" r="12" fill="#fff3b0"/><rect y="48" width="160" height="42" fill="#2a7fb8"/><path d="M0 56h110M8 56v14M22 56v14M36 56v14M50 56v14M64 56v14M78 56v14M92 56v14" stroke="#3b2a2a" stroke-width="3"/><path d="M40 66 Q100 54 156 70 L158 90 H38Z" fill="#2fae5a"/><circle cx="130" cy="72" r="4" fill="#111"/><path d="M130 72V50" stroke="#fff" stroke-width="1.5"/><path d="M130 50l12 4-12 4z" fill="#f2c14e"/><circle cx="104" cy="70" r="3.2" fill="#ff4d5e" stroke="#fff"/>${capaTitulo('MINI GOLF')}`,
   'roda-do-saber': () => { const c = ['#8b5cf6', '#d97706', '#0ea5e9', '#10b981', '#ec4899', '#ef4444', '#f59e0b', '#6366f1']; let p = ''; for (let i = 0; i < 8; i++) { const a0 = i * Math.PI / 4, a1 = a0 + Math.PI / 4; p += `<path d="M112 46 L${112 + 30 * Math.cos(a0)} ${46 + 30 * Math.sin(a0)} A30 30 0 0 1 ${112 + 30 * Math.cos(a1)} ${46 + 30 * Math.sin(a1)}Z" fill="${c[i]}"/>`; } return `<defs><radialGradient id="rcG" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#3a1a7a"/><stop offset="1" stop-color="#120a2a"/></radialGradient></defs><rect width="160" height="90" fill="url(#rcG)"/><circle cx="112" cy="46" r="33" fill="#fff"/>${p}<circle cx="112" cy="46" r="9" fill="#1a1236" stroke="#fff" stroke-width="2.5"/><path d="M107 8h10l-5 10z" fill="#fff"/><text x="112" y="50" font-size="10" text-anchor="middle" fill="#ffd43b" font-family="Arial" font-weight="700">?</text><text x="10" y="40" font-size="30" font-family="Arial" font-weight="800" fill="#ffd43b">?</text>${capaTitulo('RODA DO SABER')}`; },
   sudoku: () => { const n = '5 3 . . 7 . . 9 . 6 . . 1 9 5 . . 8 . 9 8 . . . . 6 .'.split(' '); let g = ''; for (let i = 0; i < 27; i++) { const r = (i / 9) | 0, c = i % 9; g += `<rect x="${70 + c * 9.4}" y="${12 + r * 9.4}" width="9" height="9" fill="${(c / 3 | 0) % 2 ? '#16304f' : '#1d4270'}"/>${n[i] !== '.' ? `<text x="${74.5 + c * 9.4}" y="${19.2 + r * 9.4}" font-size="7" text-anchor="middle" fill="${i === 13 ? '#ffd43b' : '#fff'}" font-family="Arial" font-weight="700">${n[i]}</text>` : ''}`; } return `<defs><linearGradient id="sdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a33"/><stop offset="1" stop-color="#16406e"/></linearGradient></defs><rect width="160" height="90" fill="url(#sdG)"/><g transform="rotate(-8 115 30)">${g}</g><rect x="10" y="12" width="40" height="13" rx="6.5" fill="#ffd43b"/><text x="30" y="21" font-size="7" text-anchor="middle" font-family="Arial" font-weight="800" fill="#1a1300">HOJE</text>${capaTitulo('SUDOKU DO DIA')}`; },
@@ -3233,6 +3290,7 @@ function postHTML(p) {
 const trailerPosts = () => (DB.config.trailers || []).filter(t => ytId(t.link)).map(t => ({ id: 'tr-' + t.id, tipo: 'video', video: t.link, texto: [t.titulo, t.estreia ? 'Estreia: ' + new Date(t.estreia + 'T12:00').toLocaleDateString('pt-BR') : '', t.descricao].filter(Boolean).join('\n'), conteudoId: t.conteudoId || '', criado: t.criado || 0, autor: DB.config.nome || 'QuiPlus', trailer: true }));
 /* um post fixo no feed para cada jogo novo, ensinando a jogar (gerados aqui, sem gravar no Firestore) */
 const JOGO_POSTS = [
+  ['treno-do-noel', 120, '🎅 Novo jogo de Natal: Trenó do Noel! Ajude o Papai Noel e as renas a voar a noite inteira.\n\nComo jogar:\n1. Escolha se vai jogar pelo toque ou pela voz.\n2. No toque, cada toque (ou clique, ou a tecla espaço) faz o trenó subir um pouco.\n3. Na voz, enquanto você fala ou grita, o trenó sobe. Ficou em silêncio, ele desce.\n4. Desvie das chaminés e das nuvens de gelo e pegue os presentes (valem 10 pontos).\n5. A rota não acaba: quanto mais longe, mais rápido e mais apertado. Bateu, acabou.\n\nNa TV: abra o jogo no navegador da TV, escolha Jogar na TV com celulares e leia o QR Code. Até 4 pessoas voam juntas e quem for mais longe vence. Bora bater o recorde?'],
   ['mini-golf', 0, '⛳ Chegou o Mini Golf do QuiPlus, em 3D, com os cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte!\n\nComo jogar:\n1. Abra o jogo no computador, tablet ou navegador da TV.\n2. Leia o QR Code com o celular: ele vira o seu taco. Até 4 pessoas jogam juntas.\n3. No celular, puxe o dedo para trás para dar força e solte para tacar. As setas ajustam a mira.\n4. Menos tacadas = mais pontos. B é o Turbo e C solta o Ciclone no líder.\n\nSão 3 níveis com 5 fases cada. No fim, aparece quem venceu.'],
   ['roda-do-saber', 1, '🎡 Novo jogo: Roda do Saber, de perguntas e respostas!\n\nComo jogar:\n1. Escolha os temas que você quer (Nordeste, esportes, música, ciências e outros).\n2. Gire a roleta: ela sorteia o tema da pergunta.\n3. Escolha uma das 4 alternativas antes do tempo acabar.\n4. Ajudas: as Cartas tiram respostas erradas, a Pesquisa mostra o que a plateia acha (mas a plateia pode errar!) e o Pular troca a pergunta.\n\nCada jogador tem 3 vidas (3 corações) e as perguntas ficam mais difíceis com o tempo. Na TV, até 4 amigos jogam: a pergunta aparece na tela grande, o celular mostra só A, B, C, D e as ajudas, e vence quem sobrar com vida.'],
   ['sudoku', 2, '🔢 Novo jogo: Sudoku do Dia! Todo dia, à meia-noite, chegam 3 sudokus novos (fácil, médio e difícil), iguais para todo mundo.\n\nComo jogar:\n1. Preencha as casas vazias com números de 1 a 9.\n2. O número não pode repetir na mesma linha, na mesma coluna nem no mesmo quadrado 3x3.\n3. No celular, toque na casa e depois no número. No computador, use as setas e as teclas de 1 a 9.\n4. Errou? O número fica vermelho.\n\nNa TV, até 4 pessoas resolvem juntas pelo celular, cada uma com o seu cursor, e quem acertar mais casas vence.'],
