@@ -1144,6 +1144,7 @@ function viewHome() {
     rows += rail(TIPOS[t].nome, all.filter(c => c.tipo === t), Object.keys(PLURAL).find(k => PLURAL[k] === t));
     if (t === 'serie') rows += top10('Top 10 séries', DB.conteudos.filter(c => c.tipo === 'serie'));
     if (t === 'filme') rows += top10('Top 10 filmes', DB.conteudos.filter(c => c.tipo === 'filme'));
+    if (t === 'leitura') rows += top10('Top 10 leituras', DB.conteudos.filter(c => c.tipo === 'leitura'), true);
     if (t === 'musica') rows += playlistRail('Playlists') + artistRail('Top 10 artistas', true);
   }
   rows += adSlot('inicio', usedAds);
@@ -1230,8 +1231,15 @@ function bindVotos(box, id) {
     if (m) toast(m === 'sl' || m === 'l' ? 'Valeu! Isso ajuda a recomendar o que é bom.' : 'Obrigado pela sinceridade!');
   });
 }
-function top10(title, items) {
-  const l = items.filter(c => DB.acessos[c.id] > 0).sort((a, b) => DB.acessos[b.id] - DB.acessos[a.id]).slice(0, 10);
+/* ordem inicial do Top 10 de leituras enquanto ainda não há acessos; os acessos passam na frente */
+const TOP_LEITURAS = ['vidas-secas', 'o-cortico', 'alice-atraves-do-espelho', 'os-sertoes', 'o-principe-e-o-mendigo', 'macunaima', 'heidi', 'os-lusiadas', 'quincas-borba-pdf', 'triste-fim-de-policarpo-quaresma'];
+function top10(title, items, inventa) {
+  const ac = c => DB.acessos[c.id] || 0;
+  let l = items.filter(c => ac(c) > 0).sort((a, b) => ac(b) - ac(a)).slice(0, 10);
+  if (inventa && l.length < 10) {
+    const pos = c => { const i = TOP_LEITURAS.indexOf(c.livro); return i < 0 ? 99 : i; };
+    l = l.concat(items.filter(c => !l.includes(c)).sort((a, b) => pos(a) - pos(b) || (b.criado || 0) - (a.criado || 0)).slice(0, 10 - l.length));
+  }
   if (l.length < 3) return '';
   const rid = 'r' + uid();
   return `<section class="band">${railHead(title, rid)}<div class="rail top10" id="${rid}" tabindex="0">${l.map((c, i) => `<div class="t10${i === 9 ? ' d2' : ''}"><span class="num" aria-hidden="true">${i + 1}</span>${poster(c)}</div>`).join('')}</div></section>`;
@@ -1394,7 +1402,8 @@ function viewLancamentos() {
 function viewType(t) {
   const items = sorted(DB.conteudos.filter(c => c.tipo === t));
   const feat = featOf(items);
-  app.innerHTML = `${featCard(feat)}<section class="band"${feat.length ? ' style="padding-top:0"' : ''}><h1 style="font-size:clamp(36px,5vw,56px)">${TIPOS[t].nome}</h1>${genreBar(items)}<div class="grid${t === 'musica' ? ' sqg' : ''}" id="tg">${items.map(poster).join('') || `<div class="empty">Nenhum conteúdo em ${TIPOS[t].nome.toLowerCase()} ainda.</div>`}</div></section>`;
+  const t10 = t === 'musica' ? '' : top10('Top 10 ' + TIPOS[t].nome.toLowerCase(), items, t === 'leitura');
+  app.innerHTML = `${featCard(feat)}${t10}<section class="band"${feat.length || t10 ? ' style="padding-top:0"' : ''}><h1 style="font-size:clamp(36px,5vw,56px)">${TIPOS[t].nome}</h1>${genreBar(items)}<div class="grid${t === 'musica' ? ' sqg' : ''}" id="tg">${items.map(poster).join('') || `<div class="empty">Nenhum conteúdo em ${TIPOS[t].nome.toLowerCase()} ainda.</div>`}</div></section>`;
   mountFeat(feat);
   bindGenreBar(g => { $('#tg').innerHTML = items.filter(c => !g || String(c.genero || '').toLowerCase().split(',').map(x => x.trim()).includes(g)).map(poster).join(''); });
 }
@@ -2163,7 +2172,7 @@ async function admLivros() {
   const novos = cat.filter((l, i) => tem[i] && !ja.has(l.slug)), semPdf = cat.filter((l, i) => !tem[i]);
   ab.innerHTML = `<form class="form" id="lvf"><div class="rowh"><h2>Livros de domínio público</h2><button type="button" class="btn sm" id="lvVolta" style="margin-left:auto">Voltar</button></div>
   <p style="color:var(--mute);margin-top:0">Clássicos com texto livre (autores mortos há mais de 70 anos). Cada livro entra em Leituras com capa, sinopse, classificação e o PDF para folhear. ${ja.size ? `${cat.filter(l => ja.has(l.slug)).length} já estão no site.` : ''}</p>
-  ${novos.length ? `<label class="chk"><input type="checkbox" id="lvTodos" checked> Marcar todos (${novos.length})</label><div style="display:grid;gap:6px">${novos.map(l => `<label class="chk" style="align-items:flex-start"><input type="checkbox" data-lv="${esc(l.slug)}" checked> <span><b>${esc(l.titulo)}</b> <small style="color:var(--mute)">${esc(l.autor)}, ${esc(l.ano)} · ${ci(l.classificacao)}</small></span></label>`).join('')}</div>
+  ${novos.length ? `<label class="chk"><input type="checkbox" id="lvTodos" checked> Marcar todos (${novos.length})</label><div style="display:grid;gap:6px">${novos.map(l => `<label class="chk" style="align-items:flex-start"><input type="checkbox" data-lv="${esc(l.slug)}" checked> <span><b>${esc(l.titulo)}</b> <small style="color:var(--mute)">${esc([l.autor, l.ano].filter(Boolean).join(', '))} · ${ci(l.classificacao)}</small></span></label>`).join('')}</div>
   <div class="btns"><button class="btn red" id="lvGo">Adicionar os marcados</button></div>` : '<p class="note">Todos os livros do catálogo já estão no site.</p>'}
   ${semPdf.length ? `<p style="color:var(--mute)">${semPdf.length} do catálogo ainda sem PDF no site: ${semPdf.map(l => esc(l.titulo)).join(', ')}.</p>` : ''}<p id="lvM" style="color:var(--mute)"></p></form>`;
   $('#lvVolta').onclick = () => admList();
@@ -2175,7 +2184,7 @@ async function admLivros() {
     const b = $('#lvGo'); b.disabled = true; let n = 0;
     for (const l of sel) {
       $('#lvM').textContent = `Adicionando ${n + 1} de ${sel.length}: ${l.titulo}…`;
-      const c = { id: uid(), tipo: 'leitura', titulo: l.titulo, genero: l.genero, classificacao: l.classificacao, selo: 'Domínio público', sinopse: `${l.autor}, ${l.ano}.\n\n${l.sinopse}`, capa: '/' + l.capa, banner: '', destaque: false, criado: Date.now() - n, livro: l.slug, autor: l.autor, episodios: [{ id: uid(), tipo: 'pdf', titulo: l.titulo, link: '/' + l.pdf, texto: '', descricao: `${l.autor}, ${l.ano}`, temporada: 1 }] };
+      const c = { id: uid(), tipo: 'leitura', titulo: l.titulo, genero: l.genero, classificacao: l.classificacao, selo: 'Domínio público', sinopse: `${[l.autor, l.ano].filter(Boolean).join(', ')}.\n\n${l.sinopse}\n\nEdição digital: Baixe Livros.`, capa: '/' + l.capa, banner: '', destaque: false, criado: Date.now() - n, livro: l.slug, autor: l.autor, episodios: [{ id: uid(), tipo: 'pdf', titulo: l.titulo, link: '/' + l.pdf, texto: '', descricao: [l.autor, l.ano].filter(Boolean).join(', '), temporada: 1 }] };
       try { await put('conteudos', c); n++; } catch (e) { console.error(e); }
     }
     toast(`${n} livros adicionados em Leituras`); admLivros();
