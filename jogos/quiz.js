@@ -11,7 +11,9 @@ const PEER_PRE = 'quiplus-quiz-';
 const LETRAS = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789';
 const CORES = ['#ff4d5e', '#3f8cff', '#ffd43b', '#2fd67a'];
 const NOMES_COR = ['Vermelho', 'Azul', 'Amarelo', 'Verde'];
-const TEMPO = 30, VIDAS = 3, RODADAS_GRUPO = 5;
+const TEMPO = 30, VIDAS = 3;
+const coracoes = v => '❤️'.repeat(Math.max(0, v)) + '🖤'.repeat(Math.max(0, VIDAS - v));
+const ordemFinal = (a, b) => ((b.vidas != null ? b.vidas : b.v) > 0) - ((a.vidas != null ? a.vidas : a.v) > 0) || b.pts - a.pts; // quem sobrou vence; depois, pontos
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
@@ -362,7 +364,8 @@ const CSS = `
 .qz-rel{background:none;border:none;color:#b9a9e6;font:600 13px Poppins,Arial;cursor:pointer;text-decoration:underline;margin-top:6px;padding:6px}
 .qz-rel-ok{color:#6dffad;font-size:14px}
 .qz-relbox{display:flex;flex-direction:column;gap:8px;background:rgba(20,10,45,.92);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;margin:8px auto 0;max-width:420px;width:100%}
-.qz-relbox b{font-size:15px}.qz-relbox button{background:#2b2150;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:10px;font:600 14px Poppins,Arial;cursor:pointer}.qz-relbox button.sec{background:none}
+.qz-relbox b{font-size:15px}
+.qzc-abcd{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px}.qzc-abcd button{aspect-ratio:1.3;border:none;border-radius:20px;background:#ffd43b;color:#1a1300;font:800 54px Poppins,Arial;box-shadow:0 6px 0 #b8901a}.qzc-abcd button[disabled]{opacity:.45}.qzc-abcd button.sai{opacity:.12}.qzc-abcd button:active{transform:translateY(4px);box-shadow:none}.qz-relbox button{background:#2b2150;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:10px;font:600 14px Poppins,Arial;cursor:pointer}.qz-relbox button.sec{background:none}
 .qz-aj[disabled]{opacity:.3;cursor:default}
 .qz-tempo{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.qz-tempo i{display:block;height:100%;background:linear-gradient(90deg,#2fd67a,#ffd43b,#ff4d5e);transition:width .25s linear}
 .qz-cartas{display:flex;gap:clamp(10px,2vw,26px);justify-content:center}
@@ -496,16 +499,17 @@ function iniciarMesa(op) {
     const j = atual(), ok = i === G.q.c, resto = Math.max(0, TEMPO - (Date.now() - G.t0) / 1000);
     G.escolha = i < 0 ? 99 : i; G.acertou = ok; j.feitas++;
     if (ok) { const pts = 100 * G.dif + Math.round(resto * 5); j.pts += pts; j.acertos++; G.ganho = pts; G.acertosSeg++; SOM.ok(); if (G.modo === 'solo' && G.acertosSeg % 4 === 0 && G.dif < 5) { G.dif++; G.subiu = true; } }
-    else { G.ganho = 0; SOM.erro(); if (G.modo === 'solo') j.vidas--; G.acertosSeg = 0; }
+    else { G.ganho = 0; SOM.erro(); j.vidas--; G.acertosSeg = 0; G.caiu = j.vidas <= 0; }
     G.tela = 'resposta'; desenhar();
     setTimeout(proximo, 2800);
   }
   function proximo() {
     if (!vivo || G.tela !== 'resposta') return; G.subiu = false;
     if (G.modo === 'solo') { if (atual().vidas <= 0) return terminar(); G.tela = 'roleta'; return desenhar(); }
-    // grupo: passa a vez; a cada volta completa sobe a dificuldade
-    G.vez = (G.vez + 1) % G.jog.length; if (G.vez === 0) { G.rodada++; if (G.rodada % 2 === 0 && G.dif < 5) G.dif++; }
-    if (G.rodada >= RODADAS_GRUPO) return terminar();
+    // grupo: cada um tem 3 vidas; quem perde as 3 sai e vence quem sobrar. A cada 2 voltas sobe a dificuldade
+    const vivos = G.jog.filter(x => x.vidas > 0);
+    if (G.jog.length > 1 ? vivos.length <= 1 : !vivos.length) return terminar();
+    for (let k = 0; k < G.jog.length; k++) { G.vez = (G.vez + 1) % G.jog.length; if (G.vez === 0) { G.rodada++; if (G.rodada % 2 === 0 && G.dif < 5) G.dif++; } if (G.jog[G.vez].vidas > 0) break; }
     G.tela = 'roleta'; desenhar();
   }
   function terminar() {
@@ -537,7 +541,7 @@ function iniciarMesa(op) {
   const temaDe = id => TEMAS.find(t => t.id === id);
   function chips() {
     if (G.modo === 'solo') { const j = atual(); return `<div class="qz-topo"><span class="qz-chip">${'❤️'.repeat(Math.max(0, j.vidas))}${'🖤'.repeat(Math.max(0, VIDAS - j.vidas))}</span><span class="qz-chip">⭐ ${j.pts} pontos</span><span class="qz-chip">Dificuldade ${G.dif}/5</span><span class="qz-chip">Nível ${nivelDe(D.xp)}</span></div>`; }
-    return `<div class="qz-topo">${G.jog.map((j, i) => `<span class="qz-chip ${i === G.vez ? 'vez' : ''}"><span class="qz-dot" style="background:${CORES[j.slot]}"></span>${esc(j.nome)} · ${j.pts}</span>`).join('')}<span class="qz-chip">Rodada ${Math.min(G.rodada + 1, RODADAS_GRUPO)}/${RODADAS_GRUPO} · Dif. ${G.dif}/5</span></div>`;
+    return `<div class="qz-topo">${G.jog.map((j, i) => `<span class="qz-chip ${i === G.vez ? 'vez' : ''}"><span class="qz-dot" style="background:${CORES[j.slot]}"></span>${esc(j.nome)} · ${j.vidas > 0 ? coracoes(j.vidas) : '💀 fora'} · ${j.pts}</span>`).join('')}<span class="qz-chip">Rodada ${G.rodada + 1} · Dif. ${G.dif}/5</span></div>`;
   }
   function altsHTML(rev) {
     return `<div class="qz-alts">${G.q.alts.map((a, i) => { let cl = G.rem.indexOf(i) >= 0 ? 'sai' : ''; if (rev) { if (i === G.q.c) cl = 'certa'; else if (i === G.escolha) cl = 'errada'; }
@@ -591,8 +595,8 @@ function iniciarMesa(op) {
         h = `<h1>Fim de <span>jogo</span></h1><div class="qz-msg">${j.pts} pontos</div><p>${j.acertos} acerto${j.acertos === 1 ? '' : 's'} em ${j.feitas} pergunta${j.feitas === 1 ? '' : 's'}${G.novoRecorde ? ' · Novo recorde! 🏆' : ''}</p>
           <div class="qz-nivel">Nível ${nv}${G.subiuNivel ? ' · Você subiu de nível! As perguntas vão ficar mais difíceis.' : ''} <span class="qz-bar"><i style="width:${clamp((D.xp - base) / (prox - base) * 100, 0, 100)}%"></i></span></div>
           <div class="qz-row"><button class="qz-btn" data-a="denovo">Jogar de novo</button><button class="qz-btn sec" data-a="sair">Sair</button></div>`;
-      } else { const ord = G.jog.slice().sort((a, b) => b.pts - a.pts);
-        h = `<h1><span style="color:${CORES[ord[0].slot]}">${esc(ord[0].nome)}</span> venceu!</h1><table class="qz-tab">${ord.map((j, i) => `<tr><td>${i + 1}º</td><td><span class="qz-dot" style="background:${CORES[j.slot]}"></span> ${esc(j.nome)}</td><td class="n">${j.acertos}/${j.feitas} acertos</td><td class="n"><b>${j.pts}</b></td></tr>`).join('')}</table>
+      } else { const ord = G.jog.slice().sort(ordemFinal);
+        h = `<h1><span style="color:${CORES[ord[0].slot]}">${esc(ord[0].nome)}</span> venceu!</h1><p>${G.jog.length > 1 ? 'Foi quem ficou de pé até o fim.' : ''}</p><table class="qz-tab">${ord.map((j, i) => `<tr><td>${i + 1}º</td><td><span class="qz-dot" style="background:${CORES[j.slot]}"></span> ${esc(j.nome)}</td><td>${j.vidas > 0 ? coracoes(j.vidas) : '💀'}</td><td class="n">${j.acertos}/${j.feitas} acertos</td><td class="n"><b>${j.pts}</b></td></tr>`).join('')}</table>
           <div class="qz-row"><button class="qz-btn" data-a="denovo">Jogar de novo</button><button class="qz-btn sec" data-a="sair">Sair</button></div>`; }
     }
     raiz.innerHTML = '<button class="qz-x" type="button" data-a="sair">✕ Sair</button><div class="qz-w">' + h + '</div>';
@@ -619,7 +623,7 @@ function iniciarMesa(op) {
   function emitir() {
     if (!rede || G.modo !== 'grupo') return;
     const a = atual();
-    const st = { jogo: 'quiz', tela: G.tela, p1: p1() ? p1().pid : '', vez: a ? a.pid : '', jog: G.jog.map(j => ({ pid: j.pid, s: j.slot, n: j.nome, pts: j.pts })),
+    const st = { jogo: 'quiz', tela: G.tela, p1: p1() ? p1().pid : '', vez: a ? a.pid : '', jog: G.jog.map(j => ({ pid: j.pid, s: j.slot, n: j.nome, pts: j.pts, v: j.vidas })),
       temas: G.tela === 'temas' ? TEMAS.map(t => ({ id: t.id, n: t.nome, e: t.em, on: G.temas.indexOf(t.id) >= 0 ? 1 : 0 })) : null,
       q: G.q && (G.tela === 'pergunta' || G.tela === 'resposta' || G.tela === 'cartas') ? { p: G.q.p, a: G.q.alts, rem: G.rem, pq: G.pesq, c: G.tela === 'resposta' ? G.q.c : -1, e: G.escolha, ok: G.acertou ? 1 : 0, tema: temaDe(G.q.tema).nome } : null,
       aj: a ? a.aj : null, ca: G.tela === 'cartas' ? G.cartas.aberta : -1, cv: G.tela === 'cartas' && G.cartas.aberta >= 0 ? G.cartas.valores[G.cartas.aberta] : -1 };
@@ -665,15 +669,15 @@ function iniciarControle(op) {
       else if (est.tela === 'girando') c = '<h2>Girando…</h2>';
       else if ((est.tela === 'pergunta' || est.tela === 'resposta') && q) {
         const rev = est.tela === 'resposta';
-        c = `<p>${esc(q.tema)}</p><h2 style="font-size:19px">${esc(q.p)}</h2>${q.a.map((a, i) => `<button class="qzc-alt ${q.rem.indexOf(i) >= 0 ? 'sai' : ''}" ${vez && !rev ? `data-k="resp" data-d="${i}"` : ''} style="${rev && i === q.c ? 'background:#1f8f4e' : rev && i === q.e ? 'background:#a8263a' : ''}"><i>${'ABCD'[i]}</i>${esc(a)}${q.pq && q.rem.indexOf(i) < 0 ? ` <small style="margin-left:auto;color:#ffd43b">${q.pq[i]}%</small>` : ''}</button>`).join('')}
+        c = `<p>📺 Leia a pergunta na TV</p><div class="qzc-abcd">${q.a.map((a, i) => `<button class="${q.rem.indexOf(i) >= 0 ? 'sai' : ''}" ${vez && !rev && q.rem.indexOf(i) < 0 ? `data-k="resp" data-d="${i}"` : 'disabled'} style="${rev && i === q.c ? 'background:#1f8f4e' : rev && i === q.e ? 'background:#a8263a' : ''}">${'ABCD'[i]}</button>`).join('')}</div>
           ${vez && !rev && est.aj ? `<div class="qz-ajudas"><button class="qz-aj" data-k="ajuda" data-d="cartas" ${est.aj.cartas ? '' : 'disabled'}>🃏 Cartas</button><button class="qz-aj" data-k="ajuda" data-d="pesquisa" ${est.aj.pesquisa ? '' : 'disabled'}>📊 Pesquisa</button><button class="qz-aj" data-k="ajuda" data-d="pular" ${est.aj.pular ? '' : 'disabled'}>⏭️ Pular</button></div>` : ''}
           ${relCel ? `<div class="qz-relbox"><b>O que está errado?</b>${RAZOES.map(r => `<button data-k="relatar" data-d="${r[0]}">${r[1]}</button>`).join('')}<button data-k="relcel" class="sec">Cancelar</button></div>` : '<button class="qz-rel" data-k="relcel">⚠️ Relatar erro</button>'}
           ${rev ? `<h2 style="color:${q.ok ? '#6dffad' : '#ff8f9f'}">${vez ? (q.ok ? 'Você acertou!' : 'Não foi dessa vez') : (q.ok ? 'Acertou!' : 'Errou!')}</h2>` : vez ? '' : '<p>Vez de outra pessoa responder.</p>'}`;
       } else if (est.tela === 'cartas') c = vez ? `<h2>Escolha uma carta</h2><div class="qz-cartas">${[0, 1, 2, 3].map(i => `<button class="qz-carta ${est.ca === i ? 'aberta' : ''}" data-k="carta" data-d="${i}" style="width:20vw">${est.ca === i ? est.cv : '?'}</button>`).join('')}</div>` : '<h2>Escolhendo uma carta…</h2>';
-      else if (est.tela === 'fim') { const ord = est.jog.slice().sort((a, b) => b.pts - a.pts); c = `<h2>${ord[0].pid === pid ? 'Você venceu! 🏆' : esc(ord[0].n) + ' venceu!'}</h2><p>Você fez ${eu.pts} pontos.</p>${p1 ? '<button class="qz-btn" data-k="denovo">Jogar de novo</button>' : ''}`; }
+      else if (est.tela === 'fim') { const ord = est.jog.slice().sort(ordemFinal); c = `<h2>${ord[0].pid === pid ? 'Você venceu! 🏆' : esc(ord[0].n) + ' venceu!'}</h2><p>Você fez ${eu.pts} pontos.</p>${p1 ? '<button class="qz-btn" data-k="denovo">Jogar de novo</button>' : ''}`; }
     }
     const cor = eu ? CORES[eu.s] : '#555';
-    const html = `<div class="qzc-top" style="--c:${cor}"><span class="qz-dot" style="background:${cor};width:26px;height:26px"></span><div><b>${eu ? esc(eu.n) + ' · Jogador ' + (eu.s + 1) : 'Roda do Saber'}</b><small>${eu ? eu.pts + ' pontos' : 'Código ' + esc(codigo)}</small></div><button data-k="sair">Sair</button></div><div class="qzc-c">${c}</div>`;
+    const html = `<div class="qzc-top" style="--c:${cor}"><span class="qz-dot" style="background:${cor};width:26px;height:26px"></span><div><b>${eu ? esc(eu.n) + ' · Jogador ' + (eu.s + 1) : 'Roda do Saber'}</b><small>${eu ? (eu.v > 0 ? coracoes(eu.v) : '💀 fora') + ' · ' + eu.pts + ' pontos' : 'Código ' + esc(codigo)}</small></div><button data-k="sair">Sair</button></div><div class="qzc-c">${c}</div>`;
     if (html !== ultimoHTML) { ultimoHTML = html; raiz.innerHTML = html; }
   }
   raiz.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; if (k === 'sair') return op.sair && op.sair(); if (k === 'relcel') { relCel = !relCel; return desenhar(); } if (k === 'relatar') { relCel = false; setTimeout(desenhar, 0); } const d = b.dataset.d; enviar(k, k === 'resp' || k === 'carta' ? +d : d); });
