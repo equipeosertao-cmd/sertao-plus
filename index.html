@@ -1807,7 +1807,7 @@ async function viewLivro(c, e, k) {
   const chave = 'qp-pg-' + c.id + '~' + (e.id || k);
   let atual = 0; try { atual = +localStorage.getItem(chave) || 0; } catch {}
   app.innerHTML = `<section class="band"><div class="livro" id="lv"><a href="#c-${esc(c.id)}" style="color:var(--mute);text-decoration:none">‹ ${esc(c.titulo)}</a><h1 style="font-size:clamp(26px,4vw,42px);margin:8px 0 0">${esc(e.titulo || c.titulo)}</h1>
-  <div class="lbar" role="toolbar" aria-label="Livro"><button class="btn sm" id="lvP" aria-label="Página anterior">‹</button><span class="pgc" id="lvN">Abrindo…</span><button class="btn sm" id="lvX" aria-label="Próxima página">›</button><input type="range" id="lvR" min="1" max="1" value="1" aria-label="Ir para a página"><button class="btn sm red" id="lvT">▶ <span>Ouvir página</span></button><button class="btn sm" id="lvF" aria-label="Tela cheia">⛶<span> Tela cheia</span></button><button class="btn sm" id="lvD" aria-label="Baixar">${IC_DL}<span>Baixar</span></button></div>
+  <div class="lbar" role="toolbar" aria-label="Livro"><button class="btn sm" id="lvP" aria-label="Página anterior">‹</button><span class="pgc" id="lvN">Abrindo…</span><button class="btn sm" id="lvX" aria-label="Próxima página">›</button><input type="range" id="lvR" min="1" max="1" value="1" aria-label="Ir para a página"><button class="btn sm red" id="lvT">▶ <span>Ouvir página</span></button><button class="btn sm" id="lvF" aria-label="Tela cheia">⛶<span> Tela cheia</span></button></div>
   <p class="ldica">Arraste a página para o lado para virar, ou toque na beirada dela.</p>
   <div class="lstage" id="lvS"><div class="empty">Carregando o livro…</div></div>${e.descricao ? `<p class="syn">${esc(e.descricao)}</p>` : ''}</div></section>${adSlot('leitura')}`;
   let vivo = true, book = null, pdf = null, pagesEl = [], pwAtual = 0, duasAtual = false, lendo = false, rz = 0;
@@ -1820,7 +1820,7 @@ async function viewLivro(c, e, k) {
   const falhou = () => {
     const S = $('#lvS'); if (!S) return; const u = String(e.link || ''); const gd = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
     $('.lbar').style.display = 'none'; $('.ldica').style.display = 'none';
-    S.innerHTML = /^https?:/.test(u) ? `<div style="width:100%"><iframe src="${esc(gd ? `https://drive.google.com/file/d/${gd[1]}/preview` : u)}" style="width:100%;height:80vh;border:0;border-radius:10px;background:#fff" title="${esc(e.titulo || 'PDF')}"></iframe><p><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Abrir o PDF</a></p></div>` : '<div class="empty">Não foi possível abrir este livro agora. Tente de novo em instantes.</div>';
+    S.innerHTML = /^https?:/.test(u) ? `<div style="width:100%"><iframe src="${esc(gd ? `https://drive.google.com/file/d/${gd[1]}/preview` : u)}" style="width:100%;height:80vh;border:0;border-radius:10px;background:#fff" title="${esc(e.titulo || 'PDF')}"></iframe></div>` : '<div class="empty">Não foi possível abrir este livro agora. Tente de novo em instantes.</div>';
   };
   try {
     const [bytes, lib] = await Promise.all([pdfDados(e.link), libPdf(), carregaJs(LIB_FLIP)]);
@@ -1888,11 +1888,6 @@ async function viewLivro(c, e, k) {
   $('#lvX').onclick = () => book?.flipNext();
   $('#lvR').onchange = ev => { const i = Math.min(N, Math.max(1, +ev.target.value)) - 1; book?.turnToPage(i); atual = book?.getCurrentPageIndex() ?? i; mostra(); };
   $('#lvF').onclick = () => { const el = $('#lv'); if (document.fullscreenElement) document.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
-  $('#lvD').onclick = async () => {
-    if (!String(e.link).startsWith('qpdf:')) return window.open(e.link, '_blank', 'noopener');
-    const u = URL.createObjectURL(new Blob([await pdfDados(e.link)], { type: 'application/pdf' }));
-    const a = document.createElement('a'); a.href = u; a.download = e.pdfNome || slug(e.titulo || c.titulo) + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-  };
   const tts = 'speechSynthesis' in window, bt = $('#lvT');
   if (!tts) bt.hidden = true;
   const textoDe = async i => { if (i < 0 || i >= N) return ''; const t = await (await pdf.getPage(i + 1)).getTextContent(); return t.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim(); };
