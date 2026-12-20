@@ -252,6 +252,18 @@
   "fonte": "https://www.baixelivros.com.br/literatura-brasileira/o-saci"
  },
  {
+  "slug": "cinco-minutos",
+  "titulo": "Cinco Minutos",
+  "autor": "José de Alencar",
+  "ano": "1856",
+  "genero": "Literatura brasileira",
+  "classificacao": "12",
+  "sinopse": "Cinco minutos é o romance de estreia de José de Alencar. Foi publicado primeiramente em folhetins, sob pseudônimo, no Diário do Rio de Janeiro, em 1856. O livro é construído como carta para prima do anônimo narrador, que se propõe a contar não um “romance”, mas uma “história curiosa”.",
+  "pdf": "livros/pdf/cinco-minutos.pdf",
+  "capa": "livros/capas/cinco-minutos.jpg",
+  "fonte": "https://www.baixelivros.com.br/literatura-brasileira/cinco-minutos"
+ },
+ {
   "slug": "macunaima",
   "titulo": "Macunaíma",
   "autor": "Mário de Andrade",
@@ -372,6 +384,42 @@
   "fonte": "https://www.baixelivros.com.br/literatura-de-cordel/nossos-cordeis"
  },
  {
+  "slug": "o-dia-que-o-sus-visitou-o-cidadao",
+  "titulo": "O Dia que o SUS Visitou o Cidadão",
+  "autor": "Lincoln Macário",
+  "ano": "",
+  "genero": "Cordel",
+  "classificacao": "L",
+  "sinopse": "Esta é uma boa história, digna de um cordel.Trata de quando o SUS e um usuário fiel.Resolveram discutir: cada um o seu papel.No atendimento do SUS, vale a solidariedade.E quem estiver mais doente, tem a prioridade.",
+  "pdf": "livros/pdf/o-dia-que-o-sus-visitou-o-cidadao.pdf",
+  "capa": "livros/capas/o-dia-que-o-sus-visitou-o-cidadao.jpg",
+  "fonte": "https://www.baixelivros.com.br/literatura-de-cordel/o-dia-que-o-sus-visitou-o-cidadao"
+ },
+ {
+  "slug": "o-coronavirus",
+  "titulo": "O Coronavírus",
+  "autor": "Cícero Duarte",
+  "ano": "",
+  "genero": "Cordel",
+  "classificacao": "L",
+  "sinopse": "O projeto é realizado com edições poéticas cujo objetivo principal é publicar a produção de cordelistas para estimular e promover a literatura de cordel na região do Cariri e no Brasil.",
+  "pdf": "livros/pdf/o-coronavirus.pdf",
+  "capa": "livros/capas/o-coronavirus.jpg",
+  "fonte": "https://www.baixelivros.com.br/literatura-de-cordel/o-coronavirus"
+ },
+ {
+  "slug": "coxinha-de-macaxeira",
+  "titulo": "Coxinha de Macaxeira",
+  "autor": "Pedro da Fonseca",
+  "ano": "",
+  "genero": "Cordel",
+  "classificacao": "L",
+  "sinopse": "O Coxinha de Macaxeira, intencionalmente, não é um cordel convencional, pois foi concebido sem perder de vista o mundo dos jovens alunos do ensino médio. Essa foi uma das premissas do projeto: criar algo que fosse atraente para um leitor jovem, com linguagem visual leve",
+  "pdf": "livros/pdf/coxinha-de-macaxeira.pdf",
+  "capa": "livros/capas/coxinha-de-macaxeira.jpg",
+  "fonte": "https://www.baixelivros.com.br/literatura-de-cordel/coxinha-de-macaxeira"
+ },
+ {
   "slug": "fabulas-de-esopo-pdf",
   "titulo": "Fábulas de Esopo",
   "autor": "Justiniano",
@@ -382,6 +430,18 @@
   "pdf": "livros/pdf/fabulas-de-esopo-pdf.pdf",
   "capa": "livros/capas/fabulas-de-esopo-pdf.jpg",
   "fonte": "https://www.baixelivros.com.br/infantil/fabulas-de-esopo-pdf"
+ },
+ {
+  "slug": "rapunzel",
+  "titulo": "Rapunzel",
+  "autor": "Irmãos Grimm",
+  "ano": "1812",
+  "genero": "Infantil",
+  "classificacao": "L",
+  "sinopse": "Rapunzel é uma famosa biografia popular, recolhido pelos Irmãos Grimm e publicado pela primeira vez em 1812. A história dos Irmãos Grimm é uma adaptação do diário Persinette escrito por Charlotte-Rose de Caumont de La Force e foi publicado originalmente em 1698.",
+  "pdf": "livros/pdf/rapunzel.pdf",
+  "capa": "livros/capas/rapunzel.jpg",
+  "fonte": "https://www.baixelivros.com.br/infantil/rapunzel"
  },
  {
   "slug": "o-rouxinol-e-o-imperador-pdf",
@@ -430,5 +490,17 @@
   "pdf": "livros/pdf/a-maravilhosa-terra-de-oz.pdf",
   "capa": "livros/capas/a-maravilhosa-terra-de-oz.jpg",
   "fonte": "https://www.baixelivros.com.br/infantil/a-maravilhosa-terra-de-oz"
+ },
+ {
+  "slug": "historias-da-avozinha-figueiredo-pimentel",
+  "titulo": "Histórias da Avozinha",
+  "autor": "Figueiredo Pimentel",
+  "ano": "1896",
+  "genero": "Infantil",
+  "classificacao": "L",
+  "sinopse": "Foi graças à Alberto Figueiredo Pimentel e Carlos Jansen foram os primeiros brasileiros a se preocuparem com a literatura infantil no país, criando histórias e traduzindo as mais significativas páginas dos hoje considerados “clássicos” para a garotada.\nAgora, um desses clássicos, está à disposição do público, totalmente revisado e adaptado conforme Novo Acordo Ortográfico, para uma leitura mais fácil e agradável.Boa Leitura à todos!\nHistórias da Avozinha contém cinquenta das mais célebres, primorosas, divinas e lindas histórias populares, morais e piedosas colecionadas umas, escritas e traduzidas outras pelo jornalista Figueiredo Pimentel. Nesses textos estão reunidos contos populares, que andavam espalhados exclusivamente na tradição oral, passando de geração em geração, sem no entanto terem aparecido impressas, antes do surgimento da primeira edição deste livro, em 1896. Inclui traduções de contos de Charles Perrault, Hans Christian Andersen e Irmãos Grimm, entre outras histórias do universo infantil.",
+  "pdf": "livros/pdf/historias-da-avozinha-figueiredo-pimentel.pdf",
+  "capa": "livros/capas/historias-da-avozinha-figueiredo-pimentel.jpg",
+  "fonte": "https://www.baixelivros.com.br/infantil/historias-da-avozinha-figueiredo-pimentel"
  }
 ]
