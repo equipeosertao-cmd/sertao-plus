@@ -1325,7 +1325,7 @@ function viewArtista(nome) {
   if (!pf.banner && foto) coverColors(foto).then(k => { if (k) { $('#ah')?.style.setProperty('--c1', k[0]); $('#ah')?.style.setProperty('--c2', k[1]); } });
 }
 /* ---------- autores (Leituras): perfil para quem tem 2 ou mais livros, com foto (Wikimedia Commons, domínio público) e biografia ---------- */
-const WM = (d, f) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${d}/${encodeURIComponent(f)}/400px-${encodeURIComponent(f)}`;
+const WM = (d, f) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${d}/${encodeURIComponent(f)}/330px-${encodeURIComponent(f)}`;
 const AUTORES = [
   { nome: 'Machado de Assis', vida: '1839–1908', foto: WM('e/ef', 'Machado_de_Assis_by_Marc_Ferrez.jpg'), bio: 'Joaquim Maria Machado de Assis nasceu no Morro do Livramento, no Rio de Janeiro, neto de escravizados libertos. Foi tipógrafo, jornalista e funcionário público, e escreveu romances, contos, crônicas, poemas e peças. Fundou a Academia Brasileira de Letras e foi seu primeiro presidente. Com ironia fina e olhar atento para a alma humana, deixou obras como Dom Casmurro, Memórias Póstumas de Brás Cubas e Quincas Borba, e é considerado o maior escritor brasileiro.' },
   { nome: 'José de Alencar', vida: '1829–1877', foto: WM('e/ec', 'Jose_de_Alencar.png'), bio: 'Cearense de Messejana, José Martiniano de Alencar foi advogado, jornalista, deputado e ministro da Justiça. É o grande nome do romantismo brasileiro e quis contar o Brasil inteiro em romances: indianistas como Iracema e O Guarani, urbanos como Senhora e Lucíola, regionais como O Sertanejo e históricos como As Minas de Prata. Estreou nos romances com Cinco Minutos, em 1856.' },
