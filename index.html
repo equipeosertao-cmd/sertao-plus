@@ -593,8 +593,7 @@ if(T==='natal'){
   quando(function(){
     var lg=document.querySelector('.top .logo');if(lg){var g=document.createElement('span');g.className='qp-gorro';g.innerHTML=GORRO;lg.appendChild(g);}
     if(reduz)return;
-    var voa=function(){var n=document.createElement('div');n.className='qp-noel';n.innerHTML=NOEL;n.style.top=(60+Math.random()*90)+'px';document.body.appendChild(n);setTimeout(function(){n.remove();},15000);};
-    setTimeout(voa,4000);setInterval(voa,60000);
+    /* (o trenó que cruzava a tela saiu a pedido do dono: fica só o gorro na logo e a neve) */
     /* neve leve */
     var c=document.createElement('canvas');c.className='qp-neve';document.body.appendChild(c);var g2=c.getContext('2d'),fl=[],W=0,H=0;
     var tam=function(){W=c.width=innerWidth;H=c.height=innerHeight;};tam();addEventListener('resize',tam);

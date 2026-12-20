@@ -148,7 +148,7 @@ function passoMundo(M, dt) {
   }
   M.obs = M.obs.filter(o => o.x + o.w > M.x - 400);
 }
-const SX = 220; // posição do trenó na tela (em unidades virtuais)
+const SX = 120; // posição do trenó na tela (em unidades virtuais)
 function bateu(M, j) {
   if (j.y < 14 || j.y > VH - 40) return true;
   for (const o of M.obs) { const ox = o.x - M.x + SX; if (ox > SX + 46 || ox + o.w < SX - 40) continue; if (j.y - 12 < o.cima || j.y + 12 > o.baixo) return true; }
@@ -156,23 +156,24 @@ function bateu(M, j) {
 }
 /* ---------- desenho ---------- */
 function desenharMundo(g, W, H, M, jogs, extra) {
-  const k = H / VH; g.save(); g.scale(k, k); const Wv = W / k;
-  const cu = g.createLinearGradient(0, 0, 0, VH); cu.addColorStop(0, '#050a24'); cu.addColorStop(.6, '#142a5c'); cu.addColorStop(1, '#2a3f7a'); g.fillStyle = cu; g.fillRect(0, 0, Wv, VH);
+  const k = Math.min(H / VH, W / 560), oy = (H / k - VH) / 2; g.save(); g.scale(k, k); const Wv = W / k, Hv = H / k;
+  g.translate(0, oy); // em pé: o mundo fica no meio e o céu e a neve completam em cima e embaixo
+  const cu = g.createLinearGradient(0, 0, 0, VH); cu.addColorStop(0, '#050a24'); cu.addColorStop(.6, '#142a5c'); cu.addColorStop(1, '#2a3f7a'); g.fillStyle = '#050a24'; g.fillRect(0, -oy, Wv, oy + 2); g.fillStyle = cu; g.fillRect(0, 0, Wv, VH);
   g.fillStyle = '#fff'; M.estrelas.forEach(e => { const x = ((e.x - M.x * .05) % 2000 + 2000) % 2000; if (x < Wv) { g.globalAlpha = .4 + .6 * Math.abs(Math.sin(M.tempo * 1.5 + e.x)); g.fillRect(x, e.y, e.s, e.s); } }); g.globalAlpha = 1;
-  g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(Wv - 120, 90, 42, 0, 7); g.fill(); g.fillStyle = '#e8ddb0'; g.beginPath(); g.arc(Wv - 132, 80, 8, 0, 7); g.arc(Wv - 106, 102, 6, 0, 7); g.fill();
+  g.fillStyle = '#fff6d0'; const lx = Wv - Math.min(120, Wv * .2), ly = Math.max(70, 90 - oy * .5); g.beginPath(); g.arc(lx, ly, 42, 0, 7); g.fill(); g.fillStyle = '#e8ddb0'; g.beginPath(); g.arc(lx - 12, ly - 10, 8, 0, 7); g.arc(lx + 14, ly + 12, 6, 0, 7); g.fill();
   // montanhas e cidadezinha ao fundo (parallax)
   g.fillStyle = '#1b2d5e'; g.beginPath(); g.moveTo(0, VH); for (let x = 0; x <= Wv + 40; x += 40) { const xx = x + M.x * .15; g.lineTo(x, VH - 150 - 50 * Math.sin(xx / 170) - 30 * Math.sin(xx / 63)); } g.lineTo(Wv, VH); g.fill();
-  g.fillStyle = '#e9f1ff'; g.fillRect(0, VH - 28, Wv, 28);
+  g.fillStyle = '#e9f1ff'; g.fillRect(0, VH - 28, Wv, 28 + oy + 2);
   // obstáculos: prédio com chaminé (baixo) e nuvem de gelo com pingentes (cima)
   M.obs.forEach(o => {
     const x = o.x - M.x + SX; if (x > Wv + 20 || x + o.w < -20) return;
     // baixo
-    g.fillStyle = o.tipo ? '#7a2e2e' : '#5a3a6e'; g.fillRect(x, o.baixo, o.w, VH - o.baixo);
+    g.fillStyle = o.tipo ? '#7a2e2e' : '#5a3a6e'; g.fillRect(x, o.baixo, o.w, VH - o.baixo + oy + 2);
     g.fillStyle = '#ffd76a'; for (let yy = o.baixo + 40; yy < VH - 40; yy += 46) for (let xx = x + 12; xx < x + o.w - 20; xx += 28) g.fillRect(xx, yy, 14, 18);
     g.fillStyle = '#fff'; g.fillRect(x - 6, o.baixo - 10, o.w + 12, 14);
     g.fillStyle = '#8a3b2a'; g.fillRect(x + o.w * .6, o.baixo - 36, 18, 28); g.fillStyle = '#fff'; g.fillRect(x + o.w * .6 - 3, o.baixo - 40, 24, 7);
     // cima
-    g.fillStyle = '#c9d8ef'; g.fillRect(x, 0, o.w, o.cima - 18);
+    g.fillStyle = '#c9d8ef'; g.fillRect(x, -oy - 2, o.w, o.cima - 18 + oy + 2);
     g.fillStyle = '#e8f0ff'; g.beginPath(); for (let i = 0; i < 4; i++) g.arc(x + o.w * (i + .5) / 4, o.cima - 22, o.w / 5, 0, 7); g.fill();
     g.fillStyle = '#bfe6ff'; for (let i = 0; i < 4; i++) { const px = x + 6 + i * (o.w - 12) / 3; g.beginPath(); g.moveTo(px - 6, o.cima - 10); g.lineTo(px + 6, o.cima - 10); g.lineTo(px, o.cima + 2); g.fill(); }
     // presente no vão
@@ -185,10 +186,10 @@ function desenharPresente(g, x, y) { g.fillStyle = '#2fae5a'; g.fillRect(x - 11,
 function desenharTreno(g, x, y, vy, cor, morto, t, nome) {
   g.save(); g.translate(x, y); g.rotate(clamp(vy / 900, -.5, .7) + (morto ? t * 6 : 0)); if (morto) g.globalAlpha = .55;
   // renas
-  for (let i = 0; i < 2; i++) { const rx = 70 + i * 40, ry = -6 + Math.sin(t * 10 + i) * 3; g.fillStyle = '#8b5a2b'; g.beginPath(); g.ellipse(rx, ry, 15, 8, 0, 0, 7); g.fill(); g.beginPath(); g.arc(rx + 15, ry - 8, 6, 0, 7); g.fill();
+  for (let i = 1; i < 2; i++) { const rx = 62, ry = -6 + Math.sin(t * 10 + i) * 3; g.fillStyle = '#8b5a2b'; g.beginPath(); g.ellipse(rx, ry, 15, 8, 0, 0, 7); g.fill(); g.beginPath(); g.arc(rx + 15, ry - 8, 6, 0, 7); g.fill();
     g.strokeStyle = '#6b3f1a'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(rx + 14, ry - 13); g.lineTo(rx + 10, ry - 24); g.moveTo(rx + 17, ry - 13); g.lineTo(rx + 22, ry - 23); g.moveTo(rx - 8, ry + 6); g.lineTo(rx - 12 + Math.sin(t * 14 + i) * 4, ry + 16); g.moveTo(rx + 8, ry + 6); g.lineTo(rx + 10 - Math.sin(t * 14 + i) * 4, ry + 16); g.stroke();
     if (i === 1) { g.fillStyle = '#ff2b2b'; g.beginPath(); g.arc(rx + 21, ry - 7, 3.2, 0, 7); g.fill(); } }
-  g.strokeStyle = '#d9b46a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(30, 0); g.lineTo(58, -6); g.moveTo(84, -6); g.lineTo(98, -6); g.stroke();
+  g.strokeStyle = '#d9b46a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(30, 0); g.lineTo(50, -6); g.stroke();
   // trenó
   g.fillStyle = cor; g.beginPath(); g.moveTo(-40, -8); g.lineTo(26, -8); g.quadraticCurveTo(38, -8, 36, 8); g.lineTo(-34, 8); g.quadraticCurveTo(-44, 4, -40, -8); g.fill();
   g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.beginPath(); g.moveTo(-42, 14); g.lineTo(32, 14); g.quadraticCurveTo(42, 14, 42, 6); g.stroke();
