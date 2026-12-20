@@ -2816,40 +2816,56 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mais
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#maisPop')?.remove(); });
 
 /* ---------- Games: o jogo roda na tela grande e o celular vira o controle (jogos/minigolf.js) ---------- */
-const GAMES = [{ id: 'mini-golf', nome: 'Mini Golf', desc: 'Golfe com cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte. 3 níveis, 5 fases cada, até 4 jogadores.' }];
+const GAMES = [
+  { id: 'mini-golf', nome: 'Mini Golf', desc: 'Golfe em 3D com cartões-postais de Fortaleza, Sobral, Quixeramobim e Juazeiro do Norte. 3 níveis, 5 fases cada, até 4 jogadores.', tv: 1 },
+  { id: 'roda-do-saber', nome: 'Roda do Saber', desc: 'Perguntas e respostas: gire a roleta de temas e responda. Ajudas de cartas, pesquisa e pular. Joga no celular ou na TV com amigos.', cel: 1 }
+];
 const ehCelular = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
-let gamesP = null;
-function carregarGames(tela) {
-  return (gamesP ||= new Promise((ok, erro) => {
-    const s = document.createElement('script'); s.src = '/jogos/minigolf' + (window.__qpLegacy ? '.legacy' : '') + '.js?v=' + (document.documentElement.getAttribute('data-v') || '1');
-    s.onload = () => window.QPGames ? ok(window.QPGames) : erro(new Error('jogo não carregou'));
-    s.onerror = () => { gamesP = null; erro(new Error('jogo não carregou')); }; document.head.append(s);
-  })).then(QG => QG.carregarLibs('/jogos/', tela).then(() => QG)); // a tela grande também carrega o 3D (three.js)
+const ARQ_JOGO = { 'mini-golf': ['minigolf', 'QPGames'], 'roda-do-saber': ['quiz', 'QPQuiz'] };
+const jogosP = {};
+function carregarJogo(id, tela) {
+  const [arq, glob] = ARQ_JOGO[id];
+  return (jogosP[arq] ||= new Promise((ok, erro) => {
+    const s = document.createElement('script'); s.src = '/jogos/' + arq + (window.__qpLegacy ? '.legacy' : '') + '.js?v=' + (document.documentElement.getAttribute('data-v') || '1');
+    s.onload = () => window[glob] ? ok(window[glob]) : erro(new Error('jogo não carregou'));
+    s.onerror = () => { delete jogosP[arq]; erro(new Error('jogo não carregou')); }; document.head.append(s);
+  })).then(QG => QG.carregarLibs('/jogos/', tela).then(() => QG)); // a tela grande do Mini Golf também carrega o 3D (three.js)
+}
+/* perguntas novas da Roda do Saber: pede à IA do site (Gemini) e devolve o texto */
+async function iaTexto(prompt) {
+  if (DEMO || !FB) throw new Error('sem IA');
+  const { getAI, getGenerativeModel, GoogleAIBackend } = await import(FB.base + 'firebase-ai.js');
+  const model = getGenerativeModel(getAI(FB.app, { backend: new GoogleAIBackend() }), { model: DB.config.modeloIA || CFG.modeloIA, generationConfig: { responseMimeType: 'application/json', temperature: 1 } });
+  const r = await model.generateContent(prompt); return r.response.text();
 }
 const golfeCapa = () => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><linearGradient id="gcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="160" height="90" fill="url(#gcS)"/><circle cx="118" cy="34" r="12" fill="#fff3b0"/><rect y="52" width="160" height="38" fill="#2a7fb8"/><path d="M0 60h110M8 60v18M22 60v18M36 60v18M50 60v18M64 60v18M78 60v18M92 60v18" stroke="#3b2a2a" stroke-width="3"/><path d="M14 70 Q80 56 146 74 L150 90 H10Z" fill="#2fae5a"/><circle cx="120" cy="76" r="4" fill="#111"/><path d="M120 76V54" stroke="#fff" stroke-width="1.5"/><path d="M120 54l12 4-12 4z" fill="#f2c14e"/><circle cx="44" cy="78" r="3.2" fill="#ff4d5e" stroke="#fff"/></svg>`;
+const rodaCapa = () => { const c = ['#8b5cf6', '#d97706', '#0ea5e9', '#10b981', '#ec4899', '#ef4444', '#f59e0b', '#6366f1']; let p = ''; for (let i = 0; i < 8; i++) { const a0 = i * Math.PI / 4, a1 = a0 + Math.PI / 4; p += `<path d="M80 50 L${80 + 34 * Math.cos(a0)} ${50 + 34 * Math.sin(a0)} A34 34 0 0 1 ${80 + 34 * Math.cos(a1)} ${50 + 34 * Math.sin(a1)}Z" fill="${c[i]}"/>`; } return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%"><defs><radialGradient id="rcG" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#3a1a7a"/><stop offset="1" stop-color="#120a2a"/></radialGradient></defs><rect width="160" height="90" fill="url(#rcG)"/><circle cx="80" cy="50" r="37" fill="#fff"/>${p}<circle cx="80" cy="50" r="11" fill="#1a1236" stroke="#fff" stroke-width="3"/><path d="M74 8h12l-6 12z" fill="#fff"/><text x="80" y="54" font-size="11" text-anchor="middle" fill="#ffd43b" font-family="Arial" font-weight="700">?</text></svg>`; };
 function viewGames() {
   const cel = ehCelular();
   app.innerHTML = `<section class="band"><div class="gmw"><h1 style="font-size:clamp(32px,5vw,50px)">Games</h1>
-    <p class="gmsub">Os jogos rodam no <b>computador</b>, no <b>tablet</b> ou no <b>navegador da TV</b>. O controle é o seu <b>celular</b>: é só ler o QR Code que aparece na tela.</p>
-    ${cel ? `<div class="gmcel"><span><b>Você está no celular.</b> Abra <b>${esc(location.host)}/games</b> no computador ou na TV e use este celular como controle.</span><a class="btn red" href="#jogar">Já abri o jogo: usar como controle</a></div>` : ''}
-    <div class="gmgrid">${GAMES.map(g => `<a class="gmcard" href="#game~${g.id}"><span class="gmimg">${golfeCapa()}</span><span class="gmtxt"><b>${esc(g.nome)}</b><small>${esc(g.desc)}</small><span class="btn ${cel ? '' : 'red'} sm">${cel ? 'Ver como funciona' : 'Jogar'}</span></span></a>`).join('')}</div>
-    <div class="gmcomo"><h2>Como jogar</h2><ol><li>Abra o jogo na tela grande.</li><li>No celular, aponte a câmera para o QR Code (ou abra <b>${esc(location.host)}/jogar</b> e digite o código).</li><li>Segure o celular em pé: ele vira um controle com setas, A, B, C, Start e Select.</li><li>Até 4 pessoas jogam juntas, cada uma com o seu celular.</li></ol></div></div></section>`;
+    <p class="gmsub">Os jogos rodam no <b>computador</b>, no <b>tablet</b> ou no <b>navegador da TV</b>, com o <b>celular</b> como controle: é só ler o QR Code que aparece na tela. Alguns também dá para jogar direto no celular.</p>
+    ${cel ? `<div class="gmcel"><span><b>Você está no celular.</b> Já abriu um jogo na TV ou no computador? Use este celular como controle.</span><a class="btn red" href="#jogar">Usar como controle</a></div>` : ''}
+    <div class="gmgrid">${GAMES.map(g => { const ok = !cel || g.cel; return `<a class="gmcard" href="#game~${g.id}"><span class="gmimg">${g.id === 'mini-golf' ? golfeCapa() : rodaCapa()}</span><span class="gmtxt"><b>${esc(g.nome)}</b><small>${esc(g.desc)}</small><span class="btn ${ok ? 'red' : ''} sm">${ok ? 'Jogar' : 'Ver como funciona'}</span></span></a>`; }).join('')}</div>
+    <div class="gmcomo"><h2>Como jogar com o celular de controle</h2><ol><li>Abra o jogo na tela grande.</li><li>No celular, aponte a câmera para o QR Code (ou abra <b>${esc(location.host)}/jogar</b> e digite o código).</li><li>Segure o celular em pé: ele vira o controle.</li><li>Até 4 pessoas jogam juntas, cada uma com o seu celular.</li></ol></div></div></section>`;
 }
 function viewJogo(id) {
   if (!GAMES.some(g => g.id === id)) return viewGames();
   app.innerHTML = '<section class="band"><div class="empty">Carregando o jogo…</div></section>';
-  carregarGames(true).then(QG => {
+  carregarJogo(id, id === 'mini-golf').then(QG => {
     if (rota() !== 'game~' + id) return;
     if (jogoParar) jogoParar();
-    jogoParar = QG.tela({ fb: () => FB, sair: () => ir('games') });
+    jogoParar = id === 'mini-golf' ? QG.tela({ fb: () => FB, sair: () => ir('games') })
+      : QG.mesa({ fb: () => FB, ia: iaTexto, sair: () => ir('games'), entrar: () => ir('jogar') });
   }).catch(e => { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível abrir o jogo. Recarregue a página.</div></section>'; });
 }
+/* /jogar/CODIGO: código que começa com Q é da Roda do Saber; os outros, do Mini Golf */
 function viewControle(codigo) {
   app.innerHTML = '<section class="band"><div class="empty">Abrindo o controle…</div></section>';
-  carregarGames().then(QG => {
+  const quiz = /^Q/.test(codigo);
+  carregarJogo(quiz ? 'roda-do-saber' : 'mini-golf').then(QG => {
     if (!rota().startsWith('controle~') && rota() !== 'jogar') return;
     if (jogoParar) jogoParar();
-    jogoParar = QG.controle({ codigo, fb: () => FB, sair: () => ir('games'), aoCodigo: c => { if (rota() === 'jogar') history.replaceState(null, '', urlDe('controle~' + c)); } });
+    jogoParar = QG.controle({ codigo, fb: () => FB, sair: () => ir('games'), aoCodigo: c => { if (/^Q/.test(c)) { ir('controle~' + c, true); return true; } if (rota() === 'jogar') history.replaceState(null, '', urlDe('controle~' + c)); } });
   }).catch(e => { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível abrir o controle. Recarregue a página.</div></section>'; });
 }
 function viewMais() {
