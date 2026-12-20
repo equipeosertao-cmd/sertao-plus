@@ -240,6 +240,24 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .rtext{font-size:var(--fs,19px);line-height:1.75;white-space:pre-line}
 .reader.hc{background:#000;color:#ff0}
 .rtext mark{background:var(--acc);color:#111;border-radius:3px}
+/* livro em PDF */
+.livro{max-width:1400px;margin:0 auto}
+.lbar{position:sticky;top:64px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.lbar .pgc{font-weight:700;min-width:110px;text-align:center}
+.lbar input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.lstage{position:relative;display:flex;justify-content:center;align-items:center;min-height:60vh;padding:10px 0 20px;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.lstage .lwrap{margin:0 auto}
+.lstage .pg{background:#fff;overflow:hidden}
+.lstage .pg img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.lstage .pg .pgw{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:14px}
+.lstage .pg.ok .pgw{display:none}
+.lnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:26px;cursor:pointer;display:grid;place-items:center}
+.lnav.l{left:4px}.lnav.r{right:4px}
+.lnav:disabled{opacity:.25;cursor:default}
+.ldica{text-align:center;color:var(--mute);font-size:14px;margin:0 0 10px}
+.livro:fullscreen{background:#111;padding:10px;overflow:auto;max-width:none}
+.livro:fullscreen .lstage{min-height:calc(100vh - 90px)}
+@media(max-width:700px){.lnav{display:none}.lbar{gap:6px;padding:8px;flex-wrap:nowrap}.lbar .pgc{min-width:0;font-size:13px;white-space:nowrap}.lbar input[type=range]{display:none}.lbar .btn span{display:none}.livro h1{font-size:24px!important}.ldica{font-size:12px;margin:0 0 6px}}
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;background:#000c;display:grid;place-items:center;padding:14px}
 .rail.wide{grid-auto-columns:clamp(240px,32vw,380px)}
@@ -1775,7 +1793,7 @@ function viewItem(id) {
   if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
   const eps = c.episodios || [];
   const previa = !liberado(c);
-  const epKind = e => e.tipo === 'audio' ? 'Ouvir' : e.tipo === 'texto' ? 'Ler' : 'Assistir';
+  const epKind = e => e.tipo === 'audio' ? 'Ouvir' : e.tipo === 'texto' || e.tipo === 'pdf' ? 'Ler' : 'Assistir';
   if (!previa) contar(c.id);
   const temps = TEMP(c.tipo) ? seasons(c) : [];
   const multi = temps.length > 1;
@@ -1800,7 +1818,7 @@ function viewItem(id) {
 function play(c, k, quiet) {
   const e = c.episodios[k]; if (!e) return;
   if (!quiet && liberado(c)) marcar('r:' + c.id);
-  if (e.tipo === 'texto') { ir(`ler-${c.id}~${k}`); return; }
+  if (e.tipo === 'texto' || e.tipo === 'pdf') { ir(`ler-${c.id}~${k}`); return; }
   if (e.tipo === 'audio' && isDirectAudio(srcFromEmbed(e.link))) { $('#stage').innerHTML = ''; mpPlay(c, k); return; }
   document.querySelectorAll('.ep').forEach(b => b.classList.toggle('on', +b.dataset.ep === k));
   const st = $('#stage'); const url = embedUrl(e);
@@ -1812,10 +1830,141 @@ function play(c, k, quiet) {
   } else { const go = () => { st.innerHTML = `<div class="player"><iframe src="${esc(url)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(e.titulo)}"></iframe></div><h2 style="font-size:28px">${esc(e.titulo)}</h2>${e.descricao ? `<p class="syn">${esc(e.descricao)}</p>` : ''}`; }; preroll(st, go); }
   if (!quiet) $('#watch').scrollIntoView({ behavior: 'smooth' });
 }
+/* livro em PDF: o painel envia o arquivo em partes para o Firestore; o leitor usa pdf.js + StPageFlip (arrastar para virar a página) */
+const PDF_MAX_MB = 40, PDF_PARTE = 900000;
+const LIB_PDF = '/lib/pdfjs/pdf.min.js', LIB_FLIP = '/lib/page-flip.browser.js';
+const scriptP = {};
+const carregaJs = src => scriptP[src] || (scriptP[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete scriptP[src]; no(new Error('não carregou ' + src)); }; document.head.appendChild(s); }));
+const libPdf = () => carregaJs(LIB_PDF).then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.js'; return window.pdfjsLib; });
+async function pdfEnviar(f, onp) {
+  if (DEMO) { onp(1); return URL.createObjectURL(f); }
+  const buf = new Uint8Array(await f.arrayBuffer()), id = uid(), n = Math.max(1, Math.ceil(buf.length / PDF_PARTE)), fs = FB.fs;
+  const grava = (col, i) => fs.setDoc(fs.doc(FB.db, col, `pdf_${id}_${i}`), { b: fs.Bytes.fromUint8Array(buf.subarray(i * PDF_PARTE, (i + 1) * PDF_PARTE)), i, n, criado: Date.now() });
+  let col = 'pdfs';
+  try { await grava(col, 0); } catch (e) { if (e.code !== 'permission-denied') throw e; col = 'config'; await grava(col, 0); }
+  onp(1 / n);
+  for (let i = 1; i < n; i++) { await grava(col, i); onp((i + 1) / n); }
+  return `qpdf:${col}/${id}/${n}`;
+}
+const PDF_CACHE = new Map();
+function pdfDados(link) {
+  if (PDF_CACHE.has(link)) return PDF_CACHE.get(link);
+  const m = String(link).match(/^qpdf:([^/]+)\/([^/]+)\/(\d+)$/);
+  const p = m ? (async () => {
+    const [, col, id, n] = m;
+    const ds = await Promise.all(Array.from({ length: +n }, (_, i) => FB.fs.getDoc(FB.fs.doc(FB.db, col, `pdf_${id}_${i}`))));
+    const parts = ds.map(d => { if (!d.exists()) throw new Error('parte do arquivo faltando'); return d.data().b.toUint8Array(); });
+    const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
+  })() : fetch(link).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+  p.catch(() => PDF_CACHE.delete(link)); PDF_CACHE.set(link, p); return p;
+}
+async function viewLivro(c, e, k) {
+  const chave = 'qp-pg-' + c.id + '~' + (e.id || k);
+  let atual = 0; try { atual = +localStorage.getItem(chave) || 0; } catch {}
+  app.innerHTML = `<section class="band"><div class="livro" id="lv"><a href="#c-${esc(c.id)}" style="color:var(--mute);text-decoration:none">‹ ${esc(c.titulo)}</a><h1 style="font-size:clamp(26px,4vw,42px);margin:8px 0 0">${esc(e.titulo || c.titulo)}</h1>
+  <div class="lbar" role="toolbar" aria-label="Livro"><button class="btn sm" id="lvP" aria-label="Página anterior">‹</button><span class="pgc" id="lvN">Abrindo…</span><button class="btn sm" id="lvX" aria-label="Próxima página">›</button><input type="range" id="lvR" min="1" max="1" value="1" aria-label="Ir para a página"><button class="btn sm red" id="lvT">▶ <span>Ouvir página</span></button><button class="btn sm" id="lvF" aria-label="Tela cheia">⛶<span> Tela cheia</span></button></div>
+  <p class="ldica">Arraste a página para o lado para virar, ou toque na beirada dela.</p>
+  <div class="lstage" id="lvS"><div class="empty">Carregando o livro…</div></div>${e.descricao ? `<p class="syn">${esc(e.descricao)}</p>` : ''}</div></section>${adSlot('leitura')}`;
+  let vivo = true, book = null, pdf = null, pagesEl = [], pwAtual = 0, duasAtual = false, lendo = false, rz = 0;
+  const imgs = [];
+  const tecla = ev => { if (!book || /input|textarea|select/i.test(ev.target.tagName)) return; if (ev.key === 'ArrowRight') book.flipNext(); else if (ev.key === 'ArrowLeft') book.flipPrev(); };
+  const fsMuda = () => setTimeout(() => vivo && pdf && build(), 200);
+  const aoRedim = () => { clearTimeout(rz); rz = setTimeout(() => { if (!vivo || !pdf) return; const m = medir(); if (Math.abs(m.pw - pwAtual) > 8 || m.duas !== duasAtual) build(); }, 250); };
+  const matar = () => { if (!book) return; try { window.removeEventListener('resize', book.ui?.onResize); book.destroy(); } catch {} book = null; };
+  jogoParar = () => { vivo = false; lendo = false; matar(); window.speechSynthesis?.cancel?.(); document.removeEventListener('keydown', tecla); document.removeEventListener('fullscreenchange', fsMuda); removeEventListener('resize', aoRedim); imgs.forEach(x => x && URL.revokeObjectURL(x.url)); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
+  const falhou = () => {
+    const S = $('#lvS'); if (!S) return; const u = String(e.link || ''); const gd = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+    $('.lbar').style.display = 'none'; $('.ldica').style.display = 'none';
+    S.innerHTML = /^https?:/.test(u) ? `<div style="width:100%"><iframe src="${esc(gd ? `https://drive.google.com/file/d/${gd[1]}/preview` : u)}" style="width:100%;height:80vh;border:0;border-radius:10px;background:#fff" title="${esc(e.titulo || 'PDF')}"></iframe></div>` : '<div class="empty">Não foi possível abrir este livro agora. Tente de novo em instantes.</div>';
+  };
+  try {
+    const [bytes, lib] = await Promise.all([pdfDados(e.link), libPdf(), carregaJs(LIB_FLIP)]);
+    if (!vivo) return;
+    pdf = await lib.getDocument({ data: bytes.slice(), cMapUrl: '/lib/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/lib/pdfjs/standard_fonts/' }).promise;
+  } catch (er) { console.error(er); if (vivo) falhou(); return; }
+  if (!vivo) return;
+  const N = pdf.numPages, S = $('#lvS');
+  const v1 = (await pdf.getPage(1)).getViewport({ scale: 1 }), ratio = v1.height / v1.width;
+  atual = Math.min(Math.max(0, atual), N - 1);
+  const medir = () => {
+    const cheia = !!document.fullscreenElement, nav = innerWidth > 700 ? 110 : 0;
+    const baixo = innerWidth <= 900 && !cheia ? 96 : 16, topo = cheia ? 0 : 64;
+    const W = (S.clientWidth || innerWidth) - nav, H = Math.max(260, innerHeight - topo - ($('.lbar')?.offsetHeight || 60) - baixo - 70);
+    const duas = N > 1 && W >= 700 && W / 2 >= Math.min(W, H / ratio) * 0.55;
+    const pw = Math.floor(Math.min(duas ? W / 2 : W, H / ratio));
+    return { pw, ph: Math.floor(pw * ratio), duas };
+  };
+  const alvoW = () => Math.round(pwAtual * Math.min(devicePixelRatio || 1, 2));
+  let fila = Promise.resolve(); const pedindo = new Set();
+  const pinta = i => { const el = pagesEl[i]; if (el && imgs[i]) { el.querySelector('img').src = imgs[i].url; el.classList.add('ok'); } };
+  const render = i => {
+    if (i < 0 || i >= N || pedindo.has(i) || (imgs[i] && imgs[i].w >= alvoW() * 0.9)) return;
+    pedindo.add(i);
+    fila = fila.then(async () => {
+      if (!vivo) return;
+      try {
+        const pg = await pdf.getPage(i + 1), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(alvoW() / v.width, 4) });
+        const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: cx, viewport: vp }).promise;
+        const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9)); cv.width = cv.height = 0;
+        if (!vivo) return; if (imgs[i]) URL.revokeObjectURL(imgs[i].url);
+        imgs[i] = { w: Math.ceil(vp.width), url: URL.createObjectURL(blob) }; pinta(i);
+      } catch (er) { console.warn('página', i + 1, er); }
+      pedindo.delete(i);
+    });
+  };
+  const mostra = () => {
+    const duas = book?.getOrientation?.() === 'landscape';
+    const outra = duas && atual > 0 && atual + 1 < N && !(N > 2 && atual === 0) ? atual + 1 : -1;
+    $('#lvN').textContent = outra > 0 ? `Páginas ${atual + 1} e ${outra + 1} de ${N}` : `Página ${atual + 1} de ${N}`;
+    const r = $('#lvR'); r.max = N; r.value = atual + 1;
+    const fim = atual >= N - (duas ? 2 : 1);
+    $('#lvP').disabled = atual <= 0; $('#lvX').disabled = fim;
+    if ($('#lvL')) { $('#lvL').disabled = atual <= 0; $('#lvRr').disabled = fim; }
+    try { localStorage.setItem(chave, atual); } catch {}
+    [0, 1, 2, -1, 3, -2, 4, 5].forEach(d => render(atual + d));
+  };
+  const build = () => {
+    matar();
+    const { pw, ph, duas } = medir(); pwAtual = pw; duasAtual = duas;
+    S.innerHTML = `${innerWidth > 700 ? '<button class="lnav l" id="lvL" aria-label="Página anterior">‹</button><button class="lnav r" id="lvRr" aria-label="Próxima página">›</button>' : ''}<div class="lwrap" style="width:${duas ? pw * 2 : pw}px;height:${ph}px"><div id="lvB">${Array.from({ length: N }, (_, i) => `<div class="pg"><img alt="Página ${i + 1}"><div class="pgw">Página ${i + 1}</div></div>`).join('')}</div></div>`;
+    pagesEl = [...S.querySelectorAll('.pg')]; pagesEl.forEach((_, i) => pinta(i));
+    book = new window.St.PageFlip($('#lvB'), { width: pw, height: ph, size: 'fixed', autoSize: false, usePortrait: true, showCover: N > 2, drawShadow: true, maxShadowOpacity: 0.6, flippingTime: 750, startPage: atual, mobileScrollSupport: true, showPageCorners: true, swipeDistance: 25 });
+    book.loadFromHTML(pagesEl);
+    book.on('flip', ev => { atual = ev.data; mostra(); if (lendo) lerPagina(); });
+    if ($('#lvL')) { $('#lvL').onclick = () => book.flipPrev(); $('#lvRr').onclick = () => book.flipNext(); }
+    atual = book.getCurrentPageIndex(); mostra();
+  };
+  build();
+  { const bar = $('.lbar'), y = bar.getBoundingClientRect().top + scrollY - 70; if (y > scrollY) scrollTo({ top: y, behavior: 'smooth' }); }
+  document.addEventListener('keydown', tecla); document.addEventListener('fullscreenchange', fsMuda); addEventListener('resize', aoRedim);
+  $('#lvP').onclick = () => book?.flipPrev();
+  $('#lvX').onclick = () => book?.flipNext();
+  $('#lvR').onchange = ev => { const i = Math.min(N, Math.max(1, +ev.target.value)) - 1; book?.turnToPage(i); atual = book?.getCurrentPageIndex() ?? i; mostra(); };
+  $('#lvF').onclick = () => { const el = $('#lv'); if (document.fullscreenElement) document.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
+  const tts = 'speechSynthesis' in window, bt = $('#lvT');
+  if (!tts) bt.hidden = true;
+  const textoDe = async i => { if (i < 0 || i >= N) return ''; const t = await (await pdf.getPage(i + 1)).getTextContent(); return t.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim(); };
+  const pararLer = () => { lendo = false; speechSynthesis.cancel(); bt.innerHTML = '▶ <span>Ouvir página</span>'; };
+  async function lerPagina() {
+    speechSynthesis.cancel(); const duas = book?.getOrientation?.() === 'landscape';
+    const eu = atual; let txt = await textoDe(eu); if (duas && !(N > 2 && eu === 0)) txt += '\n' + await textoDe(eu + 1);
+    if (!lendo || eu !== atual) return;
+    txt = txt.trim();
+    if (!txt) { if (atual < N - 1) return book.flipNext(); toast('Esta página não tem texto para ler em voz alta (é uma imagem).'); return pararLer(); }
+    const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR';
+    const v = speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('pt')); if (v) u.voice = v;
+    u.onend = () => { if (!lendo || eu !== atual) return; if (atual >= N - (duas ? 2 : 1)) return pararLer(); book.flipNext(); };
+    speechSynthesis.speak(u);
+  }
+  bt.onclick = () => { if (lendo) return pararLer(); lendo = true; bt.innerHTML = '■ <span>Parar</span>'; lerPagina(); };
+}
 /* leitura com voz */
 function viewRead(key) {
   const [id, k] = key.split('~'); const c = DB.conteudos.find(x => x.id === id); const e = c?.episodios?.[+k || 0];
   if (!e) { app.innerHTML = '<section class="band"><div class="empty">Texto não encontrado.</div></section>'; return; }
+  if (e.tipo === 'pdf') return viewLivro(c, e, +k || 0);
   const txt = e.texto || e.descricao || '';
   app.innerHTML = `<section class="band"><div class="reader" id="rd"><a href="#c-${esc(c.id)}" style="color:var(--mute);text-decoration:none">‹ ${esc(c.titulo)}</a><h1 style="font-size:clamp(32px,5vw,50px);margin-top:10px">${esc(e.titulo)}</h1><div class="meta" style="margin-top:10px">${ci(c.classificacao)}<span>${esc(c.genero || '')}</span></div>
   <div class="rbar" role="toolbar" aria-label="Acessibilidade"><button class="btn sm red" id="tts">▶ Ouvir texto</button><button class="btn sm" id="ttsStop">■ Parar</button><label style="display:flex;align-items:center;gap:6px;font-size:14px">Velocidade<select id="rate" style="width:auto;padding:6px"><option value=".8">0,8x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option></select></label><button class="btn sm" id="fsm" aria-label="Diminuir letra">A−</button><button class="btn sm" id="fsp" aria-label="Aumentar letra">A+</button><button class="btn sm" id="hc">Alto contraste</button></div>
@@ -2075,8 +2224,9 @@ function editor(orig, isNew) {
   const ab = $('#ab');
   const defTipo = () => c.tipo === 'leitura' ? 'texto' : c.tipo === 'podcast' || c.tipo === 'musica' ? 'audio' : 'video';
   const epForm = (e, k) => `<div class="epf" data-k="${k}"><div class="h"><b>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo' : TIPOS[c.tipo].ep.replace(/s$/, ''))} ${k + 1}</b><button type="button" class="btn sm" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Descer">↓</button><button type="button" class="btn sm" data-rm aria-label="Remover">Remover</button></div>
-    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option></select></label></div>
-    <label class="${e.tipo === 'texto' ? 'hide' : ''}" data-box="link">Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube ou na Twitch (canal ao vivo, vídeo salvo ou clipe). O vídeo toca dentro da plataforma.'}</small><input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
+    <div class="f2"><label>Título<input type="text" data-f="titulo" value="${esc(e.titulo)}" placeholder="Ex.: Programa do dia 21/11"></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" min="1" max="99" data-f="temporada" value="${tNum(e)}"></label>` : ''}<label>Tipo de arquivo<select data-f="tipo"><option value="video" ${e.tipo === 'video' ? 'selected' : ''}>Vídeo (YouTube)</option><option value="audio" ${e.tipo === 'audio' ? 'selected' : ''}>Áudio</option><option value="texto" ${e.tipo === 'texto' ? 'selected' : ''}>Texto para leitura</option><option value="pdf" ${e.tipo === 'pdf' ? 'selected' : ''}>PDF (livro de folhear)</option></select></label></div>
+    ${e.tipo === 'pdf' ? `<div><label>Arquivo PDF <small>envie do computador ou do celular (até ${PDF_MAX_MB} MB). No site ele abre como um livro: a pessoa arrasta para o lado e a página vira.</small><input type="file" accept="application/pdf,.pdf" data-pdfup></label><p data-pdfm style="color:var(--mute);margin:6px 0 0">${e.link ? (String(e.link).startsWith('qpdf:') ? 'PDF já enviado' + (e.pdfNome ? ': ' + esc(e.pdfNome) : '') + (e.pdfMB ? ' (' + esc(e.pdfMB) + ' MB)' : '') + '. Para trocar, escolha outro arquivo.' : 'Usando o PDF do link abaixo.') : 'Nenhum PDF ainda.'}</p><input type="hidden" data-f="pdfNome" value="${esc(e.pdfNome || '')}"><input type="hidden" data-f="pdfMB" value="${esc(e.pdfMB || '')}"></div>` : ''}
+    <label class="${e.tipo === 'texto' || String(e.link || '').startsWith('qpdf:') ? 'hide' : ''}" data-box="link">${e.tipo === 'pdf' ? 'Ou cole o link de um PDF <small>opcional: link direto de um .pdf (por exemplo do archive.org). Se enviou o arquivo acima, deixe como está.</small>' : `Link <small>${e.tipo === 'audio' ? 'Link direto do áudio (.mp3, por exemplo do Internet Archive): toca no player do QuiPlus. Também aceita o código de incorporar do Sua Música (começa com &lt;iframe).' : 'Cole o link do vídeo no YouTube ou na Twitch (canal ao vivo, vídeo salvo ou clipe). O vídeo toca dentro da plataforma.'}</small>`}<input type="text" data-f="link" value="${esc(e.link)}" placeholder="https://"></label>
     <label class="${e.tipo === 'texto' ? '' : 'hide'}" data-box="texto">Texto completo<textarea data-f="texto" style="min-height:160px">${esc(e.texto)}</textarea></label>
     ${c.tipo === 'musica' ? `<label>Letra <small>opcional; aparece no player em tela cheia</small><textarea data-f="letra" style="min-height:120px">${esc(e.letra || '')}</textarea></label>` : `<label>Sobre o episódio<textarea data-f="descricao" placeholder="Resumo deste episódio">${esc(e.descricao)}</textarea></label>`}</div>`;
   const draw = () => {
@@ -2129,7 +2279,22 @@ function editor(orig, isNew) {
         draw(); toast(novos.length ? `${novos.length} faixas adicionadas. Confira e salve.` : 'Essas faixas já estão aqui.');
       } catch (e) { console.error(e); $('#iaM').textContent = e.message === 'notfound' ? 'Não achei esse item no archive.org. Confira o link (e espere alguns minutos se acabou de subir).' : 'Não foi possível ler: ' + e.message; b.disabled = false; b.textContent = 'Trazer faixas'; }
     };
-    $('#eps').onchange = e => { if (e.target.dataset.f === 'tipo') { sync(); draw(); } };
+    $('#eps').onchange = async e => {
+      if (e.target.dataset.f === 'tipo') { sync(); draw(); return; }
+      if (e.target.matches('[data-pdfup]')) {
+        const f = e.target.files[0], box = e.target.closest('.epf'); if (!f) return;
+        const msg = box.querySelector('[data-pdfm]'), sv = $('#sv');
+        if (f.size > PDF_MAX_MB * 1048576) { msg.textContent = `Esse PDF tem ${(f.size / 1048576).toFixed(1)} MB. O limite é ${PDF_MAX_MB} MB: diminua o arquivo (por exemplo em ilovepdf.com, "Comprimir PDF") e envie de novo.`; e.target.value = ''; return; }
+        sv.disabled = true; e.target.disabled = true;
+        try {
+          const link = await pdfEnviar(f, v => { msg.textContent = `Enviando… ${Math.round(v * 100)}%. Não feche esta página.`; });
+          box.querySelector('[data-f="link"]').value = link; box.querySelector('[data-box="link"]').classList.add('hide'); box.querySelector('[data-f="pdfNome"]').value = f.name; box.querySelector('[data-f="pdfMB"]').value = (f.size / 1048576).toFixed(1);
+          const t = box.querySelector('[data-f="titulo"]'); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+          msg.textContent = `PDF enviado: ${f.name}. Agora é só salvar.`;
+        } catch (er) { console.error(er); msg.textContent = 'Não foi possível enviar o PDF: ' + (er.code === 'permission-denied' ? 'sem permissão para gravar (entre de novo no painel).' : er.message); }
+        sv.disabled = false; e.target.disabled = false;
+      }
+    };
     $('#fCf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.capa = await readImage(f, c.tipo === 'musica' ? 600 : 500, c.tipo === 'musica' ? 600 : 750); $('#fCu').value = ''; draw(); };
     $('#fBf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.banner = await readImage(f, 1280, 720); draw(); };
     if ($('#fMf')) $('#fMf').onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); c.bannerM = await readImage(f, 720, 1280); draw(); };
