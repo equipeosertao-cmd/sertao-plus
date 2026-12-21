@@ -76,11 +76,18 @@ async function rodada() {
   return true;
 }
 function publicar() {
-  const sh = c => execSync(c, { cwd: ROOT, stdio: 'inherit' });
-  sh('git add lives.json');
-  try { execSync('git diff --cached --quiet', { cwd: ROOT }); return; } catch {}
-  sh('git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Atualiza lives do YouTube"');
-  for (let i = 0; i < 4; i++) { try { sh('git pull --rebase -q origin main && git push -q'); return; } catch { execSync('sleep 5'); } }
+  /* sempre parte do main mais novo e põe por cima só o lives.json (assim nunca fica preso num conflito) */
+  const sh = c => execSync(c, { cwd: ROOT, stdio: 'inherit' }), txt = fs.readFileSync(OUT, 'utf8');
+  for (let i = 0; i < 4; i++) {
+    try {
+      try { execSync('git rebase --abort', { cwd: ROOT, stdio: 'ignore' }); } catch {}
+      sh('git fetch -q origin main && git reset -q --hard origin/main');
+      fs.writeFileSync(OUT, txt); sh('git add lives.json');
+      try { execSync('git diff --cached --quiet', { cwd: ROOT }); return; } catch {}
+      sh('git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Atualiza lives do YouTube"');
+      sh('git push -q origin HEAD:main'); return;
+    } catch { execSync('sleep 5'); }
+  }
   console.warn('não consegui publicar agora; tento na próxima rodada');
 }
 (async () => {
