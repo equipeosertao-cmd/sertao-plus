@@ -883,6 +883,7 @@ async function loadAll() {
   } catch (e) { console.warn('Firebase não abriu, usando o plano B (REST):', e); (window.__qpErr || []).push('SDK: ' + (e && (e.message || e.code) || e)); }
   if (!sdkOk) { window.__qpStage = 'lendo dados (plano B)'; window.__qpRest = 1; const r = restFirestore(CFG.firebase); await lerTudo(r.fs, r.au, null, () => Promise.resolve()); }
   arqVirtuais();
+  ytLivesLoad(); setInterval(ytLivesLoad, 4 * 60e3);
 }
 /* conteúdo agendado só aparece no site depois da data de lançamento; no painel aparece tudo */
 const liberado = c => !c.lancamento || c.lancamento <= Date.now();
@@ -1581,7 +1582,8 @@ function canais(tipo) {
     const base = Array.isArray(old) && old.length ? old : [{ id: tipo + '-principal', nome: tipo === 'tv' ? (c.tvNome || 'TV O Sertão é Notícia') : (c.radioNome || 'Rádio O Sertão é Notícia'), url: tipo === 'tv' ? (c.tvUrl || '') : (c.radioUrl || ''), logo: '', principal: true }];
     base.forEach((x, i) => DB.canais.push({ ...x, tipo, ordem: i, _novo: true }));
   }
-  return DB.canais.filter(x => x.tipo === tipo && (!(x.ate > 0) || x.ate > Date.now() || rota() === 'admin')).sort((a, b) => chNum(a) - chNum(b) || (b.principal ? 1 : 0) - (a.principal ? 1 : 0) || (a.ordem ?? 0) - (b.ordem ?? 0));
+  const lv = tipo === 'especial' && rota() !== 'admin' ? (DB.ytLives || []) : [];
+  return [...lv, ...DB.canais.filter(x => x.tipo === tipo && (!(x.ate > 0) || x.ate > Date.now() || rota() === 'admin')).sort((a, b) => chNum(a) - chNum(b) || (b.principal ? 1 : 0) - (a.principal ? 1 : 0) || (a.ordem ?? 0) - (b.ordem ?? 0))];
 }
 const cleanCh = x => { const { _novo, ...r } = x; return r; };
 async function flushCanais(tipo, skip) { for (const y of DB.canais.filter(z => z.tipo === tipo && z._novo && z.id !== skip)) await put('canais', cleanCh(y)); }
@@ -2212,7 +2214,9 @@ async function ytVideosC(id, fresco) {
   const v = await ytVideos(id); try { localStorage.setItem(YTC + id, JSON.stringify({ t: Date.now(), v: v.map(x => ({ ...x, descricao: (x.descricao || '').slice(0, 200) })) })); } catch {}
   return v;
 }
-function ytMerge(c, listas) {
+/* fora: vídeos que já estão em OUTRO conteúdo da plataforma (não entram de novo aqui) */
+const ytFora = c => new Set(DB.all.filter(x => x.id !== c.id).flatMap(x => (x.episodios || []).map(e => ytId(e.link)).filter(Boolean)));
+function ytMerge(c, listas, fora) {
   const r = { add: 0, rem: 0, tag: 0 }; let eps = c.episodios || [];
   for (const [pl, vids] of Object.entries(listas)) {
     if (!Array.isArray(vids) || !vids.length) continue; /* playlist vazia ou com erro: não mexe em nada */
@@ -2222,7 +2226,7 @@ function ytMerge(c, listas) {
     const have = new Set(eps.map(e => ytId(e.link)).filter(Boolean));
     const meus = eps.filter(e => e.pl === pl), rev = meus.length > 1 && pos.get(ytId(meus[0].link)) > pos.get(ytId(meus[meus.length - 1].link));
     vids.forEach((v, i) => {
-      if (have.has(v.id)) return; have.add(v.id);
+      if (have.has(v.id) || fora?.has(v.id)) return; have.add(v.id);
       const idx = vid => eps.findIndex(e => ytId(e.link) === vid);
       let ant = -1, prox = -1; for (let j = i - 1; j >= 0 && ant < 0; j--) ant = idx(vids[j].id); for (let j = i + 1; j < vids.length && ant < 0 && prox < 0; j++) prox = idx(vids[j].id);
       const viz = eps[ant >= 0 ? ant : prox] || [...eps].reverse().find(e => e.pl === pl) || eps[eps.length - 1] || {};
@@ -2232,14 +2236,33 @@ function ytMerge(c, listas) {
   }
   c.episodios = eps; return r;
 }
+/* canal do YouTube: aceita @nome, link do canal ou o id UC... */
+async function ytCanalId(u) {
+  const s = String(u || '').trim(); let m = s.match(/(UC[\w-]{22})/); if (m) return m[1];
+  m = s.match(/@([\w.\-]+)/) || s.match(/youtube\.com\/(?:c\/|user\/)?([\w.\-]+)\/?$/); if (!m) throw new Error('notfound');
+  const key = CFG.youtubeKey; if (!key) throw new Error('falta a chave da API do YouTube');
+  const j = await fetch(`https://www.googleapis.com/youtube/v3/channels?${new URLSearchParams({ key, part: 'id', forHandle: '@' + m[1] })}`).then(r => r.json());
+  const id = j.items?.[0]?.id; if (!id) throw new Error('notfound'); return id;
+}
+/* lives dos canais do YouTube cadastrados nos Channels: o robô (tools/lives, a cada 10 min) grava /lives.json; aqui viram especiais ao vivo */
+async function ytLivesLoad() {
+  if (DEMO) return;
+  try {
+    const j = await fetch('/lives.json?t=' + Math.floor(Date.now() / 60e3)).then(r => r.ok ? r.json() : null); if (!j || !Array.isArray(j.lives)) return;
+    const ok = new Set((DB.marcas || []).filter(m => m.ytCanal && m.ytLives !== false && m.ativo !== false).map(m => m.ytCanal));
+    const antes = (DB.ytLives || []).map(x => x.id).join();
+    DB.ytLives = j.lives.filter(l => ok.has(l.canal)).map((l, i) => { const mk = (DB.marcas || []).find(m => m.ytCanal === l.canal); return { id: 'yt-' + l.id, tipo: 'especial', nome: l.titulo, url: 'https://www.youtube.com/watch?v=' + l.id, capa: l.thumb, banner: l.thumb, logo: mk?.logo || '', descricao: (mk ? 'Ao vivo agora no canal ' + mk.nome + '. ' : '') + (l.descricao || ''), genero: 'Ao vivo', marca: mk?.id || '', _yt: 1, ordem: -100 + i }; });
+    if (DB.ytLives.map(x => x.id).join() !== antes && /^(ao-vivo|inicio|canal-yt-)/.test(rota())) route();
+  } catch {}
+}
 /* site: aplica na hora o que já foi lido; busca de novo a cada 30 min por pessoa (não grava no banco) */
 function ytAoVivo(c, redesenhar) {
   if (!CFG.youtubeKey || !ytAutoOn(c)) return;
   const L = ytListas(c), ja = Object.fromEntries(L.map(l => [l, ytPeek(l)]).filter(x => x[1]));
-  if (Object.keys(ja).length) ytMerge(c, ja);
+  const fora = ytFora(c); if (Object.keys(ja).length) ytMerge(c, ja, fora);
   const falta = L.filter(l => !ja[l]); if (!falta.length) return;
   Promise.all(falta.map(l => ytVideosC(l).then(v => [l, v]).catch(() => null))).then(rs => {
-    const r = ytMerge(c, Object.fromEntries(rs.filter(Boolean))); if (r.add || r.rem) { pubRefresh(); redesenhar(); }
+    const r = ytMerge(c, Object.fromEntries(rs.filter(Boolean)), fora); if (r.add || r.rem) { pubRefresh(); redesenhar(); }
   });
 }
 /* painel: ao abrir (no máximo a cada 30 min) ou no botão, atualiza e grava no banco */
@@ -2253,7 +2276,7 @@ async function ytSyncTudo(forcar) {
     for (const c of alvo) {
       const listas = {};
       for (const l of ytListas(c)) { try { listas[l] = cache[l] ||= await ytVideosC(l, true); } catch (e) { tot.erros.push(c.titulo); } }
-      const novo = structuredClone(c), r = ytMerge(novo, listas);
+      const novo = structuredClone(c), r = ytMerge(novo, listas, ytFora(c));
       if (r.add || r.rem || r.tag) { try { novo.ytSync = Date.now(); await put('conteudos', novo); if (r.add || r.rem) tot.n++; tot.add += r.add; tot.rem += r.rem; } catch (e) { console.error(e); } }
     }
   } finally { ytSyncRodando = false; }
@@ -3034,7 +3057,7 @@ function admMarcas() {
     const liveOpts = ['tv', 'estacao', 'especial'].flatMap(t => canais(t).filter(x => x.nome).map(x => `<option value="${esc(x.id)}">${esc(CHL[t].Um + ': ' + x.nome)}</option>`)).join('');
     const radOpts = canais('radio').filter(x => x.nome).map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
     const box = (id, key, cls, txt, lbl, small) => `<div class="coverbox"><div class="prev ${cls}" id="${id}p" style="${cls === 'logo' ? 'width:150px;aspect-ratio:2/1;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#000;' : ''}${m[key] ? `background-image:url('${esc(imgU(m[key]))}')` : ''}">${m[key] ? '' : txt}</div><label style="flex:1;min-width:160px">${lbl} <small>${small}</small><input type="file" accept="image/*" id="${id}"></label>${m[key] ? `<button type="button" class="btn sm" data-rmi="${key}">Remover</button>` : ''}</div>`;
-    const sync = () => Object.assign(m, { nome: $('#mN').value.trim(), chave: $('#mK').value.trim(), cor: $('#mC').value, descricao: $('#mD').value, canalId: $('#mLs').value, canalUrl: $('#mLu').value.trim(), radioId: $('#mRs').value, radioUrl: $('#mRu').value.trim(), ativo: $('#mOn').checked });
+    const sync = () => Object.assign(m, { nome: $('#mN').value.trim(), chave: $('#mK').value.trim(), cor: $('#mC').value, descricao: $('#mD').value, canalId: $('#mLs').value, canalUrl: $('#mLu').value.trim(), radioId: $('#mRs').value, radioUrl: $('#mRu').value.trim(), ativo: $('#mOn').checked, ytHandle: $('#mYt').value.trim(), ...($('#mYl') ? { ytLives: $('#mYl').checked } : {}) });
     const picked = () => { const by = new Map(DB.conteudos.map(c => [c.id, c])); return m.ids.map(id => by.get(id)).filter(Boolean); };
     const drawPick = () => {
       const auto = m.chave ? marcaItems({ chave: m.chave, ids: [] }) : [];
@@ -3054,6 +3077,7 @@ function admMarcas() {
     <div class="f2"><label>Sinal ao vivo <small>escolha um canal já cadastrado em Ao vivo</small><select id="mLs"><option value="">Nenhum</option>${liveOpts}</select></label><label>…ou cole o link do sinal <small>.m3u8, live ou playlist do YouTube</small><input type="text" id="mLu" value="${esc(m.canalUrl || '')}" placeholder="https://"></label></div>
     <div class="f2"><label>Rádio <small>escolha uma rádio já cadastrada</small><select id="mRs"><option value="">Nenhuma</option>${radOpts}</select></label><label>…ou cole o link do stream da rádio<input type="text" id="mRu" value="${esc(m.radioUrl || '')}" placeholder="https://"></label></div>
     <h3 style="margin:10px 0 0">Conteúdos do channel</h3>
+    <label>Canal do YouTube <small>ex.: https://www.youtube.com/@SwenFilmes. Quando o canal fizer uma live, ela entra sozinha em Ao vivo › Especiais e sai quando a live termina.</small><input type="text" id="mYt" value="${esc(m.ytHandle || m.ytCanal || '')}" placeholder="https://www.youtube.com/@nome"></label>${m.ytCanal ? `<label class="chk" style="font-weight:400;margin-top:-6px"><input type="checkbox" id="mYl" ${m.ytLives !== false ? 'checked' : ''}> Mostrar as lives desse canal em Ao vivo › Especiais</label>` : ''}
     <label>Puxar automaticamente pelo selo <small>todo conteúdo com este selo entra sozinho, ex.: DiaTV. Para mais de um selo, separe por vírgula</small><input type="text" id="mK" value="${esc(m.chave || '')}"></label>
     <label>Adicionar conteúdos à mão <small>busque pelo nome</small><input type="text" id="mQ" placeholder="Digite o nome do conteúdo"></label><div id="mPk" style="display:grid;gap:10px"></div>
     <label class="chk"><input type="checkbox" id="mOn" ${m.ativo === false ? '' : 'checked'}> Mostrar no site</label>
@@ -3067,7 +3091,9 @@ function admMarcas() {
     $('#mK').oninput = e => { m.chave = e.target.value.trim(); drawPick(); };
     $('#mPk').onclick = e => { const a = e.target.closest('[data-addc]'), r = e.target.closest('[data-rmc]'); if (a) { m.ids.push(a.dataset.addc); q = ''; $('#mQ').value = ''; } if (r) m.ids = m.ids.filter(x => x !== r.dataset.rmc); if (a || r) drawPick(); };
     $('#mX').onclick = list;
-    $('#mf').onsubmit = async ev => { ev.preventDefault(); sync(); if (!m.nome) return toast('Preencha o nome'); try { await put('marcas', m); toast('Channel salvo'); list(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
+    $('#mf').onsubmit = async ev => { ev.preventDefault(); sync(); if (!m.nome) return toast('Preencha o nome');
+      if (!m.ytHandle) { delete m.ytCanal; } else { try { m.ytCanal = await ytCanalId(m.ytHandle); } catch (e) { return toast(e.message === 'notfound' ? 'Não achei esse canal do YouTube. Confira o link.' : 'Não consegui conferir o canal do YouTube: ' + e.message); } }
+      try { await put('marcas', m); toast('Channel salvo'); list(); } catch (e) { console.error(e); toast('Erro ao salvar (imagens muito grandes?)'); } };
     scrollTo(0, 0);
   };
   list();
