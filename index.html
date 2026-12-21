@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="/">
+<script>/* app de Smart TV (Samsung/Tizen): liga a navegação pelo controle remoto (tv-app.js) */(function(){try{var a=/[?&]app=(samsung|tizen)/.test(location.search)||!!window.tizen;if(a)sessionStorage.qpApp='1';if(a||sessionStorage.qpApp==='1')document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.src='/tv-app.js?v=1';document.body.appendChild(s)})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuiPlus</title>
 <meta name="description" content="Programas, séries, filmes, música, TV e rádio ao vivo do Sertão Central, de graça.">

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>QuiPlus</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0714;color:#fff;font-family:Poppins,'SamsungOne',sans-serif;overflow:hidden}
+  #tela{position:absolute;left:0;top:0;width:100%;height:100%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center}
+  img{width:220px;height:220px}
+  h1{font-size:44px;margin:28px 0 8px}
+  p{font-size:26px;color:#c9bff0;margin:0;max-width:1200px}
+  .ponto{display:inline-block;width:14px;height:14px;margin:30px 8px 0;border-radius:50%;background:#7c4dff;-webkit-animation:pisca 1.2s infinite;animation:pisca 1.2s infinite}
+  .ponto:nth-child(2){-webkit-animation-delay:.2s;animation-delay:.2s}.ponto:nth-child(3){-webkit-animation-delay:.4s;animation-delay:.4s}
+  @-webkit-keyframes pisca{50%{opacity:.2}}@keyframes pisca{50%{opacity:.2}}
+  #erro{display:none}
+  #erro b{display:inline-block;margin-top:34px;padding:16px 40px;border-radius:40px;background:#fff;color:#0b0714;font-size:26px}
+</style>
+</head>
+<body>
+<div id="tela">
+  <img src="icon.png" alt="">
+  <div id="carregando"><h1>QuiPlus</h1><p>Abrindo…</p><div><span class="ponto"></span><span class="ponto"></span><span class="ponto"></span></div></div>
+  <div id="erro"><h1>Sem internet</h1><p>Confira a conexão da TV com a internet e tente de novo.</p><b>OK: tentar de novo</b></div>
+</div>
+<script>
+/* Tela de entrada do app: confere a internet e abre o QuiPlus. Voltar sai do app. */
+(function () {
+  var SITE = 'https://quiplus.com.br/?app=samsung';
+  function sair() { try { tizen.application.getCurrentApplication().exit(); } catch (e) { try { window.close(); } catch (e2) {} } }
+  function mostra(erro) {
+    document.getElementById('carregando').style.display = erro ? 'none' : 'block';
+    document.getElementById('erro').style.display = erro ? 'block' : 'none';
+  }
+  function abrir() {
+    mostra(false);
+    if (navigator.onLine === false) { mostra(true); return; }
+    /* testa a conexão com uma imagem pequena do site antes de sair desta tela */
+    var img = new Image(), feito = false;
+    var t = setTimeout(function () { if (!feito) { feito = true; mostra(true); } }, 15000);
+    img.onload = function () { if (feito) return; feito = true; clearTimeout(t); location.replace(SITE); };
+    img.onerror = function () { if (feito) return; feito = true; clearTimeout(t); mostra(true); };
+    img.src = 'https://quiplus.com.br/favicon-32.png?t=' + Date.now();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 10009) { e.preventDefault(); sair(); }
+    else if (e.keyCode === 13 && document.getElementById('erro').style.display === 'block') abrir();
+  });
+  window.addEventListener('online', abrir);
+  abrir();
+})();
+</script>
+</body>
+</html>
