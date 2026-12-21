@@ -1,31 +1,35 @@
 name: Lives dos canais do YouTube (Ao vivo › Especiais)
+# O agendamento do GitHub atrasa horas, então o robô fica ligado por quase 6 horas (uma rodada a cada 5 min)
+# e, ao terminar, chama a si mesmo de novo. O agendamento fica só de reserva.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/30 * * * *'
   push:
     branches: [main]
-    paths: [tools/lives/**]
+    paths: [tools/lives/**, .github/workflows/lives.yml]
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: lives
   cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Ver quais canais estão ao vivo
+      - name: Ver quais canais estão ao vivo (fica rodando)
         run: node tools/lives/check.js
-      - name: Publicar se mudou
-        run: |
-          git add lives.json
-          if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Atualiza lives do YouTube"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done; exit 1
+        env:
+          LOOP_MIN: '345'
+          INTERVALO_MIN: '5'
+      - name: Ligar de novo
+        if: success() || failure()
+        run: gh workflow run lives.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

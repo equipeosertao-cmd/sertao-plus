@@ -3,8 +3,12 @@
    que estão no ar agora. O site lê esse arquivo e mostra cada live em Ao vivo › Especiais.
    Quando uma live de canal dos Channels termina, ela vai para "encerradas" (o site guarda no catálogo de
    Especiais); live só de observação simplesmente sai.
-   Gasto da cota do YouTube: 1 unidade por canal + 1 a cada 50 vídeos, por rodada. */
-const fs = require('fs'), path = require('path');
+   Usa a lista automática de lives de cada canal (playlist UULV…), que traz também lives 24 horas.
+   No GitHub o robô fica rodando em volta (LOOP_MIN minutos, uma rodada a cada INTERVALO_MIN) e grava/publica
+   o lives.json a cada mudança, porque o agendamento do GitHub atrasa horas. Vídeos que já acabaram ficam
+   guardados na memória para não gastar cota de novo.
+   Gasto da cota do YouTube: 1 unidade por canal + 1 a cada 50 vídeos novos ou ao vivo, por rodada. */
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'lives.json');
 const PROJ = 'sertaoplus', FB_KEY = 'AIzaSyBz06Yg_QkZIdRSiJomJ9nAX2KYSM4Bk3A';
 /* a chave do YouTube é a mesma do site (só aceita pedidos que dizem vir de quiplus.com.br) */
@@ -30,40 +34,60 @@ async function yt(p, q) {
   const r = await fetch(`https://www.googleapis.com/youtube/v3/${p}?${new URLSearchParams({ key: YT_KEY, ...q })}`, { headers: { Referer: 'https://quiplus.com.br/' } });
   const j = await r.json(); if (!r.ok) throw new Error(p + ': ' + (j.error?.message || r.status)); return j;
 }
-(async () => {
+const visto = new Map(); // id do vídeo -> dados de quando já não é live (acabou ou nunca foi)
+async function rodada() {
   const mks = (await marcas()).filter(m => m.ytCanal && m.ativo !== false), doChannels = new Set(mks.map(m => m.ytCanal));
   const canais = [...new Set([...mks.filter(m => m.ytLives !== false).map(m => m.ytCanal), ...(await observacao()).map(o => o && o.ytCanal).filter(Boolean)])];
-  const ids = [];
+  let antes = null; try { antes = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch {}
+  const ids = new Set(((antes && antes.lives) || []).map(l => l.id));
   for (const c of canais) {
-    try { const j = await yt('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: '10' }); for (const it of j.items || []) ids.push([c, it.contentDetails.videoId]); }
-    catch (e) { console.warn(c, e.message); }
+    for (const pl of ['UULV' + c.slice(2), 'UU' + c.slice(2)]) {
+      try { const j = await yt('playlistItems', { part: 'contentDetails', playlistId: pl, maxResults: pl.startsWith('UULV') ? '15' : '5' }); for (const it of j.items || []) ids.add(it.contentDetails.videoId); }
+      catch (e) { if (!/not found|cannot be found/i.test(e.message)) console.warn(c, pl, e.message); }
+    }
+  }
+  const checar = [...ids].filter(id => !visto.has(id)), info = new Map();
+  for (let i = 0; i < checar.length; i += 50) {
+    const j = await yt('videos', { part: 'snippet,liveStreamingDetails,status', id: checar.slice(i, i + 50).join(',') });
+    for (const v of j.items || []) info.set(v.id, v);
   }
   const lives = [];
-  for (let i = 0; i < ids.length; i += 50) {
-    const part = ids.slice(i, i + 50), j = await yt('videos', { part: 'snippet,liveStreamingDetails,status', id: part.map(x => x[1]).join(',') });
-    for (const v of j.items || []) {
-      const s = v.snippet || {}, d = v.liveStreamingDetails || {};
-      if (s.liveBroadcastContent !== 'live' || d.actualEndTime || v.status?.embeddable === false) continue;
-      const th = s.thumbnails || {};
-      lives.push({ id: v.id, canal: s.channelId, canalNome: s.channelTitle, titulo: s.title, descricao: (s.description || '').split(/\n\s*\n/)[0].slice(0, 300), thumb: (th.maxres || th.standard || th.high || th.medium || {}).url || '', inicio: d.actualStartTime || '' });
-    }
+  for (const [id, v] of info) {
+    const s = v.snippet || {}, d = v.liveStreamingDetails || {};
+    const noAr = s.liveBroadcastContent === 'live' && !d.actualEndTime && v.status?.embeddable !== false && v.status?.privacyStatus !== 'private';
+    if (!noAr) { if (s.liveBroadcastContent === 'none') visto.set(id, v); continue; }
+    if (!canais.includes(s.channelId)) continue;
+    const th = s.thumbnails || {};
+    lives.push({ id: v.id, canal: s.channelId, canalNome: s.channelTitle, titulo: s.title, descricao: (s.description || '').split(/\n\s*\n/)[0].slice(0, 300), thumb: (th.maxres || th.standard || th.high || th.medium || {}).url || '', inicio: d.actualStartTime || '' });
   }
   lives.sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
-  let antes = null; try { antes = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch {}
-  /* lives que estavam no ar e sumiram: se terminaram de verdade e o canal está nos Channels, vão para "encerradas" */
+  /* lives que estavam no ar e acabaram: se o canal está nos Channels, vão para "encerradas" (o site guarda no catálogo) */
   let encerradas = (antes && antes.encerradas) || [];
-  const sumiram = ((antes && antes.lives) || []).filter(l => !lives.some(x => x.id === l.id) && doChannels.has(l.canal));
-  for (let i = 0; i < sumiram.length; i += 50) {
-    const part = sumiram.slice(i, i + 50), j = await yt('videos', { part: 'snippet,liveStreamingDetails,status', id: part.map(x => x.id).join(',') });
-    for (const v of j.items || []) {
-      const d = v.liveStreamingDetails || {}, l = part.find(x => x.id === v.id);
-      if (!d.actualEndTime || v.status?.privacyStatus === 'private' || v.status?.embeddable === false) continue;
-      encerradas = [{ ...l, titulo: v.snippet?.title || l.titulo, fim: d.actualEndTime }, ...encerradas.filter(x => x.id !== v.id)];
-    }
+  for (const l of ((antes && antes.lives) || []).filter(l => !lives.some(x => x.id === l.id) && doChannels.has(l.canal))) {
+    const v = info.get(l.id) || visto.get(l.id), d = v?.liveStreamingDetails || {};
+    if (!v || !d.actualEndTime || v.status?.privacyStatus === 'private' || v.status?.embeddable === false) continue;
+    encerradas = [{ ...l, titulo: v.snippet?.title || l.titulo, fim: d.actualEndTime }, ...encerradas.filter(x => x.id !== l.id)];
   }
   encerradas = encerradas.slice(0, 60);
   const chave = l => l.map(x => x.id + '|' + x.titulo).join('\n');
-  if (antes && chave(antes.lives || []) === chave(lives) && chave(antes.encerradas || []) === chave(encerradas)) { console.log('sem mudança:', lives.length, 'no ar'); return; }
+  if (antes && chave(antes.lives || []) === chave(lives) && chave(antes.encerradas || []) === chave(encerradas)) { console.log(new Date().toISOString(), 'sem mudança:', lives.length, 'no ar'); return false; }
   fs.writeFileSync(OUT, JSON.stringify({ atualizado: new Date().toISOString(), lives, encerradas }, null, 1) + '\n');
-  console.log('lives no ar:', lives.map(l => l.canalNome + ': ' + l.titulo).join(' | ') || 'nenhuma');
-})().catch(e => { console.error(e); process.exit(1); });
+  console.log(new Date().toISOString(), 'lives no ar:', lives.map(l => l.canalNome + ': ' + l.titulo).join(' | ') || 'nenhuma');
+  return true;
+}
+function publicar() {
+  const sh = c => execSync(c, { cwd: ROOT, stdio: 'inherit' });
+  sh('git add lives.json');
+  try { execSync('git diff --cached --quiet', { cwd: ROOT }); return; } catch {}
+  sh('git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Atualiza lives do YouTube"');
+  for (let i = 0; i < 4; i++) { try { sh('git pull --rebase -q origin main && git push -q'); return; } catch { execSync('sleep 5'); } }
+  console.warn('não consegui publicar agora; tento na próxima rodada');
+}
+(async () => {
+  const loop = +process.env.LOOP_MIN || 0, passo = (+process.env.INTERVALO_MIN || 5) * 60e3, fim = Date.now() + loop * 60e3;
+  do {
+    try { if (await rodada() && loop) publicar(); } catch (e) { console.error(e); if (!loop) process.exit(1); }
+    if (!loop || Date.now() + passo > fim) break;
+    await new Promise(r => setTimeout(r, passo));
+  } while (true);
+})();
