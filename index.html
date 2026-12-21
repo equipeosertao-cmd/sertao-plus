@@ -2244,15 +2244,52 @@ async function ytCanalId(u) {
   const j = await fetch(`https://www.googleapis.com/youtube/v3/channels?${new URLSearchParams({ key, part: 'id', forHandle: '@' + m[1] })}`).then(r => r.json());
   const id = j.items?.[0]?.id; if (!id) throw new Error('notfound'); return id;
 }
+/* canais do YouTube "em observação" (config.observacao): a live entra em Especiais enquanto durar.
+   Live de canal que está nos Channels fica salva no catálogo de Especiais quando acaba; live só de observação sai da plataforma. */
+const obsLista = () => Array.isArray(DB.config.observacao) ? DB.config.observacao : [];
+async function ytCanalInfo(u) {
+  const id = await ytCanalId(u);
+  const j = await fetch(`https://www.googleapis.com/youtube/v3/channels?${new URLSearchParams({ key: CFG.youtubeKey, part: 'snippet', id })}`).then(r => r.json());
+  const sn = j.items?.[0]?.snippet || {}, th = sn.thumbnails || {};
+  return { ytCanal: id, nome: sn.title || '', logo: (th.high || th.medium || th.default || {}).url || '' };
+}
+function obsPainel(box, btn, voltar) {
+  if (!box) return;
+  const L = obsLista(), mk = id => (DB.marcas || []).find(m => m.ytCanal === id);
+  box.innerHTML = `<p style="color:var(--mute);margin:-4px 0 10px">Canais em observação: quando um deles entra ao vivo no YouTube, a live aparece sozinha aqui em Especiais (o robô confere a cada 10 minutos). Se o canal também estiver nos Channels, a live fica salva no catálogo de Especiais quando acabar; se não estiver, ela sai da plataforma.</p>${L.length ? `<div class="list" style="margin-bottom:22px">${L.map(o => `<div class="li">${o.logo ? `<img src="${esc(o.logo)}" alt="" style="border-radius:50%">` : '<div class="ph"></div>'}<div><b>${esc(o.nome || o.ytHandle)}</b><div class="meta"><span class="tag">Em observação</span><span>${mk(o.ytCanal) ? 'está nos Channels: a live fica salva quando acabar' : 'não está nos Channels: a live sai quando acabar'}</span></div></div><div class="act"><button class="btn sm" data-obsx="${esc(o.ytCanal)}">Tirar</button></div></div>`).join('')}</div>` : ''}`;
+  box.querySelectorAll('[data-obsx]').forEach(b => b.onclick = () => confirmBox('Tirar este canal da observação?', async () => { DB.config.observacao = obsLista().filter(o => o.ytCanal !== b.dataset.obsx); try { await saveConfig(); toast('Canal tirado da observação'); } catch { toast('Erro ao salvar'); } voltar(); }));
+  if (btn) btn.onclick = () => {
+    const ab = $('#ab');
+    ab.innerHTML = `<form class="form" id="of"><div class="rowh"><h2>Adicionar observação</h2><button type="button" class="btn sm" id="ox" style="margin-left:auto">Voltar</button></div><p style="color:var(--mute);margin-top:0">O canal não precisa estar nos Channels. Toda vez que ele fizer uma live no YouTube, ela aparece em Ao vivo › Especiais enquanto estiver no ar.</p><label>Link do canal no YouTube <small>ex.: https://www.youtube.com/@nomedocanal</small><input type="text" id="oU" required placeholder="https://www.youtube.com/@nome"></label><div class="btns"><button class="btn red">Adicionar observação</button></div></form>`;
+    $('#ox').onclick = voltar;
+    $('#of').onsubmit = async ev => { ev.preventDefault(); const sb = $('#of [type=submit]') || $('#of .btn.red'); if (sb) sb.disabled = true;
+      try { const u = $('#oU').value.trim(), inf = await ytCanalInfo(u);
+        if (obsLista().some(o => o.ytCanal === inf.ytCanal)) { toast('Esse canal já está em observação'); if (sb) sb.disabled = false; return; }
+        DB.config.observacao = [...obsLista(), { ...inf, ytHandle: u, criado: Date.now() }]; await saveConfig(); toast(inf.nome + ' agora está em observação'); voltar();
+      } catch (e) { console.error(e); toast(e.message === 'notfound' ? 'Não achei esse canal no YouTube. Confira o link.' : 'Erro ao adicionar'); if (sb) sb.disabled = false; } };
+    scrollTo(0, 0);
+  };
+}
+/* live de canal dos Channels que terminou: vira conteúdo de Especiais (virtual no site; o painel grava de verdade) */
+const ylConteudo = (l, mk) => ({ id: 'yl-' + l.id, tipo: 'especial', titulo: l.titulo || 'Live', genero: mk?.nome || '', classificacao: 'L', selo: String(mk?.chave || mk?.nome || '').split(',')[0].trim(), sinopse: l.descricao || '', capa: l.thumb || '', banner: l.thumb || '', bannerM: '', destaque: false, criado: Date.parse(l.fim || l.inicio) || Date.now(), origem: 'ao-vivo', ytVideo: l.id, episodios: [{ id: 't' + l.id, titulo: 'Transmissão completa', tipo: 'video', link: 'https://www.youtube.com/watch?v=' + l.id, texto: '', descricao: '' }] });
+function ylVirtuais() {
+  const mkDe = id => (DB.marcas || []).find(m => m.ytCanal === id && m.ativo !== false);
+  const novos = (DB.ytEnc || []).filter(l => mkDe(l.canal) && !DB.all.some(c => c.id === 'yl-' + l.id)).map(l => ({ ...ylConteudo(l, mkDe(l.canal)), _virt: 1 }));
+  if (novos.length) { DB.all.push(...novos); pubRefresh(); } return novos.length;
+}
 /* lives dos canais do YouTube cadastrados nos Channels: o robô (tools/lives, a cada 10 min) grava /lives.json; aqui viram especiais ao vivo */
 async function ytLivesLoad() {
   if (DEMO) return;
   try {
     const j = await fetch('/lives.json?t=' + Math.floor(Date.now() / 60e3)).then(r => r.ok ? r.json() : null); if (!j || !Array.isArray(j.lives)) return;
-    const ok = new Set((DB.marcas || []).filter(m => m.ytCanal && m.ytLives !== false && m.ativo !== false).map(m => m.ytCanal));
+    const mks = (DB.marcas || []).filter(m => m.ytCanal && m.ativo !== false), mkDe = id => mks.find(m => m.ytCanal === id);
+    const ok = new Set([...mks.filter(m => m.ytLives !== false).map(m => m.ytCanal), ...obsLista().map(o => o.ytCanal)]);
     const antes = (DB.ytLives || []).map(x => x.id).join();
-    DB.ytLives = j.lives.filter(l => ok.has(l.canal)).map((l, i) => { const mk = (DB.marcas || []).find(m => m.ytCanal === l.canal); return { id: 'yt-' + l.id, tipo: 'especial', nome: l.titulo, url: 'https://www.youtube.com/watch?v=' + l.id, capa: l.thumb, banner: l.thumb, logo: mk?.logo || '', descricao: (mk ? 'Ao vivo agora no canal ' + mk.nome + '. ' : '') + (l.descricao || ''), genero: 'Ao vivo', marca: mk?.id || '', _yt: 1, ordem: -100 + i }; });
-    if (DB.ytLives.map(x => x.id).join() !== antes && /^(ao-vivo|inicio|canal-yt-)/.test(rota())) route();
+    DB.ytLives = j.lives.filter(l => ok.has(l.canal)).map((l, i) => { const mk = mkDe(l.canal), ob = obsLista().find(o => o.ytCanal === l.canal), nm = mk?.nome || ob?.nome || l.canalNome || ''; return { id: 'yt-' + l.id, tipo: 'especial', nome: l.titulo, url: 'https://www.youtube.com/watch?v=' + l.id, capa: l.thumb, banner: l.thumb, logo: mk?.logo || ob?.logo || '', descricao: (nm ? 'Ao vivo agora no canal ' + nm + '. ' : '') + (l.descricao || ''), genero: 'Ao vivo', marca: mk?.id || '', _yt: 1, ordem: -100 + i }; });
+    DB.ytEnc = Array.isArray(j.encerradas) ? j.encerradas : [];
+    const nv = ylVirtuais();
+    if (nv && rota() === 'admin' && !DEMO && FB?.user && pode('conteudos') && pode('aovivo')) arqSalvar();
+    if ((DB.ytLives.map(x => x.id).join() !== antes && /^(ao-vivo|inicio|canal-yt-)/.test(rota())) || (nv && /^(c-yl-|marca-|especiais|inicio)/.test(rota()))) route();
   } catch {}
 }
 /* site: aplica na hora o que já foi lido; busca de novo a cada 30 min por pessoa (não grava no banco) */
@@ -2685,8 +2722,9 @@ const readChFields = x => { Object.assign(x, { nome: $('#kN').value.trim(), gene
 function admCanais() {
   const c = DB.config, ab = $('#ab');
   const draw = () => {
-    ab.innerHTML = LIVE_T.map(t => `<div class="rowh" style="margin-top:10px"><h2>${CHL[t].pl}</h2><button class="btn red sm" data-new="${t}" style="margin-left:auto">+ Adicionar ${CHL[t].curto}</button></div>${t === 'especial' ? '<p style="color:var(--mute);margin:-4px 0 10px">Lives do YouTube que aparecem em Ao vivo › Especiais. Quando chega a hora de \'Sai do ar\', a live vai sozinha para o catálogo de Especiais, com capa e tudo, para quem quiser assistir depois.</p>' : t === 'estacao' ? '<p style="color:var(--mute);margin:-4px 0 10px">Playlists do YouTube que tocam como TV (estações de artistas, câmeras ao vivo...). Aparecem em Ao vivo › Estações.</p>' : ''}<div class="list">${canais(t).map(x => `<div class="li">${x.capa || x.logo ? `<img src="${esc(imgU(x.capa || x.logo))}" alt="">` : '<div class="ph"></div>'}<div><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome || 'Sem nome')}</b><div class="meta">${x.principal ? '<span class="tag red">Principal</span>' : ''}${x.destaque ? '<span class="tag">No início</span>' : ''}<span>${esc(x.genero || '')}</span>${x.url ? '' : '<span style="color:#ff8080">sem link</span>'}${x.ate > 0 ? (x.ate > Date.now() ? `<span class="tag" style="background:#2b14ff;color:#fff">Sai do ar: ${esc(fmtAg(x.ate))}</span>` : (x.arquivado || DB.all.some(c => c.id === arqId(x)) ? '<span class="tag">Já acabou · guardado em Especiais</span>' : '<span style="color:#ff8080">Já saiu do ar (pode apagar)</span>')) : ''}</div></div><div class="act"><a class="btn sm" href="#canal-${esc(x.id)}">Ver</a><button class="btn sm" data-ed="${t}|${esc(x.id)}">Editar</button><button class="btn sm" data-hl="${t}|${esc(x.id)}">${x.destaque ? 'Tirar do destaque' : 'Destacar no início'}</button>${x.principal ? `<button class="btn sm" data-unpr="${t}|${esc(x.id)}">Tirar de principal</button>` : `${t === 'especial' ? '' : `<button class="btn sm" data-pr="${t}|${esc(x.id)}">Tornar principal</button>`}<button class="btn sm" data-del="${t}|${esc(x.id)}">Apagar</button>`}</div></div>`).join('') || '<div class="empty">Nenhum ainda.</div>'}</div>`).join('');
+    ab.innerHTML = LIVE_T.map(t => `<div class="rowh" style="margin-top:10px"><h2>${CHL[t].pl}</h2><button class="btn red sm" data-new="${t}" style="margin-left:auto">+ Adicionar ${CHL[t].curto}</button>${t === 'especial' ? '<button class="btn sm" id="obsN">+ Adicionar observação</button>' : ''}</div>${t === 'especial' ? '<div id="obsL"></div>' : ''}${t === 'especial' ? '<p style="color:var(--mute);margin:-4px 0 10px">Lives do YouTube que aparecem em Ao vivo › Especiais. Quando chega a hora de \'Sai do ar\', a live vai sozinha para o catálogo de Especiais, com capa e tudo, para quem quiser assistir depois.</p>' : t === 'estacao' ? '<p style="color:var(--mute);margin:-4px 0 10px">Playlists do YouTube que tocam como TV (estações de artistas, câmeras ao vivo...). Aparecem em Ao vivo › Estações.</p>' : ''}<div class="list">${canais(t).map(x => `<div class="li">${x.capa || x.logo ? `<img src="${esc(imgU(x.capa || x.logo))}" alt="">` : '<div class="ph"></div>'}<div><b>${chNum(x) < 1e9 ? `<span class="chn">${esc(x.numero)}</span>` : ''}${esc(x.nome || 'Sem nome')}</b><div class="meta">${x.principal ? '<span class="tag red">Principal</span>' : ''}${x.destaque ? '<span class="tag">No início</span>' : ''}<span>${esc(x.genero || '')}</span>${x.url ? '' : '<span style="color:#ff8080">sem link</span>'}${x.ate > 0 ? (x.ate > Date.now() ? `<span class="tag" style="background:#2b14ff;color:#fff">Sai do ar: ${esc(fmtAg(x.ate))}</span>` : (x.arquivado || DB.all.some(c => c.id === arqId(x)) ? '<span class="tag">Já acabou · guardado em Especiais</span>' : '<span style="color:#ff8080">Já saiu do ar (pode apagar)</span>')) : ''}</div></div><div class="act"><a class="btn sm" href="#canal-${esc(x.id)}">Ver</a><button class="btn sm" data-ed="${t}|${esc(x.id)}">Editar</button><button class="btn sm" data-hl="${t}|${esc(x.id)}">${x.destaque ? 'Tirar do destaque' : 'Destacar no início'}</button>${x.principal ? `<button class="btn sm" data-unpr="${t}|${esc(x.id)}">Tirar de principal</button>` : `${t === 'especial' ? '' : `<button class="btn sm" data-pr="${t}|${esc(x.id)}">Tornar principal</button>`}<button class="btn sm" data-del="${t}|${esc(x.id)}">Apagar</button>`}</div></div>`).join('') || '<div class="empty">Nenhum ainda.</div>'}</div>`).join('');
     ab.querySelectorAll('[data-new]').forEach(b => b.onclick = () => edit(b.dataset.new));
+    obsPainel($('#obsL'), $('#obsN'), draw);
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.ed.split('|'); edit(t, canais(t).find(x => x.id === id)); });
     ab.querySelectorAll('[data-hl]').forEach(b => b.onclick = async () => { const [t, id] = b.dataset.hl.split('|'); const x = structuredClone(canais(t).find(y => y.id === id)); x.destaque = !x.destaque; if (x.destaque && !x.banner && !x.bannerM && !x.capa) toast('Dica: envie um banner para o destaque ficar bonito'); try { await putCanal(x); toast(x.destaque ? 'Canal em destaque no início' : 'Canal tirado do destaque'); } catch { toast('Erro ao salvar'); } draw(); });
     ab.querySelectorAll('[data-unpr]').forEach(b => b.onclick = async () => { const [t, id] = b.dataset.unpr.split('|'); const x = structuredClone(canais(t).find(y => y.id === id)); x.principal = false; try { await putCanal(x); toast('Agora nenhum canal é principal'); } catch { toast('Erro ao salvar'); } draw(); });
@@ -3597,7 +3635,7 @@ async function viewSuporte() {
 const arqId = x => 'ao-' + x.id;
 const arqPend = () => (DB.canais || []).filter(x => x.tipo === 'especial' && x.ate > 0 && x.ate <= Date.now() && x.arquivar !== false && !x.arquivado && ytId(x.url) && !DB.all.some(c => c.id === arqId(x)));
 const arqConteudo = x => ({ id: arqId(x), tipo: 'especial', titulo: x.nome || 'Especial', genero: x.genero || '', classificacao: x.classificacao || 'L', selo: '', sinopse: x.descricao || '', capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', destaque: false, criado: x.ate, origem: 'ao-vivo', episodios: [{ id: 't' + x.id, titulo: 'Transmissão completa', tipo: 'video', link: x.url, texto: '', descricao: '' }] });
-function arqVirtuais() { const n = arqPend().map(x => ({ ...arqConteudo(x), _virt: 1 })); if (n.length) { DB.all.push(...n); pubRefresh(); } }
+function arqVirtuais() { const n = arqPend().map(x => ({ ...arqConteudo(x), _virt: 1 })); if (n.length) { DB.all.push(...n); pubRefresh(); } ylVirtuais(); }
 async function arqSalvar() {
   if (DEMO) return;
   for (const c of DB.all.filter(y => y._virt)) {
