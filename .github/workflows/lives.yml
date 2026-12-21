@@ -29,7 +29,7 @@ jobs:
           LOOP_MIN: '345'
           INTERVALO_MIN: '5'
       - name: Ligar de novo
-        if: always()
+        if: success() || failure()
         run: gh workflow run lives.yml --ref main -R "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
