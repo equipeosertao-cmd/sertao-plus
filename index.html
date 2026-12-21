@@ -1850,6 +1850,7 @@ MP.a.addEventListener('pause', () => { if (MP.radio) audParar(); radSync(); });
 function viewItem(id) {
   const c = DB.conteudos.find(x => x.id === id) || (FB?.user || window.__adm ? DB.all.find(x => x.id === id && !liberado(x)) : null);
   if (!c) { app.innerHTML = '<section class="band"><div class="empty">Conteúdo não encontrado. <a href="#inicio">Voltar ao início</a></div></section>'; return; }
+  ytAoVivo(c, () => { if (rota() === 'c-' + id) viewItem(id); });
   const eps = c.episodios || [];
   const previa = !liberado(c);
   const epKind = e => e.tipo === 'audio' ? 'Ouvir' : e.tipo === 'texto' || e.tipo === 'pdf' ? 'Ler' : 'Assistir';
@@ -2128,6 +2129,7 @@ async function viewAdmin() {
   if (!ABAS.length) { app.innerHTML = '<section class="band"><div class="box" style="margin:30px auto;max-width:440px"><h1 style="font-size:30px">Sem abas liberadas</h1><p style="color:var(--mute)">Sua conta entrou, mas o dono ainda não liberou nenhuma parte do painel para você.</p><button class="btn" id="out">Sair</button></div></section>'; $('#out').onclick = async () => { await FB.au.signOut(FB.auth); viewAdmin(); }; return; }
   if (!ABAS.some(([k]) => k === admTab)) admTab = ABAS[0][0];
   if (!DEMO && pode('conteudos') && pode('aovivo')) arqSalvar();
+  if (!DEMO && pode('conteudos')) ytSyncTudo().then(t => { if (t && t.n) { toast(ytSyncMsg(t)); if (rota() === 'admin' && admTab === 'conteudos' && !$('#ef')) admList(); } });
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
   ${!DEMO && FB.perms ? `<p style="color:var(--mute);margin:-6px 0 12px">Conectado como <b>${esc(FB.contaNome || FB.user?.email || '')}</b>, com acesso a: ${esc(PERMS.filter(([k]) => FB.perms.includes(k)).map(([, t]) => t).join(', ') || 'nada')}.</p>` : ''}
   <div class="tabs" id="at">${ABAS.map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
@@ -2179,17 +2181,85 @@ async function ytPlaylist(id) {
   const key = CFG.youtubeKey; if (!key) throw new Error('nokey');
   const api = (path, q) => fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ key, ...q })}`).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || 'erro'); return j; });
   const pl = (await api('playlists', { part: 'snippet', id })).items?.[0]; if (!pl) throw new Error('notfound');
+  const th = pl.snippet?.thumbnails || {};
+  return { titulo: pl.snippet?.title || '', descricao: pl.snippet?.description || '', thumb: (th.maxres || th.standard || th.high || th.medium || th.default || {}).url || '', videos: await ytVideos(id) };
+}
+/* só os vídeos públicos da playlist, na ordem de lá */
+async function ytVideos(id) {
+  const key = CFG.youtubeKey; if (!key) throw new Error('nokey');
+  const api = (path, q) => fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ key, ...q })}`).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : j?.error?.message || 'erro'); return j; });
   const vids = []; let pageToken = '';
   do {
     const j = await api('playlistItems', { part: 'snippet,status', playlistId: id, maxResults: '50', ...(pageToken ? { pageToken } : {}) });
     for (const it of j.items || []) { const sn = it.snippet || {}; const vid = sn.resourceId?.videoId; if (!vid || ['private', 'privacyStatusUnspecified'].includes(it.status?.privacyStatus) || /^(Private|Deleted) video$/.test(sn.title)) continue; vids.push({ id: vid, titulo: sn.title, descricao: (sn.description || '').split(/\n\s*\n/)[0].slice(0, 400) }); }
     pageToken = j.nextPageToken || '';
   } while (pageToken && vids.length < 1000);
-  const th = pl.snippet?.thumbnails || {};
-  return { titulo: pl.snippet?.title || '', descricao: pl.snippet?.description || '', thumb: (th.maxres || th.standard || th.high || th.medium || th.default || {}).url || '', videos: vids };
+  return vids;
 }
 const ytErr = e => e.message === 'nokey' ? 'A importação ainda não está ligada: falta a chave da API do YouTube.' : e.message === 'notfound' ? 'Playlist não encontrada. Confira se o link está certo e se a playlist é pública.' : 'Não foi possível ler a playlist: ' + e.message;
-const ytEps = (vids, temporada) => vids.map(v => ({ id: uid(), tipo: 'video', link: 'https://www.youtube.com/watch?v=' + v.id, titulo: v.titulo, descricao: v.descricao, texto: '', temporada }));
+const ytEps = (vids, temporada, pl) => vids.map(v => ({ id: uid(), tipo: 'video', link: 'https://www.youtube.com/watch?v=' + v.id, titulo: v.titulo, descricao: v.descricao, texto: '', temporada, ...(pl ? { pl } : {}) }));
+/* ---------- conteúdo ligado à playlist do YouTube: atualiza sozinho ----------
+   c.playlist (+ c.playlistsExtra, de "Trazer episódios") são as playlists de origem. Cada episódio que veio de uma
+   playlist guarda e.pl. Vídeo novo na playlist entra no conteúdo (na mesma posição relativa); vídeo que saiu da
+   playlist sai do conteúdo (só os que vieram dela). Títulos e textos editados no painel são mantidos.
+   c.ytAuto: true/false escolhido no painel; sem valor = ligado, a não ser que outra playlist igual esteja em outro conteúdo. */
+const ytListas = c => [...new Set([c.playlist, ...(c.playlistsExtra || [])].filter(Boolean))];
+const ytAutoOn = c => ytListas(c).length > 0 && (c.ytAuto ?? !DB.all.some(x => x.id !== c.id && ytListas(x).some(l => ytListas(c).includes(l))));
+const YTC = 'qp-ytpl:', YT_TTL = 30 * 60e3;
+const ytPeek = id => { try { const s = JSON.parse(localStorage.getItem(YTC + id)); return s && Date.now() - s.t < YT_TTL ? s.v : null; } catch { return null; } };
+async function ytVideosC(id, fresco) {
+  const v0 = !fresco && ytPeek(id); if (v0) return v0;
+  const v = await ytVideos(id); try { localStorage.setItem(YTC + id, JSON.stringify({ t: Date.now(), v: v.map(x => ({ ...x, descricao: (x.descricao || '').slice(0, 200) })) })); } catch {}
+  return v;
+}
+function ytMerge(c, listas) {
+  const r = { add: 0, rem: 0, tag: 0 }; let eps = c.episodios || [];
+  for (const [pl, vids] of Object.entries(listas)) {
+    if (!Array.isArray(vids) || !vids.length) continue; /* playlist vazia ou com erro: não mexe em nada */
+    const pos = new Map(vids.map((v, i) => [v.id, i]));
+    eps.forEach(e => { if (!e.pl && pos.has(ytId(e.link))) { e.pl = pl; r.tag++; } });
+    const n0 = eps.length; eps = eps.filter(e => e.pl !== pl || pos.has(ytId(e.link))); r.rem += n0 - eps.length;
+    const have = new Set(eps.map(e => ytId(e.link)).filter(Boolean));
+    const meus = eps.filter(e => e.pl === pl), rev = meus.length > 1 && pos.get(ytId(meus[0].link)) > pos.get(ytId(meus[meus.length - 1].link));
+    vids.forEach((v, i) => {
+      if (have.has(v.id)) return; have.add(v.id);
+      const idx = vid => eps.findIndex(e => ytId(e.link) === vid);
+      let ant = -1, prox = -1; for (let j = i - 1; j >= 0 && ant < 0; j--) ant = idx(vids[j].id); for (let j = i + 1; j < vids.length && ant < 0 && prox < 0; j++) prox = idx(vids[j].id);
+      const viz = eps[ant >= 0 ? ant : prox] || [...eps].reverse().find(e => e.pl === pl) || eps[eps.length - 1] || {};
+      const at = ant >= 0 ? (rev ? ant : ant + 1) : prox >= 0 ? (rev ? prox + 1 : prox) : eps.length;
+      eps.splice(at, 0, ...ytEps([v], tNum(viz), pl)); r.add++;
+    });
+  }
+  c.episodios = eps; return r;
+}
+/* site: aplica na hora o que já foi lido; busca de novo a cada 30 min por pessoa (não grava no banco) */
+function ytAoVivo(c, redesenhar) {
+  if (!CFG.youtubeKey || !ytAutoOn(c)) return;
+  const L = ytListas(c), ja = Object.fromEntries(L.map(l => [l, ytPeek(l)]).filter(x => x[1]));
+  if (Object.keys(ja).length) ytMerge(c, ja);
+  const falta = L.filter(l => !ja[l]); if (!falta.length) return;
+  Promise.all(falta.map(l => ytVideosC(l).then(v => [l, v]).catch(() => null))).then(rs => {
+    const r = ytMerge(c, Object.fromEntries(rs.filter(Boolean))); if (r.add || r.rem) { pubRefresh(); redesenhar(); }
+  });
+}
+/* painel: ao abrir (no máximo a cada 30 min) ou no botão, atualiza e grava no banco */
+let ytSyncRodando = false;
+async function ytSyncTudo(forcar) {
+  if (ytSyncRodando || !CFG.youtubeKey) return null;
+  try { if (!forcar && Date.now() - (+localStorage.getItem('qp-ytsync') || 0) < YT_TTL) return null; localStorage.setItem('qp-ytsync', Date.now()); } catch {}
+  ytSyncRodando = true; const tot = { add: 0, rem: 0, n: 0, erros: [] };
+  try {
+    const alvo = DB.all.filter(c => ytAutoOn(c) && c.tipo !== 'musica'), cache = {};
+    for (const c of alvo) {
+      const listas = {};
+      for (const l of ytListas(c)) { try { listas[l] = cache[l] ||= await ytVideosC(l, true); } catch (e) { tot.erros.push(c.titulo); } }
+      const novo = structuredClone(c), r = ytMerge(novo, listas);
+      if (r.add || r.rem || r.tag) { try { novo.ytSync = Date.now(); await put('conteudos', novo); if (r.add || r.rem) tot.n++; tot.add += r.add; tot.rem += r.rem; } catch (e) { console.error(e); } }
+    }
+  } finally { ytSyncRodando = false; }
+  return tot;
+}
+const ytSyncMsg = t => !t ? '' : (t.n ? `Playlists do YouTube: ${t.add} vídeo${t.add === 1 ? '' : 's'} novo${t.add === 1 ? '' : 's'}${t.rem ? `, ${t.rem} removido${t.rem === 1 ? '' : 's'}` : ''} em ${t.n} conteúdo${t.n === 1 ? '' : 's'}.` : 'Playlists do YouTube: tudo em dia.') + (t.erros.length ? ` Não consegui ler: ${[...new Set(t.erros)].join(', ')}.` : '');
 function admImport() {
   const ab = $('#ab');
   ab.innerHTML = `<form class="form" id="yf"><div class="rowh"><h2>Importar playlist do YouTube</h2><button type="button" class="btn sm" id="yb" style="margin-left:auto">Voltar</button></div>
@@ -2204,7 +2274,7 @@ function admImport() {
     try {
       const p = await ytPlaylist(id); if (!p.videos.length) throw new Error('a playlist não tem vídeos públicos');
       const t = Math.max(1, Math.round(+$('#yT').value) || 1);
-      editor({ id: uid(), tipo: 'programa', titulo: p.titulo, genero: '', classificacao: 'L', selo: '', sinopse: p.descricao, capa: '', banner: p.thumb, destaque: false, criado: Date.now(), playlist: id, episodios: ytEps(p.videos, t) }, true);
+      editor({ id: uid(), tipo: 'programa', titulo: p.titulo, genero: '', classificacao: 'L', selo: '', sinopse: p.descricao, capa: '', banner: p.thumb, destaque: false, criado: Date.now(), playlist: id, episodios: ytEps(p.videos, t, id) }, true);
       toast(`${p.videos.length} vídeos importados. Confira e salve.`);
     } catch (e) { console.error(e); $('#yM').textContent = ytErr(e); b.disabled = false; b.textContent = 'Buscar playlist'; }
   };
@@ -2243,11 +2313,12 @@ function admList() {
   const draw = () => {
     const base = DB.conteudos.filter(c => c.tipo !== 'musica');
     const items = sorted(base).filter(c => !filt || c.tipo === filt);
-    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button><button class="btn" id="impIA">+ Importar podcast do Internet Archive</button><button class="btn" id="impLv">+ Livros de domínio público</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${base.length})</option>${Object.entries(TIPOS).filter(([k]) => k !== 'musica').map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><p style="color:var(--mute);margin:-6px 0 14px">Álbuns e músicas ficam na aba <b>Music</b>.${base.some(c => c.lancamento > Date.now()) ? ` Agendados: ${base.filter(c => c.lancamento > Date.now()).length}.` : ''}</p><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}${agTag(c)}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
+    ab.innerHTML = `<div class="btns" style="margin:0 0 16px"><button class="btn red" id="add">+ Adicionar conteúdo</button><button class="btn" id="imp">+ Importar playlist do YouTube</button>${base.some(ytAutoOn) ? '<button class="btn" id="ytS" title="Os conteúdos ligados a playlists do YouTube já se atualizam sozinhos. Use para forçar agora.">↻ Atualizar playlists do YouTube</button>' : ''}<button class="btn" id="impIA">+ Importar podcast do Internet Archive</button><button class="btn" id="impLv">+ Livros de domínio público</button><select id="flt" style="width:auto"><option value="">Todos os tipos (${base.length})</option>${Object.entries(TIPOS).filter(([k]) => k !== 'musica').map(([k, v]) => `<option value="${k}" ${k === filt ? 'selected' : ''}>${v.nome} (${DB.conteudos.filter(c => c.tipo === k).length})</option>`).join('')}</select></div><p style="color:var(--mute);margin:-6px 0 14px">Álbuns e músicas ficam na aba <b>Music</b>.${base.some(c => c.lancamento > Date.now()) ? ` Agendados: ${base.filter(c => c.lancamento > Date.now()).length}.` : ''}</p><div class="list">${items.map(c => `<div class="li">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.titulo)}</b><div class="meta">${ci(c.classificacao)}<span class="tag">${esc(TIPOS[c.tipo]?.um)}</span><span>${(c.episodios || []).length} itens${TEMP(c.tipo) && seasons(c).length > 1 ? ` · ${seasons(c).length} temporadas` : ''}</span>${c.destaque ? '<span class="tag red">Destaque</span>' : ''}${agTag(c)}</div></div><div class="act"><a class="btn sm" href="#c-${esc(c.id)}">Ver</a><button class="btn sm" data-ed="${esc(c.id)}">Editar</button><button class="btn sm" data-del="${esc(c.id)}">Apagar</button></div></div>`).join('') || '<div class="empty">Nenhum conteúdo ainda. Clique em “Adicionar conteúdo”.</div>'}</div>`;
     $('#add').onclick = () => editor();
     $('#impIA').onclick = () => admImportIA('podcast');
     $('#impLv').onclick = () => admLivros();
     $('#imp').onclick = () => admImport();
+    if ($('#ytS')) $('#ytS').onclick = async () => { const b = $('#ytS'); b.disabled = true; b.textContent = 'Atualizando…'; const t = await ytSyncTudo(true); toast(t ? ytSyncMsg(t) : 'Já está atualizando, espere um pouco.'); draw(); };
     $('#flt').onchange = e => { filt = e.target.value; draw(); };
     ab.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editor(DB.conteudos.find(c => c.id === b.dataset.ed)));
     ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('Apagar este conteúdo? Esta ação não pode ser desfeita.', async () => { await del('conteudos', b.dataset.del); toast('Conteúdo apagado'); draw(); }));
@@ -2330,12 +2401,13 @@ function editor(orig, isNew) {
     <div class="epf" style="gap:8px"><b>Quando lançar</b><label class="chk" style="font-weight:400"><input type="radio" name="fLq" value="ja" ${c.lancamento > Date.now() ? '' : 'checked'}> Publicar agora</label><label class="chk" style="font-weight:400"><input type="radio" name="fLq" value="ag" ${c.lancamento > Date.now() ? 'checked' : ''}> Agendar o lançamento para um dia e hora</label><input type="datetime-local" id="fL" value="${c.lancamento > Date.now() ? dtLocal(c.lancamento) : ''}" style="max-width:260px;${c.lancamento > Date.now() ? '' : 'display:none'}"><small style="color:var(--mute)">Agendado, o conteúdo fica guardado aqui no painel e só aparece no site a partir do dia e hora escolhidos, sozinho. Ele entra como lançamento nesse dia.</small></div>
     <div class="rowh" style="margin-top:10px"><h2>${esc(TIPOS[c.tipo].ep === 'Assistir' ? 'Vídeo do filme' : TIPOS[c.tipo].ep)}</h2></div>${c.tipo === 'musica' ? '<p style="color:var(--mute);margin:-6px 0 0">Jeito mais fácil: suba o álbum no Internet Archive e use “Trazer faixas do Internet Archive” logo abaixo. As faixas entram sozinhas e tocam no player do QuiPlus.</p>' : ''}<div id="eps" style="display:grid;gap:12px">${c.episodios.map(epForm).join('')}</div><button type="button" class="btn" id="addEp">+ Adicionar ${c.tipo === 'musica' ? 'faixa' : c.tipo === 'serie' || c.tipo === 'leitura' ? 'capítulo' : c.tipo === 'especial' ? 'transmissão' : c.tipo === 'filme' ? 'vídeo' : 'episódio'}</button>
     ${c.episodios.length > 1 ? '<button type="button" class="btn sm" id="revEp" style="justify-self:start;margin-top:8px">Inverter a ordem dos episódios</button>' : ''}
+    ${ytListas(c).length ? `<div class="epf" style="margin-top:10px;gap:6px"><b>Ligado ao YouTube</b><small style="color:var(--mute)">Playlist${ytListas(c).length > 1 ? 's' : ''} de origem: ${ytListas(c).map(l => `<a href="https://www.youtube.com/playlist?list=${esc(l)}" target="_blank" rel="noopener" style="color:inherit">${esc(l)}</a>`).join(', ')}</small><label class="chk" style="font-weight:400"><input type="checkbox" id="fYa" ${ytAutoOn(c) ? 'checked' : ''}> Atualizar sozinho quando a playlist mudar no YouTube <small>vídeo novo entra aqui, vídeo tirado da playlist sai daqui. Títulos que você editou ficam como estão.</small></label>${c.ytAuto === undefined && !ytAutoOn(c) ? '<small style="color:#ffb35c">Ficou desligado porque outro conteúdo usa a mesma playlist. Ligue só no conteúdo que deve receber os vídeos novos.</small>' : ''}</div>` : ''}
     <details class="epf" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Trazer episódios de uma playlist do YouTube</summary><p style="color:var(--mute);margin:8px 0">Bom para adicionar uma temporada nova. Os vídeos entram no fim da lista.</p><div class="f2"><label>Link da playlist<input type="text" id="yU2" placeholder="https://www.youtube.com/playlist?list=..."></label>${TEMP(c.tipo) ? `<label>Temporada<input type="number" id="yT2" min="1" max="99" value="${Math.max(0, ...c.episodios.map(tNum)) + (c.episodios.length ? 1 : 1)}"></label>` : ''}</div><button type="button" class="btn sm" id="yG2" style="justify-self:start">Trazer episódios</button><small id="yM2" style="color:var(--mute)"></small></details>
     <details class="epf" ${c.tipo === 'musica' || c.tipo === 'podcast' ? 'open' : ''} style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Trazer faixas do Internet Archive</summary><p style="color:var(--mute);margin:8px 0">Cole o link do álbum ou do podcast no archive.org. Cada arquivo de áudio vira uma faixa, na ordem de lá. Se o nome, o artista ou a capa estiverem vazios aqui, também vêm de lá.</p><label>Link no archive.org<input type="text" id="iaU" placeholder="https://archive.org/details/..."></label>${TEMP(c.tipo) ? `<label style="max-width:200px">Temporada<input type="number" id="iaT" min="1" max="99" value="1"></label>` : ''}<button type="button" class="btn sm" id="iaG" style="justify-self:start">Trazer faixas</button><small id="iaM" style="color:var(--mute)"></small></details>
     <div class="btns" style="position:sticky;bottom:80px;background:var(--bg);padding:10px 0"><button class="btn red" id="sv">${c.lancamento > Date.now() ? 'Salvar e agendar' : 'Salvar e publicar'}</button><button type="button" class="btn" id="cx">Cancelar</button></div></form>`;
     const sync = () => {
       const ag = ab.querySelector('[name=fLq]:checked')?.value === 'ag', lv = $('#fL').value; if (ag && lv) c.lancamento = new Date(lv).getTime(); else if (!ag) delete c.lancamento;
-      c.titulo = $('#fT').value.trim(); c.genero = $('#fG').value.trim(); c.selo = $('#fS').value.trim(); c.sinopse = $('#fY').value; c.destaque = $('#fD').checked; if ($('#fA')) c.artista = $('#fA').value.trim();
+      c.titulo = $('#fT').value.trim(); c.genero = $('#fG').value.trim(); c.selo = $('#fS').value.trim(); c.sinopse = $('#fY').value; c.destaque = $('#fD').checked; if ($('#fA')) c.artista = $('#fA').value.trim(); if ($('#fYa')) c.ytAuto = $('#fYa').checked;
       const u = $('#fCu').value.trim(); if (u) c.capa = u;
       ab.querySelectorAll('.epf').forEach(f => { const e = c.episodios[+f.dataset.k]; f.querySelectorAll('[data-f]').forEach(i => e[i.dataset.f] = i.dataset.f === 'temporada' ? Math.max(1, Math.round(+i.value) || 1) : i.value); });
     };
@@ -2353,7 +2425,7 @@ function editor(orig, isNew) {
     $('#yG2').onclick = async () => {
       const id = ytListId($('#yU2').value); if (!id) return toast('Link de playlist inválido');
       const b = $('#yG2'); b.disabled = true; b.textContent = 'Buscando…';
-      try { const p = await ytPlaylist(id); sync(); const t = Math.max(1, Math.round(+($('#yT2')?.value || 1)) || 1); const have = new Set(c.episodios.map(e => ytId(e.link)).filter(Boolean)); const novos = p.videos.filter(v => !have.has(v.id)); c.episodios.push(...ytEps(novos, t)); if (!c.titulo) c.titulo = p.titulo; draw(); toast(novos.length ? `${novos.length} episódios adicionados. Confira e salve.` : 'Todos os vídeos dessa playlist já estão aqui.'); }
+      try { const p = await ytPlaylist(id); sync(); const t = Math.max(1, Math.round(+($('#yT2')?.value || 1)) || 1); const have = new Set(c.episodios.map(e => ytId(e.link)).filter(Boolean)); const novos = p.videos.filter(v => !have.has(v.id)); c.episodios.push(...ytEps(novos, t, id)); c.episodios.forEach(e => { if (!e.pl && p.videos.some(v => v.id === ytId(e.link))) e.pl = id; }); if (!c.playlist) c.playlist = id; else if (!ytListas(c).includes(id)) c.playlistsExtra = [...(c.playlistsExtra || []), id]; if (!c.titulo) c.titulo = p.titulo; draw(); toast(novos.length ? `${novos.length} episódios adicionados. Confira e salve.` : 'Todos os vídeos dessa playlist já estão aqui.'); }
       catch (e) { console.error(e); $('#yM2').textContent = ytErr(e); b.disabled = false; b.textContent = 'Trazer episódios'; }
     };
     $('#iaG').onclick = async () => {
