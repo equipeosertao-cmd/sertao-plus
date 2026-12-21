@@ -2238,8 +2238,8 @@ function ytMerge(c, listas, fora) {
 }
 /* canal do YouTube: aceita @nome, link do canal ou o id UC... */
 async function ytCanalId(u) {
-  const s = String(u || '').trim(); let m = s.match(/(UC[\w-]{22})/); if (m) return m[1];
-  m = s.match(/@([\w.\-]+)/) || s.match(/youtube\.com\/(?:c\/|user\/)?([\w.\-]+)\/?$/); if (!m) throw new Error('notfound');
+  let s = String(u || '').trim(); try { s = decodeURIComponent(s); } catch {} let m = s.match(/(UC[\w-]{22})/); if (m) return m[1];
+  m = s.match(/@([^/?#\s]+)/) || s.match(/youtube\.com\/(?:c\/|user\/)?([\w.\-]+)\/?$/); if (!m) throw new Error('notfound');
   const key = CFG.youtubeKey; if (!key) throw new Error('falta a chave da API do YouTube');
   const j = await fetch(`https://www.googleapis.com/youtube/v3/channels?${new URLSearchParams({ key, part: 'id', forHandle: '@' + m[1] })}`).then(r => r.json());
   const id = j.items?.[0]?.id; if (!id) throw new Error('notfound'); return id;
