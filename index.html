@@ -1085,7 +1085,11 @@ $('#q').addEventListener('input', e => { if (rota() !== 'busca') ir('busca'); el
 /* ---------- componentes ---------- */
 const dtPub = c => Math.max(c.criado || 0, c.lancamento || 0);
 const isNew = c => Date.now() - dtPub(c) < 14 * 864e5;
-const coverHTML = c => c.capa ? `<img src="${esc(imgU(c.capa))}" alt="" loading="lazy" decoding="async">` : `<div class="ph">${esc(c.titulo)}</div>`;
+/* capas em pé (2:3) geradas a partir da imagem 16:9 do YouTube: ficam em /img/posters/<id>.jpg; o banner continua sendo a 16:9 */
+const POSTERS = new Set();
+const postersP = fetch('/img/posters/lista.json').then(r => r.ok ? r.json() : []).then(l => (l || []).forEach(x => POSTERS.add(x))).catch(() => {});
+const capaDe = c => POSTERS.has(c.id) ? '/img/posters/' + c.id + '.jpg' : c.capa;
+const coverHTML = c => c.capa ? `<img src="${esc(imgU(capaDe(c)))}" alt="" loading="lazy" decoding="async">` : `<div class="ph">${esc(c.titulo)}</div>`;
 const poster = c => `<a class="poster${c.tipo === 'musica' ? ' sq' : ''}" href="#c-${esc(c.id)}" aria-label="${esc(c.titulo)}">${coverHTML(c)}${isNew(c) ? '<span class="new">NOVO</span>' : ''}${ci(c.classificacao)}${c.capa ? '' : ''}<span class="cap">${esc(c.titulo)}</span></a>`;
 const sorted = arr => [...arr].sort((a, b) => dtPub(b) - dtPub(a));
 const RAIL_MAX = 15;
@@ -3759,7 +3763,7 @@ async function admPush() {
 /* ---------- iniciar ---------- */
 { const r = new URLSearchParams(location.search).get('r'); if (r != null) history.replaceState(null, '', '/' + r.replace(/^\/+/, '') + location.hash); }
 if (location.hash.length > 1 && (location.pathname === '/' || location.pathname === '/index.html')) history.replaceState(null, '', '/' + location.hash.slice(1));
-try { await loadAll(); window.__qpStage = 'montando a página'; } catch (e) { console.error(e); app.innerHTML = `<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e tente de novo.<br><small style="opacity:.7;word-break:break-all">${String((e && (e.message || e.code)) || e).replace(/[<>&]/g, '')} · ${navigator.userAgent.replace(/[<>&]/g, '')}</small></div></section>`; }
+try { await loadAll(); await Promise.race([postersP, new Promise(r => setTimeout(r, 3000))]); window.__qpStage = 'montando a página'; } catch (e) { console.error(e); app.innerHTML = `<section class="band"><div class="empty">Não foi possível carregar a plataforma. Verifique a conexão e tente de novo.<br><small style="opacity:.7;word-break:break-all">${String((e && (e.message || e.code)) || e).replace(/[<>&]/g, '')} · ${navigator.userAgent.replace(/[<>&]/g, '')}</small></div></section>`; }
 applyBrand();
 route();
 marcar('site');
