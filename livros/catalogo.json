@@ -502,5 +502,19 @@
   "pdf": "livros/pdf/historias-da-avozinha-figueiredo-pimentel.pdf",
   "capa": "livros/capas/historias-da-avozinha-figueiredo-pimentel.jpg",
   "fonte": "https://www.baixelivros.com.br/infantil/historias-da-avozinha-figueiredo-pimentel"
+ },
+ {
+  "slug": "varzea-o-velho-a-mortalha-e-a-gaveta",
+  "titulo": "Várzea: O Velho, a Mortalha & a Gaveta",
+  "autor": "Marcos Junior",
+  "ano": "2026",
+  "genero": "Quadrinhos",
+  "classificacao": "12",
+  "selo": "HQ",
+  "credito": "",
+  "sinopse": "Um velho sertanejo abandona tudo e sai pelas várzeas de Quixeramobim atrás da Pedra da Gaveta, que dizem ser uma porta para outro lugar, onde ele acharia tudo de que precisa, inclusive o remédio. No caminho, entre serras, veredas e o sol de quatro léguas, ele enfrenta bandoleiros, lendas e uma presença que aparece como um espelho. HQ one shot de Marcos Junior, com arte inspirada no curta Morte e Vida Severina, linguagem regional e cenários feitos a partir de fotos reais do sertão de Quixeramobim.",
+  "pdf": "livros/pdf/varzea-o-velho-a-mortalha-e-a-gaveta.pdf",
+  "capa": "livros/capas/varzea-o-velho-a-mortalha-e-a-gaveta.jpg",
+  "fonte": ""
  }
 ]

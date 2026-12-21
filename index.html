@@ -2213,7 +2213,7 @@ async function admLivros() {
   const tem = await Promise.all(cat.map(l => fetch('/' + l.pdf, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false)));
   const ja = new Set(DB.all.map(c => c.livro).filter(Boolean));
   const novos = cat.filter((l, i) => tem[i] && !ja.has(l.slug)), semPdf = cat.filter((l, i) => !tem[i]);
-  ab.innerHTML = `<form class="form" id="lvf"><div class="rowh"><h2>Livros de domínio público</h2><button type="button" class="btn sm" id="lvVolta" style="margin-left:auto">Voltar</button></div>
+  ab.innerHTML = `<form class="form" id="lvf"><div class="rowh"><h2>Livros do catálogo</h2><button type="button" class="btn sm" id="lvVolta" style="margin-left:auto">Voltar</button></div>
   <p style="color:var(--mute);margin-top:0">Clássicos com texto livre (autores mortos há mais de 70 anos). Cada livro entra em Leituras com capa, sinopse, classificação e o PDF para folhear. ${ja.size ? `${cat.filter(l => ja.has(l.slug)).length} já estão no site.` : ''}</p>
   ${novos.length ? `<label class="chk"><input type="checkbox" id="lvTodos" checked> Marcar todos (${novos.length})</label><div style="display:grid;gap:6px">${novos.map(l => `<label class="chk" style="align-items:flex-start"><input type="checkbox" data-lv="${esc(l.slug)}" checked> <span><b>${esc(l.titulo)}</b> <small style="color:var(--mute)">${esc([l.autor, l.ano].filter(Boolean).join(', '))} · ${ci(l.classificacao)}</small></span></label>`).join('')}</div>
   <div class="btns"><button class="btn red" id="lvGo">Adicionar os marcados</button></div>` : '<p class="note">Todos os livros do catálogo já estão no site.</p>'}
@@ -2227,7 +2227,7 @@ async function admLivros() {
     const b = $('#lvGo'); b.disabled = true; let n = 0;
     for (const l of sel) {
       $('#lvM').textContent = `Adicionando ${n + 1} de ${sel.length}: ${l.titulo}…`;
-      const c = { id: uid(), tipo: 'leitura', titulo: l.titulo, genero: l.genero, classificacao: l.classificacao, selo: 'Domínio público', sinopse: `${[l.autor, l.ano].filter(Boolean).join(', ')}.\n\n${l.sinopse}\n\nEdição digital: Baixe Livros.`, capa: '/' + l.capa, banner: '', destaque: false, criado: Date.now() - n, livro: l.slug, autor: l.autor, episodios: [{ id: uid(), tipo: 'pdf', titulo: l.titulo, link: '/' + l.pdf, texto: '', descricao: [l.autor, l.ano].filter(Boolean).join(', '), temporada: 1 }] };
+      const c = { id: uid(), tipo: 'leitura', titulo: l.titulo, genero: l.genero, classificacao: l.classificacao, selo: l.selo || 'Domínio público', sinopse: `${[l.autor, l.ano].filter(Boolean).join(', ')}.\n\n${l.sinopse}${String(l.fonte || '').includes('baixelivros') ? '\n\nEdição digital: Baixe Livros.' : ''}`, capa: '/' + l.capa, banner: '', destaque: false, criado: Date.now() - n, livro: l.slug, autor: l.autor, episodios: [{ id: uid(), tipo: 'pdf', titulo: l.titulo, link: '/' + l.pdf, texto: '', descricao: [l.autor, l.ano].filter(Boolean).join(', '), temporada: 1 }] };
       try { await put('conteudos', c); n++; } catch (e) { console.error(e); }
     }
     toast(`${n} livros adicionados em Leituras`); admLivros();
