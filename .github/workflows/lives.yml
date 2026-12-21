@@ -1,0 +1,31 @@
+name: Lives dos canais do YouTube (Ao vivo › Especiais)
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  push:
+    branches: [main]
+    paths: [tools/lives/**]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lives
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ver quais canais estão ao vivo
+        run: node tools/lives/check.js
+      - name: Publicar se mudou
+        run: |
+          git add lives.json
+          if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualiza lives do YouTube"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done; exit 1
