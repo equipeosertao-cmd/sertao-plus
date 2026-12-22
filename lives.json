@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-22T22:53:44.870Z",
+ "atualizado": "2026-12-22T23:04:10.499Z",
  "lives": [
+  {
+   "id": "orA_WFeWuto",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴LIVE PROGRAMAÇÃO NOTURNA | BOCATV |  22/12/2026",
+   "descricao": "#BocaTV #BocaTVCanal #RodrigoBocardi\nO BocaTV Canal está AO VIVO! Seja bem-vindo!",
+   "thumb": "https://i.ytimg.com/vi/orA_WFeWuto/maxresdefault.jpg?v=6b2a9d6c",
+   "inicio": "2026-12-22T23:02:40Z"
+  },
   {
    "id": "0gN3O9WGvfg",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -11,15 +20,6 @@
    "inicio": "2026-12-22T22:50:50Z"
   },
   {
-   "id": "j-HafQC16Es",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴INTELIGÊNCIA ARTIFICIAL GENERATIVA | PODTODOS | FAZ AI | BY FITTO | 22/12/2026",
-   "descricao": "#bocatv #rodrigobocardi #aigenerativa \n🧡 Inscreva-se no canal e acompanhe nossos programas todos os dias. Amanhã, às 7h, começa mais um dia de BocaTV!\n━━━━━━━━━━━━━━━━\n🧡 CONECTE-SE COM O BOCATV!",
-   "thumb": "https://i.ytimg.com/vi/j-HafQC16Es/maxresdefault.jpg?v=6b2a9ced",
-   "inicio": "2026-12-22T21:53:13Z"
-  },
-  {
    "id": "Y8ls0mjzVUI",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
    "canalNome": "Jovem Pan News",
@@ -27,15 +27,6 @@
    "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
    "thumb": "https://i.ytimg.com/vi/Y8ls0mjzVUI/maxresdefault.jpg?v=6b29bdcc",
    "inicio": "2026-12-22T20:56:04Z"
-  },
-  {
-   "id": "7jIEVyP13rE",
-   "canal": "UCvdwhh_fDyWccR42-rReZLw",
-   "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO:  PF ENCONTRA R$ 110 MIL EM HANGAR LIGADO A WILLER TOMAZ | HORA H",
-   "descricao": "Assista AO VIVO ao HORA H desta terça-feira, 22 de dezembro de 2026. #CNNBrasil",
-   "thumb": "https://i.ytimg.com/vi/7jIEVyP13rE/maxresdefault.jpg?v=6b29d0ed",
-   "inicio": "2026-12-22T20:45:52Z"
   },
   {
    "id": "O_T-2SCP6UI",
