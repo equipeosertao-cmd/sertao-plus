@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-22T13:03:42.537Z",
+ "atualizado": "2026-12-22T14:00:49.237Z",
  "lives": [
+  {
+   "id": "IWOFVZIuBNg",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴RODRIGO BOCARDI: PRINCIPAIS NOTÍCIAS DE HOJE | MEIABOCA | 22/12/2026",
+   "descricao": "#rodrigobocardi #bocatv \nRodrigo Bocardi está ao vivo com o Meia Boca, no YouTube do BocaTV! 🎙️",
+   "thumb": "https://i.ytimg.com/vi/IWOFVZIuBNg/maxresdefault.jpg?v=6b29637e",
+   "inicio": "2026-12-22T13:55:53Z"
+  },
   {
    "id": "TEMxBUaaXAk",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
@@ -9,24 +18,6 @@
    "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
    "thumb": "https://i.ytimg.com/vi/TEMxBUaaXAk/maxresdefault.jpg?v=6b29a6ad",
    "inicio": "2026-12-22T12:58:59Z"
-  },
-  {
-   "id": "WZWIexsEPe0",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BICHO SOLTO | PETS, ANIMAIS E CURIOSIDADES | 22/12/2026",
-   "descricao": "#bichosolto #bocatv \nO Bicho Solto está ao vivo no YouTube do BocaTV! 🐾",
-   "thumb": "https://i.ytimg.com/vi/WZWIexsEPe0/maxresdefault.jpg?v=6b2931f4",
-   "inicio": "2026-12-22T12:53:27Z"
-  },
-  {
-   "id": "OGVN0XjvUik",
-   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
-   "canalNome": "O POVO",
-   "titulo": "🔴 AO VIVO: Flávio bolsonaro e Willer Tomaz são alvos de operação da PF que apura lavagem de dinheiro",
-   "descricao": "Confira as informações ao longo do programa com Letícia Lopes e Mariana Rebouças.",
-   "thumb": "https://i.ytimg.com/vi/OGVN0XjvUik/maxresdefault.jpg?v=6b2a660e",
-   "inicio": "2026-12-22T12:00:57Z"
   },
   {
    "id": "O_T-2SCP6UI",
