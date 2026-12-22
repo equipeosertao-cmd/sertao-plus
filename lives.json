@@ -1,6 +1,24 @@
 {
- "atualizado": "2026-12-22T18:37:57.248Z",
+ "atualizado": "2026-12-22T18:58:48.795Z",
  "lives": [
+  {
+   "id": "16nl0qg9iiw",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴NA BOCA DO GOL | FUTEBOL, NOTÍCIAS E RESENHA | 22/12/2026",
+   "descricao": "#BocaTV #NaBocaDoGol\nNa Boca do Gol está ao vivo no YouTube do BocaTV! ⚽",
+   "thumb": "https://i.ytimg.com/vi/16nl0qg9iiw/maxresdefault.jpg?v=6b299c45",
+   "inicio": "2026-12-22T18:56:53Z"
+  },
+  {
+   "id": "MjTni8UNMW8",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "3 EM 1 - 22/12/26",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/MjTni8UNMW8/maxresdefault.jpg?v=6b29b89e",
+   "inicio": "2026-12-22T18:56:00Z"
+  },
   {
    "id": "1gVu-hfbcp8",
    "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
@@ -20,15 +38,6 @@
    "inicio": "2026-12-22T17:59:02Z"
   },
   {
-   "id": "L5JsKVDXK48",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BOCAGASTRÔ no Preto Cozinha | 22/12/2026",
-   "descricao": "O BocaGastrô está ao vivo no YouTube do BocaTV! 🍴",
-   "thumb": "https://i.ytimg.com/vi/L5JsKVDXK48/maxresdefault.jpg?v=6b299118",
-   "inicio": "2026-12-22T17:58:53Z"
-  },
-  {
    "id": "O_Qpu8wwUBk",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
    "canalNome": "CNN Brasil",
@@ -38,30 +47,12 @@
    "inicio": "2026-12-22T17:52:38Z"
   },
   {
-   "id": "qVSzw9Pbyu4",
-   "canal": "UC_oToDrJ6uca7d1dFVBmLtg",
-   "canalNome": "Canal GOAT",
-   "titulo": "ELVERSBERG X HAMBURGO | REPRISE | BUNDESLIGA",
-   "descricao": "O ELVERSBERG teve duelo com o HAMBURGO em partida válida pela 14ª rodada da BUNDESLIGA! Campeonato Alemão é aqui na tela do Canal GOAT, sempre AO VIVO, COM IMAGENS e DE GRAÇA!",
-   "thumb": "https://i.ytimg.com/vi/qVSzw9Pbyu4/maxresdefault.jpg?v=6b298ed9",
-   "inicio": "2026-12-22T17:00:38Z"
-  },
-  {
-   "id": "xkjIfkxZROg",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "TEMPO REAL - 22/12/2026",
-   "descricao": "Siga o canal \"Jovem Pan News\" no WhatsApp: https://whatsapp.com/channel/0029VaAxUvrGJP8Fz9QZH93S",
-   "thumb": "https://i.ytimg.com/vi/xkjIfkxZROg/maxresdefault.jpg?v=6b29abfe",
-   "inicio": "2026-12-22T16:46:21Z"
-  },
-  {
    "id": "O_T-2SCP6UI",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
    "canalNome": "Bacci Notícias ",
-   "titulo": "SEM CERIMÔNIA | JOJO TODYNHO ALFINETA BÁRBARA BORGES; SIMONE MENDES FOI BARRADA NOS EUA?",
-   "descricao": "No Sem Cerimônia desta terça-feira (22), vamos falar sobre Virgínia Fonseca e Zé Felipe! Depois de voltar de Dubai, a influenciadora passou a noite na casa do ex-marido, em Goiânia, junto com a mãe e os três filhos. Virgínia explicou que sua mansão havia passado por uma dedetização, mas os internaut",
-   "thumb": "https://i.ytimg.com/vi/O_T-2SCP6UI/maxresdefault.jpg?v=6b2aac03",
+   "titulo": "JBN | CASO HIGOR: HOMEM MISTERIOSO PROCUROU FUNERÁRIA; CASO VINÍCIUS TEM VERSÕES DIVERGENTES",
+   "descricao": "O JBN acompanha dois casos cercados de mistério e perguntas sem respostas. No caso Higor, uma nova informação sobre um homem misterioso que teria procurado uma funerária intriga o pai do jovem e pode trazer novos questionamentos à investigação. Já no desaparecimento de Vinícius, a família questiona ",
+   "thumb": "https://i.ytimg.com/vi/O_T-2SCP6UI/maxresdefault.jpg?v=6b2ac7cf",
    "inicio": "2026-12-22T11:58:31Z"
   },
   {
