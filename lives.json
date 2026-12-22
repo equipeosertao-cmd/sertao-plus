@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-22T12:58:25.275Z",
+ "atualizado": "2026-12-22T13:03:42.537Z",
  "lives": [
+  {
+   "id": "TEMxBUaaXAk",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "MORNING SHOW - 22/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/TEMxBUaaXAk/maxresdefault.jpg?v=6b29a6ad",
+   "inicio": "2026-12-22T12:58:59Z"
+  },
   {
    "id": "WZWIexsEPe0",
    "canal": "UCJY28h--OJ2wzL8jMidKPuw",
@@ -36,15 +45,6 @@
    "descricao": "Assista AO VIVO ao LIVE CNN desta terça-feira, 22 de dezembro de 2026. #CNNBrasil",
    "thumb": "https://i.ytimg.com/vi/aveBcBx9WlQ/maxresdefault.jpg?v=6b294f00",
    "inicio": "2026-12-22T11:51:01Z"
-  },
-  {
-   "id": "0nytrDtXjGc",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "JORNAL DA MANHÃ - 2ª EDIÇÃO - 22/12/2026",
-   "descricao": "Canal no WhatsApp: \nhttps://whatsapp.com/channel/0029VaAx...",
-   "thumb": "https://i.ytimg.com/vi/0nytrDtXjGc/maxresdefault.jpg?v=6b299e55",
-   "inicio": "2026-12-22T09:54:16Z"
   },
   {
    "id": "vLxjY5INldk",
