@@ -1,23 +1,32 @@
 {
- "atualizado": "2026-12-22T20:53:52.682Z",
+ "atualizado": "2026-12-22T20:59:07.256Z",
  "lives": [
+  {
+   "id": "xSNVERUebCk",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴DEU MATCH! | AMOR, ENCONTROS E RELACIONAMENTOS | 22/12/2026",
+   "descricao": "#BocaTV #DeuMatch\nO Deu Match! está ao vivo no YouTube do BocaTV! ❤️",
+   "thumb": "https://i.ytimg.com/vi/xSNVERUebCk/maxresdefault.jpg?v=6b2a9c7d",
+   "inicio": "2026-12-22T20:56:09Z"
+  },
+  {
+   "id": "Y8ls0mjzVUI",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "GUERRA DE LIMINARES / INQUÉRITO CONTRA HUGO MOTTA / ECONOMIA PIOROU? | OS PINGOS NOS IS - 22/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/Y8ls0mjzVUI/maxresdefault.jpg?v=6b29bdcc",
+   "inicio": "2026-12-22T20:56:04Z"
+  },
   {
    "id": "7jIEVyP13rE",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
    "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: HORA H - 22/12/2026",
+   "titulo": "AO VIVO:  PF ENCONTRA R$ 110 MIL EM HANGAR LIGADO A WILLER TOMAZ | HORA H",
    "descricao": "Assista AO VIVO ao HORA H desta terça-feira, 22 de dezembro de 2026. #CNNBrasil",
    "thumb": "https://i.ytimg.com/vi/7jIEVyP13rE/maxresdefault.jpg?v=6b29d0ed",
    "inicio": "2026-12-22T20:45:52Z"
-  },
-  {
-   "id": "16nl0qg9iiw",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴NA BOCA DO GOL | FUTEBOL, NOTÍCIAS E RESENHA | 22/12/2026",
-   "descricao": "#BocaTV #NaBocaDoGol\nNa Boca do Gol está ao vivo no YouTube do BocaTV! ⚽",
-   "thumb": "https://i.ytimg.com/vi/16nl0qg9iiw/maxresdefault.jpg?v=6b299c45",
-   "inicio": "2026-12-22T18:56:53Z"
   },
   {
    "id": "MjTni8UNMW8",
