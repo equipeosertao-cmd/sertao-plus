@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-23T23:07:47.191Z",
+ "atualizado": "2026-12-23T23:12:57.906Z",
  "lives": [
+  {
+   "id": "flvS4BHMEUM",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "JORNAL JOVEM PAN - 23/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttp://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/flvS4BHMEUM/maxresdefault.jpg?v=6b29c332",
+   "inicio": "2026-12-23T23:10:17Z"
+  },
   {
    "id": "rh3JSroFBRg",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -27,15 +36,6 @@
    "descricao": "Assista a Guarulhos x Sesi Bauru, AO VIVO e COM IMAGENS, pela 11ª rodada da Superliga Masculina de Vôlei 2026, na ge tv!",
    "thumb": "https://i.ytimg.com/vi/qNNBR7aihV0/maxresdefault.jpg?v=6b22fdcb",
    "inicio": "2026-12-23T21:10:00Z"
-  },
-  {
-   "id": "i3GOTcfWouw",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "OS PINGOS NOS IS - 23/12/2026",
-   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
-   "thumb": "https://i.ytimg.com/vi/i3GOTcfWouw/maxresdefault.jpg?v=6b29be21",
-   "inicio": "2026-12-23T20:56:00Z"
   },
   {
    "id": "44HwfN4XioQ",
