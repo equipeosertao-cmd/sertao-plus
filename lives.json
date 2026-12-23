@@ -1,6 +1,24 @@
 {
- "atualizado": "2026-12-23T12:02:38.206Z",
+ "atualizado": "2026-12-23T12:59:39.916Z",
  "lives": [
+  {
+   "id": "dsashFBdzAk",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "MORNING SHOW - 23/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/dsashFBdzAk/maxresdefault.jpg?v=6b29a759",
+   "inicio": "2026-12-23T12:56:21Z"
+  },
+  {
+   "id": "1QBvkMVjk1w",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BICHO SOLTO | PETS, ANIMAIS E CURIOSIDADES | 23/12/2026",
+   "descricao": "#bichosolto #bocatv \nO Bicho Solto está ao vivo no YouTube do BocaTV! 🐾",
+   "thumb": "https://i.ytimg.com/vi/1QBvkMVjk1w/maxresdefault.jpg?v=6b2aa0bb",
+   "inicio": "2026-12-23T12:55:55Z"
+  },
   {
    "id": "cW1PXLKQKio",
    "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
@@ -18,15 +36,6 @@
    "descricao": "Lucas Carvalho e Marcela Munhoz acompanham os novos desdobramentos do desaparecimento de Vinícius, que completa 19 dias sem notícias. Uma operação policial e uma nova descoberta movimentam a investigação. Quem é o suspeito? O que aconteceu antes do desaparecimento? E quais informações podem ajudar a",
    "thumb": "https://i.ytimg.com/vi/fo1ljIcAgiQ/maxresdefault.jpg?v=6b2bb7c3",
    "inicio": "2026-12-23T11:59:13Z"
-  },
-  {
-   "id": "1_lWNJv37SU",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BOCAFIT | SAÚDE, MOVIMENTO E BEM-ESTAR | 23/12/2026",
-   "descricao": "#BocaFit #BocaTV #SaudeEBemEstar \nComece o dia cuidando do seu corpo e da sua mente! O BocaFit traz exercícios, dicas de saúde, postura e hábitos saudáveis para transformar sua rotina com energia e qualidade de vida.",
-   "thumb": "https://i.ytimg.com/vi/1_lWNJv37SU/maxresdefault.jpg?v=6b2aa067",
-   "inicio": "2026-12-23T11:57:58Z"
   },
   {
    "id": "SVAmGnj0vkk",
