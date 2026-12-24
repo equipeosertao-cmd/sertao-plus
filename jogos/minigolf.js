@@ -1034,7 +1034,7 @@ function iniciarControle(op) {
   let codigo = String(op.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4), rede = null, est = null, status = 'ligando', vivo = true, ultimoBz = -1, wake = null;
 
   function telaEntrar() {
-    raiz.innerHTML = `<div class="mgc-entrar"><h1>Controle do Mini Golf</h1>
+    raiz.innerHTML = `<div class="mgc-entrar"><h1>Entrar no jogo</h1>
       ${codigo.length === 4 ? '' : '<p>Digite o código que aparece na tela do jogo (computador, tablet ou TV).</p><input class="cod" id="mgcCod" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">'}
       <p>Seu nome no jogo:</p><input id="mgcNome" maxlength="14" placeholder="Seu nome" value="${esc(nome)}">
       <button type="button" id="mgcOk">Entrar no jogo</button><p>Segure o celular em pé. Ele vira o controle.</p></div>`;
