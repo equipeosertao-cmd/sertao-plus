@@ -100,7 +100,7 @@ h1,h2,h3,.disp{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-s
 .bnav svg{width:22px;height:22px}
 @media(max-width:1100px){.search input{width:120px}}
 @media(max-width:900px){.nav{display:none}.bnav{display:flex}.search input{width:110px}}
-@media(max-width:480px){.search{display:none}.logo{font-size:22px}}
+@media(max-width:480px){.top .sp{display:none}.search{flex:1}.search input{width:100%}.logo{font-size:22px}}
 /* palco */
 .hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
 .hero .bgimg{position:absolute;inset:0;-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 50%);mask-image:linear-gradient(0deg,transparent 0%,#000 50%);background-size:cover;background-position:center 25%;z-index:-2;transform:scale(1.04);animation:drift 18s ease-in-out infinite alternate}
@@ -663,7 +663,7 @@ d.innerHTML='Não abriu? <a href="/?legacy=1" style="color:#fff;font-weight:700"
 
 <footer id="foot"></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
 <script type="module">
 if (/[?&]legacy=1/.test(location.search)) throw new Error('modo compatível'); window.__qpModern = 1;
 const CFG = window.SERTAO_CONFIG || {};
@@ -852,7 +852,7 @@ async function loadAll() {
     try { DB.votos = JSON.parse(localStorage.getItem(LS + '-votos')) || {}; } catch {}
     arqVirtuais(); return;
   }
-  const V = '13.3.0', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const V = '13.5.1', base = `https://www.gstatic.com/firebasejs/${V}/`;
   const prazo = (p, ms, o) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou: ' + o)), ms))]);
   /* lê tudo do banco com o fs/au que vier (SDK do Firebase ou plano B REST) */
   const lerTudo = async (fs, au, fapp, initAC) => {
@@ -1463,10 +1463,14 @@ function viewType(t) {
 function viewExplore() {
   app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px);margin-bottom:16px">Explorar</h1><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<a class="btn" style="justify-content:center;min-height:70px;font-size:18px" href="#${Object.keys(PLURAL).find(p => PLURAL[p] === k)}">${v.nome}</a>`).join('')}</div></section>` + Object.keys(TIPOS).map(t => rail(TIPOS[t].nome, sorted(DB.conteudos.filter(c => c.tipo === t)))).join('');
 }
+/* busca sem diferenciar maiúsculas nem acentos ("sertao" acha "Sertão"); traz também canais de TV, estações e rádios */
+const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function viewSearch(q) {
-  q = String(q || '').trim().toLowerCase();
-  const items = q ? DB.conteudos.filter(c => [c.titulo, c.artista, c.genero, c.sinopse, TIPOS[c.tipo]?.um, ...(c.episodios || []).map(e => e.titulo)].join(' ').toLowerCase().includes(q)) : [];
-  app.innerHTML = `<section class="band"><h1 style="font-size:40px;margin-bottom:16px">${q ? `Resultados para “${esc(q)}”` : 'Digite para buscar'}</h1><div class="grid">${items.map(poster).join('') || (q ? '<div class="empty">Nada encontrado. Tente o assistente no canto da tela.</div>' : '')}</div></section>`;
+  q = String(q || '').trim(); const k = semAcento(q), tem = campos => semAcento(campos.join(' ')).includes(k);
+  const items = k ? DB.conteudos.filter(c => tem([c.titulo, c.artista, c.autor, c.genero, c.sinopse, TIPOS[c.tipo]?.um, ...(c.episodios || []).map(e => e.titulo)])) : [];
+  const canais = k ? DB.canais.filter(c => CHL[c.tipo] && c.tipo !== 'especial' && tem([c.nome, c.genero, c.cidade])) : [];
+  const ch = canais.map(c => `<a class="btn" href="#canal-${esc(c.id)}">${esc(c.nome)} <small style="color:var(--mute);font-weight:400">${esc(CHL[c.tipo].um)}</small></a>`).join('');
+  app.innerHTML = `<section class="band"><h1 style="font-size:40px;margin-bottom:16px">${k ? `Resultados para “${esc(q)}”` : 'Digite para buscar'}</h1>${ch ? `<div class="btns" style="margin:0 0 20px">${ch}</div>` : ''}<div class="grid">${items.map(poster).join('') || (k && !ch ? '<div class="empty">Nada encontrado. Tente o assistente no canto da tela.</div>' : '')}</div></section>`;
 }
 function viewNews() {
   const ns = [...DB.novidades].reverse();
