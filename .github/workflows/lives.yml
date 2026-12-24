@@ -6,7 +6,7 @@ on:
     - cron: '*/30 * * * *'
   push:
     branches: [main]
-    paths: [tools/lives/**, .github/workflows/lives.yml]
+    paths: [tools/lives/**, tools/dados/**, .github/workflows/lives.yml]
   workflow_dispatch:
 permissions:
   contents: write

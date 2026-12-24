@@ -7,6 +7,7 @@
    No GitHub o robô fica rodando em volta (LOOP_MIN minutos, uma rodada a cada INTERVALO_MIN) e grava/publica
    o lives.json a cada mudança, porque o agendamento do GitHub atrasa horas. Vídeos que já acabaram ficam
    guardados na memória para não gastar cota de novo.
+   Na mesma rodada atualiza a cópia do banco que o site lê (tools/dados/build.js).
    Gasto da cota do YouTube: 1 unidade por canal + 1 a cada 50 vídeos novos ou ao vivo, por rodada. */
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'lives.json');
@@ -75,26 +76,32 @@ async function rodada() {
   console.log(new Date().toISOString(), 'lives no ar:', lives.map(l => l.canalNome + ': ' + l.titulo).join(' | ') || 'nenhuma');
   return true;
 }
-function publicar() {
-  /* sempre parte do main mais novo e põe por cima só o lives.json (assim nunca fica preso num conflito) */
-  const sh = c => execSync(c, { cwd: ROOT, stdio: 'inherit' }), txt = fs.readFileSync(OUT, 'utf8');
+/* publica os arquivos (Map caminho -> conteúdo) sempre por cima do main mais novo, assim nunca fica preso num conflito */
+function publicar(arq, msg) {
+  const sh = c => execSync(c, { cwd: ROOT, stdio: 'inherit' });
   for (let i = 0; i < 4; i++) {
     try {
       try { execSync('git rebase --abort', { cwd: ROOT, stdio: 'ignore' }); } catch {}
       sh('git fetch -q origin main && git reset -q --hard origin/main');
-      fs.writeFileSync(OUT, txt); sh('git add lives.json');
+      dados.gravar(arq); sh('git add -A lives.json dados');
       try { execSync('git diff --cached --quiet', { cwd: ROOT }); return; } catch {}
-      sh('git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Atualiza lives do YouTube"');
+      sh(`git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "${msg}"`);
       sh('git push -q origin HEAD:main'); return;
     } catch { execSync('sleep 5'); }
   }
   console.warn('não consegui publicar agora; tento na próxima rodada');
 }
-(async () => {
-  const loop = +process.env.LOOP_MIN || 0, passo = (+process.env.INTERVALO_MIN || 5) * 60e3, fim = Date.now() + loop * 60e3;
+async function principal() {
+  const loop = +process.env.LOOP_MIN || 0, passo = (+process.env.INTERVALO_MIN || 5) * 60e3, fim = Date.now() + loop * 60e3, copia = dados({ yt });
   do {
-    try { if (await rodada() && loop) publicar(); } catch (e) { console.error(e); if (!loop) process.exit(1); }
+    const arq = new Map(), msg = [];
+    try { if (await rodada()) { arq.set('lives.json', fs.readFileSync(OUT, 'utf8')); msg.push('lives do YouTube'); } } catch (e) { console.error(e); if (!loop) process.exitCode = 1; }
+    try { const a = await copia(); if (a.size) { a.forEach((v, k) => arq.set(k, v)); msg.push('catálogo do site'); console.log(new Date().toISOString(), 'catálogo:', a.size, 'arquivo(s)'); } } catch (e) { console.error(e); if (!loop) process.exitCode = 1; }
+    if (arq.size) loop ? publicar(arq, 'Atualiza ' + msg.join(' e ')) : dados.gravar(arq);
     if (!loop || Date.now() + passo > fim) break;
     await new Promise(r => setTimeout(r, passo));
   } while (true);
-})();
+}
+module.exports = { yt };
+const dados = require('../dados/build.js');
+if (require.main === module) principal();

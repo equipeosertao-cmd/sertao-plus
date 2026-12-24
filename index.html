@@ -843,22 +843,27 @@ function restFirestore(cfg) {
   au.GoogleAuthProvider.credentialFromResult = () => null;
   return { fs, au };
 }
-async function loadAll() {
-  if (DEMO) {
-    let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
-    const s = saved || seed();
-    DB.all = s.conteudos || []; pubRefresh(); DB.novidades = s.novidades || []; DB.canais = s.canais || []; DB.anuncios = s.anuncios || []; DB.marcas = s.marcas || []; DB.colecoes = s.colecoes || []; DB.artistas = s.artistas || []; DB.playlists = s.playlists || []; Object.assign(DB.config, s.config || {});
-    try { DB.acessos = JSON.parse(localStorage.getItem(LS + '-acessos')) || {}; } catch {}
-    try { DB.votos = JSON.parse(localStorage.getItem(LS + '-votos')) || {}; } catch {}
-    arqVirtuais(); return;
-  }
-  const V = '13.5.1', base = `https://www.gstatic.com/firebasejs/${V}/`;
-  const prazo = (p, ms, o) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou: ' + o)), ms))]);
-  /* lê tudo do banco com o fs/au que vier (SDK do Firebase ou plano B REST) */
-  const lerTudo = async (fs, au, fapp, initAC) => {
-  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null, initAC, rest: !fapp };
-  au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (rota() === 'admin') route(); });
-  const none = () => ({ docs: [] });
+/* ---------- cópia pronta do banco (/dados/site.json, feita pelo robô em tools/dados/build.js) ----------
+   O visitante lê a cópia, que é um arquivo do próprio site: visita não gasta a cota do Firebase nem a do YouTube.
+   Quem usa o painel lê direto do banco (DB.copia = false), para ver na hora o que salvou. Se a cópia falhar, lê o banco. */
+async function lerCopia() {
+  let adm = false; try { adm = localStorage.getItem('qp-adm') === '1'; } catch {}
+  if (adm || rota() === 'admin') return null;
+  try {
+    const pega = f => fetch('/dados/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f + ': HTTP ' + r.status); return r.json(); });
+    const [d, n] = await Promise.race([Promise.all([pega('site.json'), pega('contagem.json').catch(() => ({}))]), new Promise((_, no) => setTimeout(() => no(new Error('demorou')), 10000))]);
+    if (!d.config || !(d.conteudos || []).length) throw new Error('cópia vazia');
+    return { ...d, ...n };
+  } catch (e) { console.warn('cópia do banco indisponível, lendo o banco', e); return null; }
+}
+function usarCopia(d) {
+  for (const c of ['canais', 'anuncios', 'marcas', 'colecoes', 'artistas', 'playlists', 'novidades', 'feed', 'stories']) DB[c] = d[c] || [];
+  DB.canais.forEach(x => { if (x.url && (x.tipo === 'radio' || x.tipo === 'tv')) x.url = normStream(x.url); });
+  DB.suporte = d.suporte || null; DB.acessos = d.acessos || {}; DB.votos = d.avaliacoes || {}; Object.assign(DB.config, d.config);
+  DB.copia = true; DB.all = d.conteudos; pubRefresh();
+}
+async function lerBanco() {
+  const fs = FB.fs, none = () => ({ docs: [] });
   const [c, n, g, k, a, mk, ac, ar, pl] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'conteudos')), fs.getDocs(fs.collection(FB.db, 'novidades')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'geral')), fs.getDocs(fs.collection(FB.db, 'canais')).catch(none), fs.getDocs(fs.collection(FB.db, 'anuncios')).catch(none), fs.getDocs(fs.collection(FB.db, 'marcas')).catch(none), fs.getDocs(fs.collection(FB.db, 'acessos')).catch(none), fs.getDocs(fs.collection(FB.db, 'artistas')).catch(none), fs.getDocs(fs.collection(FB.db, 'playlists')).catch(none)]);
   fs.getDocs(fs.collection(FB.db, 'colecoes')).then(r => { DB.colecoes = r.docs.map(d => ({ id: d.id, ...d.data() })); _urls = null; if (['inicio', 'admin'].includes(rota()) || rota().startsWith('evento-') || /^evento\//.test(location.pathname.slice(1))) route(); else drawNav(rota()); }).catch(() => {});
   fs.getDocs(fs.collection(FB.db, 'avaliacoes')).then(r => { DB.votos = Object.fromEntries(r.docs.map(d => [d.id, d.data()])); }).catch(() => {});
@@ -870,6 +875,25 @@ async function loadAll() {
   DB.all = c.docs.map(d => ({ id: d.id, ...d.data() })); pubRefresh();
   DB.novidades = n.docs.map(d => ({ id: d.id, ...d.data() }));
   if (g.exists()) Object.assign(DB.config, g.data());
+  DB.copia = false;
+}
+async function loadAll() {
+  if (DEMO) {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(LS)); } catch {}
+    const s = saved || seed();
+    DB.all = s.conteudos || []; pubRefresh(); DB.novidades = s.novidades || []; DB.canais = s.canais || []; DB.anuncios = s.anuncios || []; DB.marcas = s.marcas || []; DB.colecoes = s.colecoes || []; DB.artistas = s.artistas || []; DB.playlists = s.playlists || []; Object.assign(DB.config, s.config || {});
+    try { DB.acessos = JSON.parse(localStorage.getItem(LS + '-acessos')) || {}; } catch {}
+    try { DB.votos = JSON.parse(localStorage.getItem(LS + '-votos')) || {}; } catch {}
+    arqVirtuais(); return;
+  }
+  const copiaP = lerCopia();
+  const V = '13.5.1', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const prazo = (p, ms, o) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou: ' + o)), ms))]);
+  /* lê tudo do banco com o fs/au que vier (SDK do Firebase ou plano B REST) */
+  const lerTudo = async (fs, au, fapp, initAC) => {
+  FB = { app: fapp, db: fs.getFirestore(fapp), auth: au.getAuth(fapp), fs, au, base, user: null, initAC, rest: !fapp };
+  au.onAuthStateChanged(FB.auth, u => { FB.user = u; if (rota() === 'admin') route(); });
+  const cp = await copiaP; if (cp) usarCopia(cp); else await lerBanco();
   };
   let sdkOk = false;
   if (!/[?&]rest=1/.test(location.search)) try {
@@ -891,17 +915,21 @@ const liberado = c => !c.lancamento || c.lancamento <= Date.now();
 function pubRefresh() { DB.conteudos = rota() === 'admin' ? DB.all : DB.all.filter(liberado); }
 function saveDemo() { try { const { acessos, all, ...rest } = DB; rest.conteudos = all; localStorage.setItem(LS, JSON.stringify(rest)); } catch (e) { toast('Não foi possível salvar neste navegador (espaço cheio?)'); } }
 const colArr = col => col === 'conteudos' ? 'all' : col;
+/* _m = hora da gravação: é por ela que o robô acha o que mudou (tools/dados/build.js) */
+const soBanco = () => { if (DB.copia) throw new Error('os dados completos ainda não foram lidos; recarregue a página'); };
 async function put(col, obj) {
-  if (!DEMO) { const { id, ...data } = obj; await FB.fs.setDoc(FB.fs.doc(FB.db, col, id), data); }
+  soBanco(); if (!DEMO) { const { id, ...data } = obj; data._m = Date.now(); await FB.fs.setDoc(FB.fs.doc(FB.db, col, id), data); }
   const arr = DB[colArr(col)]; const i = arr.findIndex(x => x.id === obj.id); i >= 0 ? arr[i] = obj : arr.push(obj);
   if (col === 'conteudos') pubRefresh(); if (DEMO) saveDemo();
 }
 async function del(col, id) {
+  soBanco();
   if (!DEMO) await FB.fs.deleteDoc(FB.fs.doc(FB.db, col, id));
   DB[colArr(col)] = DB[colArr(col)].filter(x => x.id !== id); if (col === 'conteudos') pubRefresh(); if (DEMO) saveDemo();
 }
 async function saveConfig() {
   if (DEMO) return saveDemo();
+  soBanco();
   await FB.fs.setDoc(FB.fs.doc(FB.db, 'config', 'geral'), DB.config);
 }
 
@@ -2122,6 +2150,11 @@ async function viewAdmin() {
       if (!ok) { const em = FB.user.email || ''; await FB.au.signOut(FB.auth); app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:440px"><h1 style="font-size:34px">Sem acesso</h1><p style="color:var(--mute)">A conta ${esc(em)} não tem permissão para usar o painel. Só os e-mails autorizados pelo dono da plataforma entram aqui.</p><a class="btn" href="#inicio">Voltar ao início</a></div></section>`; return; }
       FB.okUid = FB.user.uid; try { localStorage.setItem('qp-adm', '1'); } catch {} if (rota() !== 'admin') return;
     }
+    if (DB.copia) { // entrou no painel vindo do site: troca a cópia pelos dados completos do banco
+      app.innerHTML = '<section class="band"><p style="color:var(--mute)">Carregando os dados do painel…</p></section>';
+      try { await lerBanco(); } catch (e) { console.error(e); app.innerHTML = '<section class="band"><div class="empty">Não foi possível ler os dados do painel. Recarregue a página.</div></section>'; return; }
+      feedP = null; arqVirtuais(); if (rota() !== 'admin') return;
+    }
   }
   if (!logged) {
     app.innerHTML = `<section class="band"><div class="box" style="margin:30px auto;max-width:420px"><h1 style="font-size:38px">Painel do QuiPlus</h1><p style="color:var(--mute)">Área exclusiva da administração.</p>${DEMO ? '<p class="note">Modo demonstração: clique em Entrar, sem senha. Depois de ligar o Firebase, o acesso passa a exigir seu e-mail e senha.</p>' : ''}<form class="form" id="lg">${DEMO ? '<button class="btn red">Entrar</button>' : '<button type="button" class="btn red" id="lgG">Entrar com Google</button><details><summary style="cursor:pointer;color:var(--mute)">Entrar com e-mail e senha</summary><div class="form" style="margin-top:10px"><label>E-mail<input type="email" id="lgE" autocomplete="username"></label><label>Senha<input type="password" id="lgP" autocomplete="current-password"></label><button class="btn">Entrar</button></div></details>'}<p id="lgErr" style="color:#ff8080;margin:0"></p></form></div></section>`;
@@ -2144,7 +2177,7 @@ async function viewAdmin() {
   if (!DEMO && pode('conteudos')) ytSyncTudo().then(t => { if (t && t.n) { toast(ytSyncMsg(t)); if (rota() === 'admin' && admTab === 'conteudos' && !$('#ef')) admList(); } });
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
   ${!DEMO && FB.perms ? `<p style="color:var(--mute);margin:-6px 0 12px">Conectado como <b>${esc(FB.contaNome || FB.user?.email || '')}</b>, com acesso a: ${esc(PERMS.filter(([k]) => FB.perms.includes(k)).map(([, t]) => t).join(', ') || 'nada')}.</p>` : ''}
-  <div class="tabs" id="at">${ABAS.map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
+  ${DEMO ? '' : '<p style="color:var(--mute);margin:-6px 0 12px;font-size:14px">O que você salva aqui aparece para o público em até 20 minutos. Neste aparelho você vê na hora.</p>'}<div class="tabs" id="at">${ABAS.map(([k, t]) => `<button data-t="${k}" class="${k === admTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="ab"></div></section>`;
   $('#out').onclick = async () => { if (DEMO) { window.__adm = false; try { sessionStorage.removeItem('sp-adm'); } catch {} } else await FB.au.signOut(FB.auth); viewAdmin(); };
   $('#at').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { admTab = b.dataset.t; viewAdmin(); } };
   (({ conteudos: admList, channels: admMarcas, aovivo: admCanais, canais: admCanais, envios: admEnvios, feedback: admFeedback, novidades: admNews, anuncios: admAds, trailers: admAds, ajustes: admAjustes, music: admMusic, visual: admBrand, acesso: admAccess, acessos: admRelatorio, push: admPush, feed: admFeed, suporte: admSuporte, eventos: admEventos })[admTab] || admList)();
@@ -2304,6 +2337,7 @@ async function ytLivesLoad() {
 }
 /* site: aplica na hora o que já foi lido; busca de novo a cada 30 min por pessoa (não grava no banco) */
 function ytAoVivo(c, redesenhar) {
+  if (DB.copia) return; // na cópia o robô já juntou as playlists
   if (!CFG.youtubeKey || !ytAutoOn(c)) return;
   const L = ytListas(c), ja = Object.fromEntries(L.map(l => [l, ytPeek(l)]).filter(x => x[1]));
   const fora = ytFora(c); if (Object.keys(ja).length) ytMerge(c, ja, fora);
@@ -2914,7 +2948,7 @@ function admMusic() {
             const als = DB.all.filter(c => c.tipo === 'musica' && artistasDe(c).some(a => norm(a) === norm(velho)));
             for (const c of als) {
               const art = artistasDe(c).map(a => norm(a) === norm(velho) ? novo : a).join(', ');
-              if (!DEMO) await FB.fs.updateDoc(FB.fs.doc(FB.db, 'conteudos', c.id), { artista: art }); // só o campo artista, sem mexer no resto do álbum
+              if (!DEMO) await FB.fs.updateDoc(FB.fs.doc(FB.db, 'conteudos', c.id), { artista: art, _m: Date.now() }); // só o campo artista, sem mexer no resto do álbum
               c.artista = art;
             }
             if (DEMO) saveDemo();
@@ -3480,6 +3514,7 @@ function loadFeed(forcar) {
       return;
     }
     const fs = FB.fs, none = () => ({ docs: [] });
+    if (DB.copia) { DB.fv = Object.fromEntries((await fs.getDocs(fs.collection(FB.db, 'feedvotos')).catch(none)).docs.map(d => [d.id, d.data()])); return; } // só os votos vêm do banco
     const [f, st, v, sp] = await Promise.all([fs.getDocs(fs.collection(FB.db, 'feed')).catch(none), fs.getDocs(fs.collection(FB.db, 'stories')).catch(none), fs.getDocs(fs.collection(FB.db, 'feedvotos')).catch(none), fs.getDoc(fs.doc(FB.db, 'config', 'suporte')).catch(() => null)]);
     DB.feed = f.docs.map(d => ({ id: d.id, ...d.data() })); DB.stories = st.docs.map(d => ({ id: d.id, ...d.data() }));
     DB.fv = Object.fromEntries(v.docs.map(d => [d.id, d.data()])); DB.suporte = sp?.exists?.() ? sp.data() : null;
