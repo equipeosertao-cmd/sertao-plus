@@ -12,7 +12,10 @@ const val = v => {
   if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = val(x); return o; }
   return null;
 };
+/* usa a cópia do banco feita pelo robô (dados/site.json), para não gastar leituras do Firestore; sem ela, lê o banco */
+const COPIA = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'dados/site.json'), 'utf8')); } catch { return null; } })();
 async function col(name) {
+  if (COPIA && COPIA[name]) return COPIA[name];
   const out = []; let tok = '';
   do {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/${name}?pageSize=300&key=${KEY}${tok ? '&pageToken=' + tok : ''}`);
@@ -34,7 +37,7 @@ const CANAL_URL = { tv: 'tv', radio: 'radio', estacao: 'estacao', especial: 'ao-
 (async () => {
   const [conts, canais, marcas, artistas, playlists, colecoes] = await Promise.all(['conteudos', 'canais', 'marcas', 'artistas', 'playlists', 'colecoes'].map(n => col(n).catch(e => { if (n === 'conteudos' || n === 'canais') throw e; console.warn(e.message); return []; })));
   let nomeSite = 'QuiPlus';
-  try { const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/config/geral?key=${KEY}`); if (r.ok) nomeSite = val({ mapValue: { fields: (await r.json()).fields || {} } }).nome || nomeSite; } catch {}
+  if (COPIA?.config) nomeSite = COPIA.config.nome || nomeSite; else try { const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/config/geral?key=${KEY}`); if (r.ok) nomeSite = val({ mapValue: { fields: (await r.json()).fields || {} } }).nome || nomeSite; } catch {}
   const agora = Date.now();
   const antigos = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'og/gerados.json'), 'utf8')); } catch { return []; } })();
   const feitos = new Set();
