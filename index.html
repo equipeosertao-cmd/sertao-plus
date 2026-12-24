@@ -1464,9 +1464,8 @@ function viewExplore() {
   app.innerHTML = `<section class="band"><h1 style="font-size:clamp(36px,5vw,56px);margin-bottom:16px">Explorar</h1><div class="types">${Object.entries(TIPOS).map(([k, v]) => `<a class="btn" style="justify-content:center;min-height:70px;font-size:18px" href="#${Object.keys(PLURAL).find(p => PLURAL[p] === k)}">${v.nome}</a>`).join('')}</div></section>` + Object.keys(TIPOS).map(t => rail(TIPOS[t].nome, sorted(DB.conteudos.filter(c => c.tipo === t)))).join('');
 }
 /* busca sem diferenciar maiúsculas nem acentos ("sertao" acha "Sertão"); traz também canais de TV, estações e rádios */
-const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function viewSearch(q) {
-  q = String(q || '').trim(); const k = semAcento(q), tem = campos => semAcento(campos.join(' ')).includes(k);
+  q = String(q || '').trim(); const k = norm(q), tem = campos => norm(campos.join(' ')).includes(k);
   const items = k ? DB.conteudos.filter(c => tem([c.titulo, c.artista, c.autor, c.genero, c.sinopse, TIPOS[c.tipo]?.um, ...(c.episodios || []).map(e => e.titulo)])) : [];
   const canais = k ? DB.canais.filter(c => CHL[c.tipo] && c.tipo !== 'especial' && tem([c.nome, c.genero, c.cidade])) : [];
   const ch = canais.map(c => `<a class="btn" href="#canal-${esc(c.id)}">${esc(c.nome)} <small style="color:var(--mute);font-weight:400">${esc(CHL[c.tipo].um)}</small></a>`).join('');
@@ -3788,7 +3787,11 @@ async function aiAnswer(q) {
 function renderMsg(text, who) {
   const box = document.createElement('div'); box.className = 'msg ' + who;
   const ids = [];
-  box.textContent = String(text).replace(/\[\[([\w~-]+)\]\]/g, (_, id) => { ids.push(id); return ''; }).replace(/\*\*/g, '').trim();
+  /* a marca [[id]] vira botão; no meio de uma frase ela também vira o nome do título, para não sobrar um buraco no texto */
+  box.textContent = String(text).split('\n').map(l => {
+    const frase = /[a-z0-9]/.test(norm(l.replace(/\[\[[\w~-]+\]\]/g, '')));
+    return l.replace(/\[\[([\w~-]+)\]\]/g, (_, id) => { ids.push(id); const t = DB.conteudos.find(c => c.id === id)?.titulo; return frase && t && !norm(text).includes(norm(t)) ? t : ''; });
+  }).join('\n').replace(/\*\*/g, '').replace(/ +([,.;:!?])/g, '$1').trim();
   if (ids.length) {
     const s = document.createElement('div'); s.className = 'sug';
     s.innerHTML = ids.map(id => { if (id === 'ao-vivo') return `<a href="#ao-vivo"><div class="ph">AO VIVO</div>TV ao vivo</a>`; if (id === 'ao-vivo-radio') return `<a href="#ao-vivo-radio"><div class="ph">RÁDIO</div>Rádio ao vivo</a>`; const c = DB.conteudos.find(x => x.id === id); return c ? `<a href="#c-${esc(c.id)}">${c.capa ? `<img src="${esc(imgU(c.capa))}" alt="">` : `<div class="ph">${esc(c.titulo)}</div>`}${esc(c.titulo)}</a>` : ''; }).join('');
