@@ -253,7 +253,7 @@ function redeTela(codigo, fb, aoReceber) {
     fs.setDoc(fs.doc(f.db, 'jogos', codigo), { jogo: 'diarios', criado: Date.now(), st: '' }).catch(e => console.warn('jogos', e.code || e));
     try {
       unsub = fs.onSnapshot(fs.collection(f.db, 'jogos', codigo, 'c'), snap => {
-        snap.docChanges().forEach(ch => { if (ch.type === 'removed') return; const d = ch.doc.data() || {}, pid = ch.doc.id; viaFs.add(pid); (d.q || []).forEach(m => receber(Object.assign({}, m, { pid }), null)); });
+        snap.docChanges().forEach(ch => { if (ch.type === 'removed') return; const d = ch.doc.data() || {}, pid = ch.doc.id; if ((d.t || 0) < Date.now() - 36e5) return; /* sobra de partida antiga com o mesmo código */ viaFs.add(pid); (d.q || []).forEach(m => receber(Object.assign({}, m, { pid }), null)); });
       }, e => console.warn('jogos fs', e.code || e));
     } catch (e) {}
   }
@@ -268,13 +268,13 @@ function redeTela(codigo, fb, aoReceber) {
       p2p.forEach(fn => { try { fn(m); } catch (e) {} });
       if (viaFs.size) { fsPend = estado; if (!fsTimer) fsTimer = setTimeout(gravarFs, Math.max(0, 700 - (Date.now() - fsT))); }
     },
-    parar() { parado = true; try { bc && bc.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} try { unsub && unsub(); } catch (e) {} clearTimeout(fsTimer); },
+    parar() { parado = true; try { bc && bc.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} try { unsub && unsub(); } catch (e) {} clearTimeout(fsTimer); if (f && f.db) viaFs.forEach(pid => f.fs.deleteDoc(f.fs.doc(f.db, 'jogos', codigo, 'c', pid)).catch(() => {})); },
     p2p: () => !!(peer && peer.open)
   };
 }
 
 function redeControle(codigo, pid, fb, aoEstado, aoStatus) {
-  let s = Date.now() % 1e9, parado = false, bc = null, peer = null, conn = null, unsub = null, fsLigado = false, fila = [], fsTimer = null, fsT = 0, ultimoSt = 0;
+  let s = Date.now() % 1e9, parado = false, bc = null, peer = null, conn = null, unsub = null, fsLigado = false, fila = [], fsTimer = null, fsT = 0, ultimoSt = 0, meuNome = null;
   const chegou = st => { ultimoSt = Date.now(); aoEstado(st); };
   try { bc = new BroadcastChannel('qp-dia-' + codigo); bc.onmessage = e => { const m = e.data; if (m && m.para === 'ctl' && m.st) chegou(m.st); }; } catch (e) {}
   const ligarPeer = () => {
@@ -283,7 +283,7 @@ function redeControle(codigo, pid, fb, aoEstado, aoStatus) {
       peer = new window.Peer({ debug: 0 });
       peer.on('open', () => {
         conn = peer.connect(PEER_PRE + codigo.toLowerCase(), { reliable: true, serialization: 'json' });
-        conn.on('open', () => { aoStatus('p2p'); enviar({ k: 'oi' }); });
+        conn.on('open', () => { aoStatus('p2p'); apresentar(); });
         conn.on('data', d => { let m = d; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { return; } } if (m && m.st) chegou(m.st); });
         conn.on('close', () => { conn = null; if (!parado) setTimeout(() => { try { peer.destroy(); } catch (e) {} ligarPeer(); }, 2000); });
       });
@@ -293,13 +293,16 @@ function redeControle(codigo, pid, fb, aoEstado, aoStatus) {
   const ligarFs = () => {
     const f = fb && fb(); if (fsLigado || parado || !f || !f.db) return; fsLigado = true;
     try { unsub = f.fs.onSnapshot(f.fs.doc(f.db, 'jogos', codigo), d => { const v = d.exists() ? d.data() : null; if (v && v.st && (!conn || !conn.open)) chegou(v.st); }, e => { console.warn('jogos fs', e.code || e); aoStatus('fs-erro'); }); } catch (e) {}
-    enviar({ k: 'oi' });
+    apresentar();
   };
   const gravarFs = () => {
     fsTimer = null; const f = fb && fb(); if (!f || !f.db || !fila.length) return; fsT = Date.now();
     f.fs.setDoc(f.fs.doc(f.db, 'jogos', codigo, 'c', pid), { q: fila.slice(-14), t: fsT }).catch(e => console.warn('jogos', e.code || e));
   };
+  /* a conexão pode ligar depois que o jogador já disse o nome: ao ligar, repete */
+  function apresentar() { enviar({ k: 'oi' }); if (meuNome) enviar(Object.assign({}, meuNome)); }
   function enviar(m) {
+    if (m.k === 'nome') meuNome = Object.assign({}, m);
     m.pid = pid; m.s = ++s; m.para = 'tela';
     try { bc && bc.postMessage(m); } catch (e) {}
     if (conn && conn.open) { try { conn.send(m); } catch (e) {} }

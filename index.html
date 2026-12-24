@@ -2180,6 +2180,7 @@ async function viewAdmin() {
   if (!ABAS.length) { app.innerHTML = '<section class="band"><div class="box" style="margin:30px auto;max-width:440px"><h1 style="font-size:30px">Sem abas liberadas</h1><p style="color:var(--mute)">Sua conta entrou, mas o dono ainda não liberou nenhuma parte do painel para você.</p><button class="btn" id="out">Sair</button></div></section>'; $('#out').onclick = async () => { await FB.au.signOut(FB.auth); viewAdmin(); }; return; }
   if (!ABAS.some(([k]) => k === admTab)) admTab = ABAS[0][0];
   if (!DEMO && pode('conteudos') && pode('aovivo')) arqSalvar();
+  recolherContatos();
   if (!DEMO && pode('conteudos')) ytSyncTudo().then(t => { if (t && t.n) { toast(ytSyncMsg(t)); if (rota() === 'admin' && admTab === 'conteudos' && !$('#ef')) admList(); } });
   app.innerHTML = `<section class="band adm"><div class="rowh"><h1 style="font-size:clamp(32px,4vw,46px)">Painel de administração</h1><button class="btn sm" id="out" style="margin-left:auto">Sair</button></div>${DEMO ? '<p class="note">Modo demonstração: o que você cadastrar aqui fica salvo só neste navegador. Para publicar de verdade, siga o guia de configuração do Firebase.</p>' : ''}
   ${!DEMO && FB.perms ? `<p style="color:var(--mute);margin:-6px 0 12px">Conectado como <b>${esc(FB.contaNome || FB.user?.email || '')}</b>, com acesso a: ${esc(PERMS.filter(([k]) => FB.perms.includes(k)).map(([, t]) => t).join(', ') || 'nada')}.</p>` : ''}
@@ -2788,6 +2789,7 @@ function admCanais() {
     bindChImages(x);
     const KG = structuredClone(x.grade || []); const getG = $('#kGr') ? gradeEditor($('#kGr'), KG, true) : () => [];
     $('#kx').onclick = draw;
+    if (orig) lerContato(x.id).then(m => { if (m && $('#kf')) $('#kf .rowh').insertAdjacentHTML('afterend', `<p style="color:var(--mute);margin:0;font-size:14px">Enviado por <b>${esc(m)}</b> (só a equipe vê)</p>`); });
     $('#kf').onsubmit = async ev => { ev.preventDefault(); readChFields(x); x.destaque = $('#kH').checked; x.grade = getG(); if ($('#kAte')) { const v = $('#kAte').value; if (v) x.ate = new Date(v).getTime(); else delete x.ate; x.arquivar = $('#kArq').checked; if (x.ate > Date.now()) delete x.arquivado; } if (!x.nome) return toast('Preencha o nome'); x.tipo = t;
       if ((t === 'tv' || t === 'radio') && (!x.cidade || !/^[A-Z]{2}$/.test(x.uf || '') || !x.regiao)) return toast('Preencha cidade, estado (UF) e região: são obrigatórios');
       if (t === 'radio' && x.url && x._semSom !== x.url) { const sb = $('#kf [type=submit]'); if (sb) sb.disabled = true; const ok = await conferirRadio(x, toast); if (sb) sb.disabled = false; if (!ok) { x._semSom = x.url; if ($('#kUm')) $('#kUm').innerHTML = '<span style="color:#ff8080">O link não tocou no teste. Confira com a emissora. Se a rádio só estiver fora do ar agora, clique em Salvar de novo para salvar assim mesmo.</span>'; toast('O link da rádio não tocou. Nada foi salvo ainda.'); return; } }
@@ -2805,11 +2807,22 @@ async function delEnvio(id, list) {
   if (DEMO) { try { localStorage.setItem(LS + '-envios', JSON.stringify(list.filter(x => x.id !== id))); } catch {} return; }
   await FB.fs.deleteDoc(FB.fs.doc(FB.db, 'envios', id));
 }
+/* e-mail de quem enviou o canal: fica em privado/contatos (só a equipe lê), nunca no documento público do canal */
+const docContatos = () => FB.fs.doc(FB.db, 'privado', 'contatos');
+async function guardarContato(id, nome, email) { if (DEMO || !email) return; await FB.fs.setDoc(docContatos(), { [id]: { nome, email } }, { merge: true }); }
+async function lerContato(id) { if (DEMO) return ''; try { const d = await FB.fs.getDoc(docContatos()); return d.exists() ? d.data()[id]?.email || '' : ''; } catch { return ''; } }
+let recolhendo = false;
+async function recolherContatos() { // canais antigos ainda com o e-mail no documento público
+  if (DEMO || recolhendo || !FB.fs.deleteField || !pode('envios')) return; recolhendo = true;
+  for (const x of (DB.canais || []).filter(c => c.contato)) {
+    try { await guardarContato(x.id, x.nome, x.contato); await FB.fs.updateDoc(FB.fs.doc(FB.db, 'canais', x.id), { contato: FB.fs.deleteField(), _m: Date.now() }); delete x.contato; } catch (e) { console.warn('contatos', e.code || e); }
+  }
+}
 async function admEnvios() {
   const ab = $('#ab'); ab.innerHTML = '<p style="color:var(--mute)">Carregando envios…</p>';
   let list = []; try { list = (await loadEnvios()).sort((a, b) => (b.criado || 0) - (a.criado || 0)); } catch (e) { console.error(e); ab.innerHTML = '<div class="empty">Não foi possível carregar os envios.</div>'; return; }
   ab.innerHTML = `<p style="color:var(--mute)">Canais, rádios e lives especiais enviados pelo público na aba "Enviar canal". Aprovar coloca na plataforma; recusar apaga o envio.</p><div class="list">${list.map(x => `<div class="li" style="grid-template-columns:52px minmax(0,1fr)">${x.capa ? `<img src="${esc(imgU(x.capa))}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(x.nome)}</b> <span class="tag">${(CHL[x.tipo] || CHL.tv).Um}</span><div class="meta" style="margin:4px 0">${esc(x.genero || '')} · enviado em ${esc(new Date(x.criado || 0).toLocaleDateString('pt-BR'))}</div><div style="font-size:14px">Contato: <b>${esc(x.email)}</b><br>Link: <span style="overflow-wrap:anywhere">${esc(x.url)}</span></div>${x.descricao ? `<p style="color:#ddd;font-size:14px;margin:6px 0 0;white-space:pre-line">${esc(x.descricao)}</p>` : ''}${x.grade?.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">Programação enviada (${x.grade.length} horários)</summary><div style="font-size:13px;color:#ddd;margin-top:4px">${x.grade.map(g => `${esc(g.inicio)}${g.fim ? '–' + esc(g.fim) : ''} · <b>${esc(g.titulo)}</b> · ${(g.dias || []).map(d => DIAS[d]).join(', ')}`).join('<br>')}</div></details>` : ''}<div class="btns" style="margin-top:10px"><button class="btn red sm" data-ok="${esc(x.id)}">Aprovar e publicar</button><button class="btn sm" data-no="${esc(x.id)}">Recusar</button></div></div></div>`).join('') || '<div class="empty">Nenhum envio por enquanto.</div>'}</div>`;
-  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: Array.isArray(x.grade) ? x.grade : [], logo: x.logo || '', cidade: x.cidade || '', uf: x.uf || '', regiao: x.regiao || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false, contato: x.email }; canais(t); try { await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
+  ab.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const x = list.find(y => y.id === b.dataset.ok); const t = CHL[x.tipo] ? x.tipo : 'tv'; const novo = { id: uid(), tipo: t, ordem: Date.now(), nome: x.nome, url: x.url, capa: x.capa || '', banner: x.banner || '', bannerM: x.bannerM || '', grade: Array.isArray(x.grade) ? x.grade : [], logo: x.logo || '', cidade: x.cidade || '', uf: x.uf || '', regiao: x.regiao || '', genero: x.genero || '', descricao: x.descricao || '', principal: false, destaque: false }; canais(t); try { await guardarContato(novo.id, novo.nome, x.email); await putCanal(novo); await delEnvio(x.id, list); toast('Publicado em Canais'); admEnvios(); } catch (e) { console.error(e); toast('Erro ao aprovar'); } });
   ab.querySelectorAll('[data-no]').forEach(b => b.onclick = () => confirmBox('Recusar e apagar este envio?', async () => { await delEnvio(b.dataset.no, list); toast('Envio recusado'); admEnvios(); }));
 }
 
