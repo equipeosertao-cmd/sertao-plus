@@ -1770,6 +1770,12 @@ async function mountStation(box, list) {
   if (!box.isConnected) return;
   box.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?${new URLSearchParams({ list, index: idx, autoplay: 1, loop: 1, rel: 0, playsinline: 1 })}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 }
+/* o Chrome novo diz que toca .m3u8 sozinho, mas falha em transmissões só de áudio: nele (fora de TVs) usa sempre o hls.js */
+function hlsNativo(el) {
+  if (!el.canPlayType('application/vnd.apple.mpegurl')) return false;
+  const u = navigator.userAgent;
+  return !(window.Hls?.isSupported() && +(u.match(/Chrome\/(\d+)/)?.[1] || 0) >= 120 && !/TV|Tizen|Web0S/i.test(u));
+}
 function mountTV(box, url) {
   if (radioOn()) MP.a.pause();
   url = srcFromEmbed(url);
@@ -1779,7 +1785,7 @@ function mountTV(box, url) {
   if (ytId(url) || /youtube\.com\//.test(url)) { box.innerHTML = `<iframe src="${esc(embedUrl({ tipo:'video', link:url }))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
   if (!/\.m3u8(\?|$)/i.test(url)) { box.innerHTML = `<iframe src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; return; }
   const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.autoplay = true; v.muted = true; box.innerHTML = ''; box.append(v);
-  if (v.canPlayType('application/vnd.apple.mpegurl')) v.src = url;
+  if (hlsNativo(v)) v.src = url;
   else if (window.Hls?.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) box.insertAdjacentHTML('beforeend', '<div class="note" style="position:absolute;left:10px;right:10px;bottom:10px">Sinal indisponível no momento. Tente novamente em instantes.</div>'); }); }
   else box.innerHTML = '<div class="empty">Seu navegador não toca esta transmissão.</div>';
 }
@@ -2710,7 +2716,7 @@ function testarSom(url, msg, tv) {
       bad(tv ? 'Não abriu. O link pode estar errado ou o canal está fora do ar. Confira com a emissora.' : 'Não tocou. Esse link não é de transmissão direta, ou a rádio está fora do ar agora. Confira com a emissora.');
     };
     const t = setTimeout(() => ok(false), k ? 6000 : 10000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
-    if (/\.m3u8(\?|$)/i.test(u) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
+    if (/\.m3u8(\?|$)/i.test(u) && !hlsNativo(a) && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
     a.src = u; a.play().catch(() => {});
   };
   tenta();
@@ -2723,7 +2729,7 @@ function acharStream(url) {
     const a = new Audio(); a.muted = true; a.preload = 'auto'; let fim = false, h = null;
     const ok = v => { if (fim) return; fim = true; clearTimeout(t); try { h?.destroy(); a.pause(); a.removeAttribute('src'); a.load(); } catch {} res(v); };
     const t = setTimeout(() => ok(false), u === url ? 10000 : 6000); a.oncanplay = () => ok(true); a.onerror = () => ok(false);
-    if (/\.m3u8(\?|$)/i.test(u) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
+    if (/\.m3u8(\?|$)/i.test(u) && !hlsNativo(a) && window.Hls?.isSupported()) { h = new Hls(); h.on(Hls.Events.MANIFEST_PARSED, () => ok(true)); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) ok(false); }); h.loadSource(u); h.attachMedia(a); return; }
     a.src = u; a.play().catch(() => {});
   });
   return (async () => { for (const u of alts) if (await um(u)) return u; return null; })();
@@ -2748,7 +2754,7 @@ const STREAM_OK = {};
 function tocarRadio(a, url, falhou) {
   if (a._hls) { a._hls.destroy(); a._hls = null; }
   url = normStream(url);
-  if (/\.m3u8(\?|$)/i.test(url) && !a.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) { a._tok = null; a.removeAttribute('src'); a._hls = new Hls(); a._hls.loadSource(url); a._hls.attachMedia(a); return a.play().catch(e => { if (e?.name === 'NotAllowedError') throw e; }); }
+  if (/\.m3u8(\?|$)/i.test(url) && !hlsNativo(a) && window.Hls?.isSupported()) { a._tok = null; a.removeAttribute('src'); a._hls = new Hls(); a._hls.loadSource(url); a._hls.attachMedia(a); return a.play().catch(e => { if (e?.name === 'NotAllowedError') throw e; }); }
   const alts = streamAlts(url); if (STREAM_OK[url]) alts.unshift(STREAM_OK[url]);
   const tok = {}; a._tok = tok; let i = 0, t = 0;
   const arm = () => { clearTimeout(t); t = setTimeout(() => { if (a._tok === tok && !a.paused && a.readyState === 0) prox(); }, i ? 7000 : 12000); };
