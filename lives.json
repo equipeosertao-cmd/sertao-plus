@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-25T02:03:20.226Z",
+ "atualizado": "2026-12-25T02:46:36.696Z",
  "lives": [
+  {
+   "id": "FXZx1lAR9Uk",
+   "canal": "UCvdwhh_fDyWccR42-rReZLw",
+   "canalNome": "CNN Brasil",
+   "titulo": "AO VIVO: CNN MADRUGADA - 25/12/2026",
+   "descricao": "Assista AO VIVO à programação da CNN nesta madrugada. #cnnbrasil ",
+   "thumb": "https://i.ytimg.com/vi/FXZx1lAR9Uk/hqdefault.jpg?v=6b2d6cc9",
+   "inicio": "2026-12-25T02:46:09Z"
+  },
   {
    "id": "HtbK9xGJERA",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -25,7 +34,7 @@
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=115",
+   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=11e",
    "inicio": "2026-12-24T03:01:04Z"
   },
   {
