@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-25T13:02:27.691Z",
+ "atualizado": "2026-12-25T14:00:52.879Z",
  "lives": [
+  {
+   "id": "I6VlVViR5_Y",
+   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
+   "canalNome": "O POVO",
+   "titulo": "🔴As principais notícias de Ceará e Fortaleza | Esportes O POVO",
+   "descricao": "As principais notícias do esporte cearense você acompanha AO VIVO no Esportes O POVO! De segunda a sexta, com apresentação de Fernando Graziani e comentários de Lucas Mota, Thiago Minhoca e Afonso Ribeiro.",
+   "thumb": "https://i.ytimg.com/vi/I6VlVViR5_Y/maxresdefault.jpg?v=6b2e6967",
+   "inicio": "2026-12-25T13:57:31Z"
+  },
   {
    "id": "_1GKiKDaDbQ",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
@@ -9,15 +18,6 @@
    "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
    "thumb": "https://i.ytimg.com/vi/_1GKiKDaDbQ/maxresdefault.jpg?v=6b29a895",
    "inicio": "2026-12-25T12:58:40Z"
-  },
-  {
-   "id": "x5YCqKBrbwU",
-   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
-   "canalNome": "O POVO",
-   "titulo": "🔴AO VIVO: Em pronunciamento, Lula aponta segurança e custo de vida como desafios | OPR | 25/12/26",
-   "descricao": "Confira as informações ao longo do programa com Letícia Lopes e Mariana Rebouças.",
-   "thumb": "https://i.ytimg.com/vi/x5YCqKBrbwU/maxresdefault.jpg?v=6b2e5b07",
-   "inicio": "2026-12-25T12:03:32Z"
   },
   {
    "id": "0x0vYrpjg-A",
@@ -34,7 +34,7 @@
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=199",
+   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=1a5",
    "inicio": "2026-12-24T03:01:04Z"
   },
   {
