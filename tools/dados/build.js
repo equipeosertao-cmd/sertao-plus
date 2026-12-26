@@ -5,7 +5,7 @@
    Para gastar pouco, a leitura completa só acontece quando o robô liga. Depois, em cada rodada:
    - pega só os documentos salvos há pouco (o painel grava o campo _m com a hora de cada gravação);
    - confere a quantidade de documentos; se não bater (algo foi apagado), lê aquela coleção de novo.
-   Arquivos: dados/site.json (catálogo), dados/contagem.json (acessos e avaliações, para o Top 10; muda só na leitura
+   Arquivos: dados/site.json (catálogo), dados/contagem.json (acessos, avaliações e audiência do Ao vivo, para os Top 10; muda só na leitura
    completa), dados/playlists.json (vídeos das playlists do YouTube) e dados/img/ (imagens que no banco são base64;
    não são apagadas, porque páginas abertas e as prévias dos links ainda podem usar a antiga). */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -48,14 +48,22 @@ function regrasYt(all) {
   return new Function('DB', `${tNum}\n${ytEps}\n${cod}\nreturn { ytListas, ytAutoOn, ytFora, ytMerge };`)({ all });
 }
 
+/* audiência para o Top 10 do Ao vivo: {canalId: [última semana fechada, total das semanas fechadas]}. Semana de domingo a
+   sábado no horário de Fortaleza (UTC-3); a semana em andamento não entra, a mesma regra dos Gráficos do site */
+function somaAud(m, agora = Date.now()) {
+  const d = new Date(agora - 3 * 36e5); d.setUTCDate(d.getUTCDate() - d.getUTCDay() - 7); const ult = d.toISOString().slice(0, 10), o = {};
+  for (const x of m.values()) { if (!x.c || !x.s || x.s > ult) continue; const v = o[x.c] ||= [0, 0]; v[1] += x.n || 0; if (x.s === ult) v[0] += x.n || 0; }
+  return Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+}
+
 module.exports = function criar({ yt } = {}) {
   let D = null, cont = null, listas = null, ytEm = 0;
   const lerJson = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, PASTA, f), 'utf8')); } catch { return null; } };
   async function atualizar() {
     if (!D) {
       const n = {}; for (const c of COLS) n[c] = await lerCol(c);
-      const [ac, av] = [await lerCol('acessos'), await lerCol('avaliacoes')];
-      cont = { acessos: Object.fromEntries([...ac].sort().map(([k, x]) => [k, x.n || 0])), avaliacoes: Object.fromEntries([...av].sort().map(([k, { id, ...x }]) => [k, x])) };
+      const [ac, av, au] = [await lerCol('acessos'), await lerCol('avaliacoes'), await lerCol('audiencia')];
+      cont = { audiencia: somaAud(au), acessos: Object.fromEntries([...ac].sort().map(([k, x]) => [k, x.n || 0])), avaliacoes: Object.fromEntries([...av].sort().map(([k, { id, ...x }]) => [k, x])) };
       D = n;
     } else {
       const desde = Date.now() - JANELA;
