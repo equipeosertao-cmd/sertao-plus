@@ -50,7 +50,7 @@
 "cidade": "Porto Alegre",
 "uf": "RS",
 "regiao": "Sul",
-"descricao": "Rádio de notícias de Porto Alegre. Slogan: “A Fonte Da Informação”.",
+"descricao": "Rádio de notícias de Porto Alegre. Slogan: “A fonte da Informação”.",
 "url": "https://liverdgaupoa.rbsdirect.com.br/primary/gaucha_rbs.sdp/playlist.m3u8",
 "numero": "18"
 },
@@ -182,7 +182,7 @@
 "cidade": "Araguari",
 "uf": "MG",
 "regiao": "Sudeste",
-"descricao": "Rádio eclética de Araguari. Slogan: “Tá na Mais Tá Bom deMais”.",
+"descricao": "Rádio eclética de Araguari. Slogan: “Tá na Mais tá bom demais”.",
 "url": "https://audio.welltecnologia.com.br/radio/8160/stream",
 "numero": "30"
 },
@@ -314,7 +314,7 @@
 "cidade": "",
 "uf": "PB",
 "regiao": "Nordeste",
-"descricao": "Rádio eclética da Paraíba. Slogan: “As melhores musicas tocam aqui”.",
+"descricao": "Rádio eclética da Paraíba. Slogan: “As melhores músicas tocam aqui”.",
 "url": "https://stream.zeno.fm/hyaawumyxaotv",
 "numero": "42"
 },
@@ -567,7 +567,7 @@
 "cidade": "Canarana",
 "uf": "MT",
 "regiao": "Centro-Oeste",
-"descricao": "Rádio eclética de Canarana. Slogan: “Rádio Vida Nova FM de Canarana MT. \"É Bom Demais\"”.",
+"descricao": "Rádio eclética de Canarana. Slogan: “É bom demais”.",
 "url": "https://stma1.pluscast.net.br:7014/stream",
 "numero": "65"
 },
@@ -765,7 +765,7 @@
 "cidade": "",
 "uf": "",
 "regiao": "",
-"descricao": "Rádio popular. Slogan: “Conectando vc ao mundo da musica”.",
+"descricao": "Rádio popular. Slogan: “Conectando você ao mundo da música”.",
 "url": "https://stm18.voxhd.com.br:6884/stream",
 "numero": "83"
 },
@@ -2514,7 +2514,7 @@
 "cidade": "",
 "uf": "",
 "regiao": "",
-"descricao": "Rádio gospel. Slogan: “Sua playliste digital na internet”.",
+"descricao": "Rádio gospel. Slogan: “Sua playlist digital na internet”.",
 "url": "https://stm12.voxhd.com.br:13010/laive",
 "numero": "242"
 },
@@ -2624,7 +2624,7 @@
 "cidade": "Palmeira das Missões",
 "uf": "RS",
 "regiao": "Sul",
-"descricao": "Rádio gospel de Palmeira das Missões. Slogan: “A Radio Gospel do Brasil”.",
+"descricao": "Rádio gospel de Palmeira das Missões. Slogan: “A rádio gospel do Brasil”.",
 "url": "https://stm1.voxpainel.com.br:10968/stream",
 "numero": "252"
 },
