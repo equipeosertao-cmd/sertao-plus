@@ -582,9 +582,12 @@ var css=document.createElement('style');css.textContent=
 '.qp-neve{position:fixed;inset:0;z-index:55;pointer-events:none}'+
 '.qp-gorro{position:absolute;width:30px;height:26px;margin:-16px 0 0 -10px;pointer-events:none;transform:rotate(-18deg);z-index:2}'+
 '.top .logo{position:relative}'+
-'.qp-fogos{position:fixed;inset:0;z-index:9500;pointer-events:none}'+
-'.qp-feliz{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9501;pointer-events:none;text-align:center;font:800 clamp(34px,8vw,84px)/1 Poppins,Arial,sans-serif;color:#fff;text-shadow:0 0 24px #ffd43b,0 4px 14px #000;transition:opacity 1s}'+
-'.qp-feliz small{display:block;font-size:.38em;font-weight:600;margin-top:12px;color:#ffe9a8}';
+'.qp-virada{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9500;background:#07050d;opacity:0;transition:opacity .6s;cursor:pointer}.qp-virada.on{opacity:1}'+
+'.qp-virada canvas{position:absolute;top:0;left:0;width:100%;height:100%}'+
+'.qp-feliz{position:absolute;left:50%;top:56%;width:90%;max-width:760px;transform:translate(-50%,-50%);text-align:center;color:#fff;font-family:Poppins,Arial,sans-serif}'+
+'.qp-feliz span{display:block;font-weight:700;font-size:clamp(17px,2.4vw,30px);letter-spacing:.24em;margin-right:-.24em;text-transform:uppercase;color:#ffd97a}'+
+'.qp-feliz b{display:block;font-weight:800;font-size:clamp(96px,19vw,230px);line-height:1.05;letter-spacing:-.04em}'+
+'.qp-feliz small{display:block;font-weight:500;font-size:clamp(16px,1.7vw,24px);line-height:1.45;color:#d9d3f0}';
 document.head.appendChild(css);
 var NOEL='<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><g fill="#8b5a2b"><path d="M8 52c4-8 10-12 18-12l4 6c-6 0-10 3-12 8z"/><ellipse cx="24" cy="60" rx="12" ry="7"/><path d="M14 50l-6-10M20 46l-2-12M26 46l4-11" stroke="#6b3f1a" stroke-width="2.4" fill="none"/></g><path d="M34 60h26" stroke="#d9b46a" stroke-width="1.4"/><g fill="#8b5a2b"><ellipse cx="72" cy="58" rx="12" ry="7"/><path d="M62 50l-6-10M68 46l-2-12M74 46l4-11" stroke="#6b3f1a" stroke-width="2.4" fill="none"/></g><circle cx="12" cy="52" r="3.4" fill="#ff2b2b"/><path d="M82 60h22" stroke="#d9b46a" stroke-width="1.4"/><path d="M104 46h70c10 0 16 8 16 18v4h-92c-6 0-8-6-4-10z" fill="#c4102b"/><path d="M98 72h96c6 0 10-3 12-8" stroke="#ffd43b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 46h70" stroke="#ffd43b" stroke-width="3"/><circle cx="150" cy="30" r="11" fill="#ffd9b8"/><path d="M138 32c2 12 22 12 24 0-4 6-20 6-24 0z" fill="#fff"/><path d="M139 26c2-12 20-14 24-2z" fill="#d11a2a"/><path d="M163 24c6 2 9 6 9 11" stroke="#d11a2a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="173" cy="37" r="3.6" fill="#fff"/><path d="M137 25h27" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="140" y="40" width="20" height="10" rx="3" fill="#d11a2a"/><rect x="118" y="34" width="16" height="13" rx="2" fill="#2fae5a"/><path d="M126 34v13M118 40h16" stroke="#ffd43b" stroke-width="2"/></svg>';
 var GORRO='<svg viewBox="0 0 30 26" xmlns="http://www.w3.org/2000/svg"><path d="M3 20C6 9 14 2 24 4c-3 3-4 8-3 14z" fill="#d11a2a"/><rect x="1" y="18" width="24" height="6" rx="3" fill="#fff"/><circle cx="25" cy="5" r="3.5" fill="#fff"/></svg>';
@@ -606,18 +609,25 @@ if(T==='natal'){
 if(T==='anonovo'){
   if(sp){var p2=sp.querySelector('p');if(p2)p2.textContent='Feliz '+anoNovo+'! Carregando…';}
   quando(function(){
-    var visto=false;try{visto=sessionStorage.getItem('qp-fogos')==='1';sessionStorage.setItem('qp-fogos','1');}catch(e){}
+    var visto=false;try{visto=sessionStorage.getItem('qp-fogos')==='1';}catch(e){}
     if(visto&&!forca)return;
-    var c=document.createElement('canvas');c.className='qp-fogos';document.body.appendChild(c);var g=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,ps=[],t0=Date.now();
-    var msg=document.createElement('div');msg.className='qp-feliz';msg.innerHTML='Feliz Ano Novo!<small>Que '+anoNovo+' seja cheio de alegria. Boas festas do QuiPlus! 🎆</small>';document.body.appendChild(msg);
-    var cores=['#ffd43b','#ff4d5e','#3f8cff','#2fd67a','#ff8ad8','#ffffff','#ff9f1c'];
-    var estoura=function(){var x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),cor=cores[Math.floor(Math.random()*cores.length)],n=60;for(var i=0;i<n;i++){var a=i/n*6.283,v=2+Math.random()*3.5;ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,cor:cor});}};
-    var dur=reduz?2500:7000,prox=0;
-    (function anima(){var t=Date.now()-t0;g.fillStyle='rgba(0,0,0,.18)';g.globalCompositeOperation='destination-out';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';
-      if(t<dur-1500&&t>prox){estoura();prox=t+350+Math.random()*350;}
-      for(var i=ps.length-1;i>=0;i--){var p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.vy*=.985;p.v-=.012;if(p.v<=0){ps.splice(i,1);continue;}g.globalAlpha=p.v;g.fillStyle=p.cor;g.fillRect(p.x,p.y,2.6,2.6);}g.globalAlpha=1;
-      if(t>dur-1200)msg.style.opacity='0';
-      if(t<dur)requestAnimationFrame(anima);else{c.remove();msg.remove();}})();
+    /* só começa depois que a tela de abertura sai, para não ficar em cima da logo; o fundo escuro separa a mensagem do site */
+    var esp=setInterval(function(){var s=document.getElementById('splash');if(s)return;clearInterval(esp);mostra();},150);
+    function mostra(){
+      try{sessionStorage.setItem('qp-fogos','1');}catch(e){}
+      var cx=document.createElement('div');cx.className='qp-virada';cx.innerHTML='<canvas></canvas><div class="qp-feliz" role="status"><span>Feliz Ano Novo</span><b>'+anoNovo+'</b><small>Que seja um ano cheio de alegria.<br>Boas festas do Qui+!</small></div>';document.body.appendChild(cx);
+      var c=cx.firstChild,g=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,ps=[],t0=Date.now(),dur=reduz?3500:5500,prox=300,fim=false;
+      var fecha=function(){if(fim)return;fim=true;cx.className='qp-virada';cx.style.pointerEvents='none';removeEventListener('keydown',fecha);setTimeout(function(){cx.remove();},650);};
+      cx.onclick=fecha;addEventListener('keydown',fecha);cx.offsetWidth;cx.className='qp-virada on';setTimeout(fecha,dur);
+      if(reduz)return;
+      var cores=['#ffd43b','#ff4d5e','#8f6bff','#2fd67a','#ff8ad8','#ffffff'];
+      /* os fogos estouram no alto, acima do texto */
+      var estoura=function(){var x=W*(.1+Math.random()*.8),y=H*(.08+Math.random()*.2),cor=cores[Math.floor(Math.random()*cores.length)],n=60,f=Math.min(1,W/900+.35);for(var i=0;i<n;i++){var a=i/n*6.283,v=(1.4+Math.random()*2.6)*f;ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,cor:cor});}};
+      (function anima(){var t=Date.now()-t0;g.fillStyle='rgba(0,0,0,.18)';g.globalCompositeOperation='destination-out';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';
+        if(t<dur-900&&t>prox){estoura();prox=t+350+Math.random()*350;}
+        for(var i=ps.length-1;i>=0;i--){var p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.02;p.vx*=.98;p.vy*=.98;p.v-=.016;if(p.v<=0){ps.splice(i,1);continue;}g.globalAlpha=p.v;g.fillStyle=p.cor;g.fillRect(p.x,p.y,2.6,2.6);}g.globalAlpha=1;
+        if(cx.parentNode)requestAnimationFrame(anima);})();
+    }
   });
 }
 })();</script>
