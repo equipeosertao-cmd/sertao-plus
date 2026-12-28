@@ -1,11 +1,20 @@
 {
- "atualizado": "2026-12-28T11:52:45.977Z",
+ "atualizado": "2026-12-28T11:57:57.884Z",
  "lives": [
+  {
+   "id": "rQ1WdmpeSNU",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BOCAFIT | SAÚDE, MOVIMENTO E BEM-ESTAR | 28/12/2026",
+   "descricao": "#BocaFit #BocaTV #SaudeEBemEstar \nComece o dia cuidando do seu corpo e da sua mente! O BocaFit traz exercícios, dicas de saúde, postura e hábitos saudáveis para transformar sua rotina com energia e qualidade de vida.",
+   "thumb": "https://i.ytimg.com/vi/rQ1WdmpeSNU/maxresdefault.jpg?v=6b2bf66e",
+   "inicio": "2026-12-28T11:56:58Z"
+  },
   {
    "id": "XegHBos_HF8",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
    "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: LIVE CNN - 28/12/2026",
+   "titulo": "AO VIVO: CUBA RESPONDERÁ COM FORÇA A AGRESSÃO, DIZ DÍAZ-CANEL | LIVE CNN",
    "descricao": "Assista AO VIVO ao LIVE CNN desta segunda-feira, 26 de dezembro de 2026. #CNNBrasil",
    "thumb": "https://i.ytimg.com/vi/XegHBos_HF8/maxresdefault.jpg?v=6b2e84ca",
    "inicio": "2026-12-28T11:50:32Z"
@@ -20,15 +29,6 @@
    "inicio": "2026-12-28T10:51:19Z"
   },
   {
-   "id": "a4rSGrinx7U",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴 BOCANEWS | PRINCIPAIS NOTICIAS E ASSUNTOS DO DIA | 28/12/2026",
-   "descricao": "#BocaNews #BocaTV ",
-   "thumb": "https://i.ytimg.com/vi/a4rSGrinx7U/maxresdefault.jpg?v=6b2bf61a",
-   "inicio": "2026-12-28T09:59:09Z"
-  },
-  {
    "id": "_PCmZFxlqP4",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
    "canalNome": "Jovem Pan News",
@@ -38,21 +38,12 @@
    "inicio": "2026-12-28T09:55:27Z"
   },
   {
-   "id": "2XfUZgVdWDY",
-   "canal": "UCvdwhh_fDyWccR42-rReZLw",
-   "canalNome": "CNN Brasil",
-   "titulo": "🚨TRUMP ANUNCIA ATAQUE MILITAR DOS EUA CONTRA CUBA - CNN NOVO DIA",
-   "descricao": "Assista AO VIVO ao CNN Novo Dia desta segunda-feira, 28 de dezembro de 2026. #CNNBrasil ",
-   "thumb": "https://i.ytimg.com/vi/2XfUZgVdWDY/maxresdefault.jpg?v=6b3229dd",
-   "inicio": "2026-12-28T08:50:15Z"
-  },
-  {
    "id": "Tlho9n9THg4",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=4cd",
+   "thumb": "https://i.ytimg.com/vi/Tlho9n9THg4/maxresdefault.jpg?v=4ce",
    "inicio": "2026-12-24T03:01:04Z"
   },
   {
