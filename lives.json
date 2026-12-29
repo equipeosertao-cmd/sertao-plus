@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-29T17:52:34.486Z",
+ "atualizado": "2026-12-29T17:57:53.032Z",
  "lives": [
+  {
+   "id": "Evf9qo0hpKo",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BOCAGASTRÔ | GASTRONOMIA, SABORES E EXPERIÊNCIAS | 29/12/2026",
+   "descricao": "#BocaTV #BocaGastro #Gastronomia",
+   "thumb": "https://i.ytimg.com/vi/Evf9qo0hpKo/maxresdefault.jpg?v=6b32add8",
+   "inicio": "2026-12-29T17:55:40Z"
+  },
   {
    "id": "9Vvs1R9SAlM",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -36,15 +45,6 @@
    "descricao": "\"Correria\". De tão usada nas conversas, para justificar nossa permanente tentativa de dar conta de todas as demandas, a palavra virou um jargão comportamental do senso comum. Está todo mundo na \"maior correria\".",
    "thumb": "https://i.ytimg.com/vi/Y1NSu5uVBKc/maxresdefault.jpg?v=6b329930",
    "inicio": "2026-12-29T17:00:50Z"
-  },
-  {
-   "id": "OayYQfTmKzo",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴INVENTANDO MODA | ESTILO, MODA E TENDÊNCIAS | 29/12/2026",
-   "descricao": "#BocaTV #InventandoModa #Moda",
-   "thumb": "https://i.ytimg.com/vi/OayYQfTmKzo/maxresdefault.jpg?v=6b32a7e5",
-   "inicio": "2026-12-29T16:57:58Z"
   },
   {
    "id": "kUlJYOnQi_w",
