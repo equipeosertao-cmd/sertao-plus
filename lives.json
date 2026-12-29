@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-29T22:54:47.175Z",
+ "atualizado": "2026-12-29T23:00:09.065Z",
  "lives": [
+  {
+   "id": "i6caM1iInvI",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "LIVE PROGRAMAÇÃO NOTURNA | BOCATV |  29/12/2026",
+   "descricao": "#BocaTV #BocaTVCanal #RodrigoBocardi\nO BocaTV Canal está AO VIVO! Seja bem-vindo!",
+   "thumb": "https://i.ytimg.com/vi/i6caM1iInvI/maxresdefault.jpg?v=6b342b88",
+   "inicio": "2026-12-29T22:59:04Z"
+  },
   {
    "id": "kcePY56o8Q4",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -18,15 +27,6 @@
    "descricao": "",
    "thumb": "https://i.ytimg.com/vi/ScV3pHXi2dM/maxresdefault.jpg?v=6b342a19",
    "inicio": "2026-12-29T22:04:20Z"
-  },
-  {
-   "id": "nfCGyGs0fUo",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴PODTODOS | FAZ AI | BY FITTO | 29/12/2026",
-   "descricao": "#PodTodos #BocaTV #InteligenciaArtificial",
-   "thumb": "https://i.ytimg.com/vi/nfCGyGs0fUo/maxresdefault.jpg?v=6b32b077",
-   "inicio": "2026-12-29T21:52:27Z"
   },
   {
    "id": "fNlpKOcaXx8",
