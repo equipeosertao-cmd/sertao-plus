@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-29T23:26:43.081Z",
+ "atualizado": "2026-12-29T23:53:11.051Z",
  "lives": [
+  {
+   "id": "UW8zFLjM3nA",
+   "canal": "UCZcabzuMPQw7zMcreTXjIDQ",
+   "canalNome": "O Sertão É Notícia ",
+   "titulo": "Ao Vivo: Itacoatiara X Mixto | Campeonato Quixeramobinense de Futsal 2026 - Quartas de Final",
+   "descricao": "",
+   "thumb": "https://i.ytimg.com/vi/UW8zFLjM3nA/maxresdefault.jpg?v=6b342a5a",
+   "inicio": "2026-12-29T23:50:40Z"
+  },
   {
    "id": "H1r990_KD6w",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
@@ -36,15 +45,6 @@
    "descricao": "Assista AO VIVO ao CNN PRIME TIME desta terça-feira, 29 de dezembro de 2026. #CNNBrasil ",
    "thumb": "https://i.ytimg.com/vi/kcePY56o8Q4/maxresdefault.jpg?v=6b3319a3",
    "inicio": "2026-12-29T22:50:28Z"
-  },
-  {
-   "id": "ScV3pHXi2dM",
-   "canal": "UCZcabzuMPQw7zMcreTXjIDQ",
-   "canalNome": "O Sertão É Notícia ",
-   "titulo": "Ao Vivo: 1° Passo X Juventus/SJ | Campeonato Quixeramobinense de Futsal 2026 - Quartas de Final",
-   "descricao": "",
-   "thumb": "https://i.ytimg.com/vi/ScV3pHXi2dM/maxresdefault.jpg?v=6b342a19",
-   "inicio": "2026-12-29T22:04:20Z"
   },
   {
    "id": "rC7dO-qSO1A",
