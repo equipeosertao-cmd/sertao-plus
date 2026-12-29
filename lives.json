@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-29T14:58:42.416Z",
+ "atualizado": "2026-12-29T15:04:01.159Z",
  "lives": [
+  {
+   "id": "2poJHngbFkc",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴HORA DA FOME | FILIPE NASCIMENTO E RENATA RODE | 29/12/26",
+   "descricao": "#BocaTV #HoraDaFome #Almoco",
+   "thumb": "https://i.ytimg.com/vi/2poJHngbFkc/maxresdefault.jpg?v=6b32a63c",
+   "inicio": "2026-12-29T14:59:24Z"
+  },
   {
    "id": "r6IWe0oIJyM",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
@@ -18,15 +27,6 @@
    "descricao": "Assista AO VIVO ao Bastidores CNN desta terça-feira, 29 de dezembro de 2026. #CNNBrasil ",
    "thumb": "https://i.ytimg.com/vi/NDAYTJ9O52w/maxresdefault.jpg?v=6b32bab4",
    "inicio": "2026-12-29T14:52:20Z"
-  },
-  {
-   "id": "ZcbcBL6cm1M",
-   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
-   "canalNome": "O POVO",
-   "titulo": "🔴As principais notícias de Ceará e Fortaleza | Esportes O POVO",
-   "descricao": "As principais notícias do esporte cearense você acompanha AO VIVO no Esportes O POVO! De segunda a sexta, com apresentação de Fernando Graziani e comentários de Lucas Mota, Thiago Minhoca e Afonso Ribeiro.",
-   "thumb": "https://i.ytimg.com/vi/ZcbcBL6cm1M/maxresdefault.jpg?v=6b33b422",
-   "inicio": "2026-12-29T14:17:03Z"
   },
   {
    "id": "r-WdZJJ9Bog",
@@ -47,24 +47,6 @@
    "inicio": "2026-12-29T14:00:29Z"
   },
   {
-   "id": "gDSaXIUCgOA",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴GISA: PRINCIPAIS NOTÍCIAS DE HOJE | MEIABOCA | 29/12/2026",
-   "descricao": "#rodrigobocardi #bocatv #meiaboca",
-   "thumb": "https://i.ytimg.com/vi/gDSaXIUCgOA/maxresdefault.jpg?v=6b33bbe5",
-   "inicio": "2026-12-29T13:54:54Z"
-  },
-  {
-   "id": "i18jxOye17A",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "REUNIÃO DA ONU APÓS ATAQUE DOS EUA CONTRA CUBA | LULA CONDENA EUA | MORNING SHOW - 29/12/2026",
-   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
-   "thumb": "https://i.ytimg.com/vi/i18jxOye17A/maxresdefault.jpg?v=6b32cfcf",
-   "inicio": "2026-12-29T12:55:59Z"
-  },
-  {
    "id": "2DirmyjvTXM",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
    "canalNome": "Bacci Notícias ",
@@ -72,15 +54,6 @@
    "descricao": "Lucas Carvalho e Marcela Munhoz apresentam os principais assuntos do Brasil e do mundo. O destaque é o desaparecimento de Thays, que ganha novos desdobramentos após a prisão de um suspeito. Mensagens revelam viagens da estudante com o homem investigado, enquanto outras mulheres relatam abordagens se",
    "thumb": "https://i.ytimg.com/vi/2DirmyjvTXM/maxresdefault.jpg?v=6b33bddf",
    "inicio": "2026-12-29T11:59:51Z"
-  },
-  {
-   "id": "QyCJ5bCoxw4",
-   "canal": "UCvdwhh_fDyWccR42-rReZLw",
-   "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: BRASIL MOBILIZA AJUDA A CUBA MAS AVALIA RISCO DE SANÇÃO | LIVE CNN",
-   "descricao": "Assista AO VIVO ao LIVE CNN desta terça-feira, 29 de dezembro de 2026. #CNNBrasil",
-   "thumb": "https://i.ytimg.com/vi/QyCJ5bCoxw4/maxresdefault.jpg?v=6b32bb8e",
-   "inicio": "2026-12-29T11:52:07Z"
   },
   {
    "id": "rC7dO-qSO1A",
