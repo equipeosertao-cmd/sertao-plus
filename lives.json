@@ -1,6 +1,24 @@
 {
- "atualizado": "2026-12-30T18:21:33.553Z",
+ "atualizado": "2026-12-30T18:58:04.078Z",
  "lives": [
+  {
+   "id": "nFApZM4scB4",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "3 EM 1 - 30/12/26",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/nFApZM4scB4/maxresdefault.jpg?v=6b3437e4",
+   "inicio": "2026-12-30T18:56:40Z"
+  },
+  {
+   "id": "GT2U_9Gr97c",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴NA BOCA DO GOL | FUTEBOL, POLÊMICAS E BASTIDORES | 30/12/2026",
+   "descricao": "#NaBocaDoGol #BocaTV #Futebol",
+   "thumb": "https://i.ytimg.com/vi/GT2U_9Gr97c/maxresdefault.jpg?v=6b33e283",
+   "inicio": "2026-12-30T18:56:31Z"
+  },
   {
    "id": "q2WMmvDVWiA",
    "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
@@ -11,15 +29,6 @@
    "inicio": "2026-12-30T18:02:27Z"
   },
   {
-   "id": "kguy4eAI8Xg",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BOCAGASTRÔ no Borgo Mooca | GASTRONOMIA, SABORES E BOAS HISTÓRIAS | 30/12/2026",
-   "descricao": "#BocaGastro #BocaTV #Gastronomia",
-   "thumb": "https://i.ytimg.com/vi/kguy4eAI8Xg/maxresdefault.jpg?v=6b33e168",
-   "inicio": "2026-12-30T17:54:05Z"
-  },
-  {
    "id": "ozCnKM0KGBo",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
    "canalNome": "CNN Brasil",
@@ -27,15 +36,6 @@
    "descricao": "Assista AO VIVO ao CNN 360° desta quarta-feira, 30 de dezembro de 2026. #CNNBrasil",
    "thumb": "https://i.ytimg.com/vi/ozCnKM0KGBo/maxresdefault.jpg?v=6b345e2a",
    "inicio": "2026-12-30T17:51:02Z"
-  },
-  {
-   "id": "VCCeLpBd7lY",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "MORTE DE GOLEIRO DIÓGENES | MORAES NEGA REDUÇÃO DE PENA DE BOLSONARO | TEMPO REAL - 30/12/2026",
-   "descricao": "Siga o canal \"Jovem Pan News\" no WhatsApp: https://whatsapp.com/channel/0029VaAxUvrGJP8Fz9QZH93S",
-   "thumb": "https://i.ytimg.com/vi/VCCeLpBd7lY/maxresdefault.jpg?v=6b3437ba",
-   "inicio": "2026-12-30T16:44:24Z"
   },
   {
    "id": "LynldF4KWYQ",
