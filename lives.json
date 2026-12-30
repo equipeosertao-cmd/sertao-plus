@@ -1,13 +1,22 @@
 {
- "atualizado": "2026-12-30T03:09:27.402Z",
+ "atualizado": "2026-12-30T08:01:11.556Z",
  "lives": [
+  {
+   "id": "db_t_2ebqcg",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "JORNAL DA MANHÃ - 1ª EDIÇÃO - 30/12/2026",
+   "descricao": "Canal no WhatsApp: \nhttps://whatsapp.com/channel/0029VaAx...",
+   "thumb": "https://i.ytimg.com/vi/db_t_2ebqcg/maxresdefault.jpg?v=6b3436b3",
+   "inicio": "2026-12-30T07:57:16Z"
+  },
   {
    "id": "goqVtuDmuwM",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/goqVtuDmuwM/maxresdefault.jpg?v=2",
+   "thumb": "https://i.ytimg.com/vi/goqVtuDmuwM/maxresdefault.jpg?v=3c",
    "inicio": "2026-12-30T03:00:47Z"
   },
   {
