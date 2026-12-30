@@ -1,6 +1,24 @@
 {
- "atualizado": "2026-12-30T12:38:35.924Z",
+ "atualizado": "2026-12-30T12:59:28.970Z",
  "lives": [
+  {
+   "id": "ZM6kWJQjlGY",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "MORNING SHOW - 30/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/ZM6kWJQjlGY/maxresdefault.jpg?v=6b34373b",
+   "inicio": "2026-12-30T12:56:25Z"
+  },
+  {
+   "id": "bACKFPQpEGQ",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BICHO SOLTO | PETS, ANIMAIS E CURIOSIDADES | 30/12/2026",
+   "descricao": "#BichoSolto #BocaTV #Pets",
+   "thumb": "https://i.ytimg.com/vi/bACKFPQpEGQ/maxresdefault.jpg?v=6b33dc03",
+   "inicio": "2026-12-30T12:55:00Z"
+  },
   {
    "id": "HHI-4NEbWNg",
    "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
@@ -9,15 +27,6 @@
    "descricao": "Confira as informações ao longo do programa com Letícia Lopes.",
    "thumb": "https://i.ytimg.com/vi/HHI-4NEbWNg/maxresdefault.jpg?v=6b34f3ef",
    "inicio": "2026-12-30T12:04:08Z"
-  },
-  {
-   "id": "PM0PvsxFe0c",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BOCAFIT | SAÚDE, MOVIMENTO E BEM-ESTAR | 30/12/2026",
-   "descricao": "#BocaFit #CorpoInchado #SaudeEBemEstar",
-   "thumb": "https://i.ytimg.com/vi/PM0PvsxFe0c/maxresdefault.jpg?v=6b33da61",
-   "inicio": "2026-12-30T12:00:14Z"
   },
   {
    "id": "7moqxt5JM-U",
