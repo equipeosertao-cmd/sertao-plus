@@ -1,11 +1,29 @@
 {
- "atualizado": "2026-12-30T11:51:12.844Z",
+ "atualizado": "2026-12-30T12:01:52.716Z",
  "lives": [
+  {
+   "id": "PM0PvsxFe0c",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BOCAFIT | SAÚDE, MOVIMENTO E BEM-ESTAR | 30/12/2026",
+   "descricao": "#BocaFit #BocaTV #SaudeEBemEstar",
+   "thumb": "https://i.ytimg.com/vi/PM0PvsxFe0c/maxresdefault.jpg?v=6b33da61",
+   "inicio": "2026-12-30T12:00:14Z"
+  },
+  {
+   "id": "7moqxt5JM-U",
+   "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
+   "canalNome": "Bacci Notícias ",
+   "titulo": "BNTV DIA",
+   "descricao": "",
+   "thumb": "https://i.ytimg.com/vi/7moqxt5JM-U/maxresdefault.jpg?v=6b34e81b",
+   "inicio": "2026-12-30T11:59:03Z"
+  },
   {
    "id": "Dh-4AJeMOow",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
    "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: LIVE CNN- 30/12/2026",
+   "titulo": "AO VIVO: SEGUEM BUSCAS POR GOLEIRO DO SANTOS EM BÚZIOS | LIVE CNN",
    "descricao": "Assista AO VIVO ao LIVE CNN desta quarta-feira, 30 de dezembro de 2026. #CNNBrasil",
    "thumb": "https://i.ytimg.com/vi/Dh-4AJeMOow/maxresdefault.jpg?v=6b33e087",
    "inicio": "2026-12-30T11:50:58Z"
@@ -20,15 +38,6 @@
    "inicio": "2026-12-30T10:57:11Z"
   },
   {
-   "id": "JS1vWmjZat8",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴BOCANEWS | COM A PRESENÇA DE VAL PINHEIRO (SÓSIA DA  MARÍLIA MENDONÇA) | 30/12/2026",
-   "descricao": "#BocaNews #ValPinheiro #MariliaMendonca",
-   "thumb": "https://i.ytimg.com/vi/JS1vWmjZat8/maxresdefault.jpg?v=6b2c3daf",
-   "inicio": "2026-12-30T09:59:23Z"
-  },
-  {
    "id": "HWq4oAQiD9o",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
    "canalNome": "Jovem Pan News",
@@ -36,24 +45,6 @@
    "descricao": "Canal no WhatsApp: \nhttps://whatsapp.com/channel/0029VaAx...",
    "thumb": "https://i.ytimg.com/vi/HWq4oAQiD9o/maxresdefault.jpg?v=6b3436fb",
    "inicio": "2026-12-30T09:57:13Z"
-  },
-  {
-   "id": "gWA-BqGdx7s",
-   "canal": "UCvdwhh_fDyWccR42-rReZLw",
-   "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: LULA FALA COM PRESIDENTE DE CUBA E DEFENDE ZONA DE PAZ | CNN NOVO DIA",
-   "descricao": "Assista AO VIVO ao CNN Novo Dia desta quarta-feira, 30 de dezembro de 2026. #CNNBrasil ",
-   "thumb": "https://i.ytimg.com/vi/gWA-BqGdx7s/maxresdefault.jpg?v=6b33dff0",
-   "inicio": "2026-12-30T08:48:31Z"
-  },
-  {
-   "id": "goqVtuDmuwM",
-   "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
-   "canalNome": "Bacci Notícias ",
-   "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
-   "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/goqVtuDmuwM/maxresdefault.jpg?v=6a",
-   "inicio": "2026-12-30T03:00:47Z"
   },
   {
    "id": "vLxjY5INldk",
