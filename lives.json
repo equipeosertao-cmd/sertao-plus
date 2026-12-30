@@ -1,6 +1,24 @@
 {
- "atualizado": "2026-12-30T15:53:53.357Z",
+ "atualizado": "2026-12-30T16:04:28.607Z",
  "lives": [
+  {
+   "id": "gZCHPJo9Zrw",
+   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
+   "canalNome": "BocaTV",
+   "titulo": "🔴BOCABEAUTY | BELEZA, TENDÊNCIAS E AUTOCUIDADO | 30/12/2026",
+   "descricao": "#BocaBeauty #BocaTV #Beleza",
+   "thumb": "https://i.ytimg.com/vi/gZCHPJo9Zrw/maxresdefault.jpg?v=6b33deda",
+   "inicio": "2026-12-30T16:01:13Z"
+  },
+  {
+   "id": "j6uYo-6rJ5c",
+   "canal": "UCvdwhh_fDyWccR42-rReZLw",
+   "canalNome": "CNN Brasil",
+   "titulo": "Goleiro do Santos, Diógenes morre em acidente de lancha; entenda o que aconteceu | CNN BRASIL",
+   "descricao": "O corpo do goleiro do Santos Diógenes Vinicius da Silva, de 25 anos, foi encontrado após um acidente de lancha em Búzios, na Região dos Lagos do Rio de Janeiro. A informação foi confirmada pelo empresário do atleta, Diego Limeres, à CNN Brasil.",
+   "thumb": "https://i.ytimg.com/vi/j6uYo-6rJ5c/maxresdefault.jpg",
+   "inicio": "2026-12-30T16:00:08Z"
+  },
   {
    "id": "aB6TbtLhmeA",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
@@ -9,15 +27,6 @@
    "descricao": "Assista ao Bate-Pronto de hoje ao vivo e na íntegra!  ",
    "thumb": "https://i.ytimg.com/vi/aB6TbtLhmeA/maxresdefault.jpg?v=6b351504",
    "inicio": "2026-12-30T14:57:06Z"
-  },
-  {
-   "id": "CC8ZDlf6PYE",
-   "canal": "UCJY28h--OJ2wzL8jMidKPuw",
-   "canalNome": "BocaTV",
-   "titulo": "🔴HORA DA FOME | FILIPE NASCIMENTO E RENATA RODE | 30/12/26",
-   "descricao": "#HoraDaFome #BocaTV #CeiaDeReveillon",
-   "thumb": "https://i.ytimg.com/vi/CC8ZDlf6PYE/maxresdefault.jpg?v=6b33dddf",
-   "inicio": "2026-12-30T14:55:47Z"
   },
   {
    "id": "90Y1XrcwDVw",
