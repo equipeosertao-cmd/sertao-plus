@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-31T23:04:46.576Z",
+ "atualizado": "2026-12-31T23:15:14.584Z",
  "lives": [
+  {
+   "id": "KpGWxuY0g0o",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "JORNAL JOVEM PAN - 31/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttp://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/KpGWxuY0g0o/maxresdefault.jpg?v=6b343898",
+   "inicio": "2026-12-31T23:11:26Z"
+  },
   {
    "id": "cw_yWh0M7GU",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
@@ -20,21 +29,12 @@
    "inicio": "2026-12-31T20:58:45Z"
   },
   {
-   "id": "AxNzr2rmvgE",
-   "canal": "UCP391YRAjSOdM_bwievgaZA",
-   "canalNome": "Jovem Pan News",
-   "titulo": "LULA TERÁ CONTAS PÚBLICAS COMO DESAFIO EM 2027 | OS PINGOS NOS IS - 31/12/2026",
-   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
-   "thumb": "https://i.ytimg.com/vi/AxNzr2rmvgE/maxresdefault.jpg?v=6b356a2b",
-   "inicio": "2026-12-31T20:56:58Z"
-  },
-  {
    "id": "Dh4vx-W4CVw",
    "canal": "UCxz5GwRSk1EU7UgcMlXotdA",
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/Dh4vx-W4CVw/maxresdefault.jpg?v=ef",
+   "thumb": "https://i.ytimg.com/vi/Dh4vx-W4CVw/maxresdefault.jpg?v=f1",
    "inicio": "2026-12-31T03:00:20Z"
   },
   {
