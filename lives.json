@@ -1,6 +1,15 @@
 {
- "atualizado": "2026-12-31T12:02:01.758Z",
+ "atualizado": "2026-12-31T13:00:18.398Z",
  "lives": [
+  {
+   "id": "PnHIInyv8zw",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "MORNING SHOW - 31/12/2026",
+   "descricao": "Inscreva-se no nosso canal:\nhttps://www.youtube.com/c/jovempannews",
+   "thumb": "https://i.ytimg.com/vi/PnHIInyv8zw/maxresdefault.jpg?v=6b356c0c",
+   "inicio": "2026-12-31T12:56:07Z"
+  },
   {
    "id": "Ty6o6X5T_hs",
    "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
@@ -34,7 +43,7 @@
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/Dh4vx-W4CVw/maxresdefault.jpg?v=6c",
+   "thumb": "https://i.ytimg.com/vi/Dh4vx-W4CVw/maxresdefault.jpg?v=78",
    "inicio": "2026-12-31T03:00:20Z"
   },
   {
