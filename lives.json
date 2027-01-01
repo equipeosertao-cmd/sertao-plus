@@ -1,6 +1,15 @@
 {
- "atualizado": "2027-01-01T17:54:08.493Z",
+ "atualizado": "2027-01-01T17:59:27.022Z",
  "lives": [
+  {
+   "id": "j7VHgednlKE",
+   "canal": "UCvdwhh_fDyWccR42-rReZLw",
+   "canalNome": "CNN Brasil",
+   "titulo": "AO VIVO: CNN 360°- 01/01/2027",
+   "descricao": "Assista ao CNN 360° desta sexta-feira, 1° de dezembro de 2026. #CNNBrasil",
+   "thumb": "https://i.ytimg.com/vi/j7VHgednlKE/maxresdefault.jpg?v=6b37e8cc",
+   "inicio": "2027-01-01T17:57:16Z"
+  },
   {
    "id": "3K6GStXRVCo",
    "canal": "UCP391YRAjSOdM_bwievgaZA",
@@ -16,7 +25,7 @@
    "canalNome": "Bacci Notícias ",
    "titulo": "REPRISE | FALANDO A VERDADE, EM PONTO, SEM CERIMÔNIA E SHOW DO BACCI",
    "descricao": "Reprise dos programas da BNTV BRASIL. Ao vivo diariamente das 9h à meia-noite e meia",
-   "thumb": "https://i.ytimg.com/vi/dU9XFUIRid8/maxresdefault.jpg?v=15",
+   "thumb": "https://i.ytimg.com/vi/dU9XFUIRid8/maxresdefault.jpg?v=16",
    "inicio": "2027-01-01T16:08:08Z"
   },
   {
@@ -27,15 +36,6 @@
    "descricao": "O AL NASSR, de CRISTIANO RONALDO, enfrenta o AL HILAL em jogo válido pela 17ª rodada da SAUDI PRO LEAGUE! O Canal GOAT é a casa da LIGA SAUDITA, sempre AO VIVO, COM IMAGENS e DE GRAÇA!",
    "thumb": "https://i.ytimg.com/vi/oNV4if5usPQ/maxresdefault.jpg?v=6b2adbb3",
    "inicio": "2027-01-01T15:24:46Z"
-  },
-  {
-   "id": "aQWnWFTuSwM",
-   "canal": "UCvdwhh_fDyWccR42-rReZLw",
-   "canalNome": "CNN Brasil",
-   "titulo": "AO VIVO: SEIS BOLÕES E UMA APOSTA SIMPLES LEVAM MEGA DA VIRADA | BASTIDORES CNN",
-   "descricao": "Assista AO VIVO ao Bastidores CNN desta sexta-feira, 1º de janeiro de 2027. #CNNBrasil ",
-   "thumb": "https://i.ytimg.com/vi/aQWnWFTuSwM/maxresdefault.jpg?v=6b36994c",
-   "inicio": "2027-01-01T14:51:04Z"
   },
   {
    "id": "vLxjY5INldk",
