@@ -1,6 +1,15 @@
 {
- "atualizado": "2027-01-01T16:12:45.104Z",
+ "atualizado": "2027-01-01T16:49:48.063Z",
  "lives": [
+  {
+   "id": "3K6GStXRVCo",
+   "canal": "UCP391YRAjSOdM_bwievgaZA",
+   "canalNome": "Jovem Pan News",
+   "titulo": "TEMPO REAL - 01/01/2027",
+   "descricao": "Siga o canal \"Jovem Pan News\" no WhatsApp: https://whatsapp.com/channel/0029VaAxUvrGJP8Fz9QZH93S",
+   "thumb": "https://i.ytimg.com/vi/3K6GStXRVCo/maxresdefault.jpg?v=6b36b73a",
+   "inicio": "2027-01-01T16:44:52Z"
+  },
   {
    "id": "NdZBmYcc-ag",
    "canal": "UCvdwhh_fDyWccR42-rReZLw",
