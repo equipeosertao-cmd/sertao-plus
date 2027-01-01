@@ -1,6 +1,15 @@
 {
- "atualizado": "2027-01-01T13:54:48.852Z",
+ "atualizado": "2027-01-01T14:05:26.636Z",
  "lives": [
+  {
+   "id": "aK1PZ8OpT9c",
+   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
+   "canalNome": "O POVO",
+   "titulo": "🔴As principais notícias de Ceará e Fortaleza | Esportes O POVO",
+   "descricao": "As principais notícias do esporte cearense você acompanha AO VIVO no Esportes O POVO! De segunda a sexta, com apresentação de Fernando Graziani e comentários de Lucas Mota, Thiago Minhoca e Afonso Ribeiro.",
+   "thumb": "https://i.ytimg.com/vi/aK1PZ8OpT9c/maxresdefault.jpg?v=6b379dd1",
+   "inicio": "2027-01-01T14:05:13Z"
+  },
   {
    "id": "eB6gibEnm1o",
    "canal": "UC_oToDrJ6uca7d1dFVBmLtg",
@@ -27,15 +36,6 @@
    "descricao": "",
    "thumb": "https://i.ytimg.com/vi/XH7Px-hi08c/maxresdefault.jpg?v=6b37a005",
    "inicio": "2027-01-01T12:30:02Z"
-  },
-  {
-   "id": "LKOiBxQQ1LM",
-   "canal": "UCj-RTZE-V3Q6jleatRR9k2A",
-   "canalNome": "O POVO",
-   "titulo": "🔴AO VIVO | Mega da Virada é hoje; Centrão terá 11 ministérios no 4º mandato de Lula | OPR | 1°/1/27",
-   "descricao": "Confira as informações ao longo do programa com Maísa Vasconcelos e Thadeu Braga.",
-   "thumb": "https://i.ytimg.com/vi/LKOiBxQQ1LM/maxresdefault.jpg?v=6b37958a",
-   "inicio": "2027-01-01T12:03:20Z"
   },
   {
    "id": "Trl5zdha9bs",
