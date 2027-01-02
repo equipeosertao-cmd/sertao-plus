@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.quiplus.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'br.com.quiplus.app'
+        minSdk 24
+        targetSdk 36
+        // A cada versão nova: some 1 no versionCode e troque o versionName.
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    // A versão final sai sem assinatura: a chave do QuiPlus não fica no repositório (ver LEIAME.md).
+    buildTypes {
+        release { minifyEnabled false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

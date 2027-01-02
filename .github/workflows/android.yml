@@ -1,0 +1,62 @@
+name: App Android
+on:
+  push:
+    paths: [apps/android/**, .github/workflows/android.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            apps/android
+            .github/workflows
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Compilar
+        working-directory: apps/android
+        run: gradle --no-daemon lintRelease assembleDebug assembleRelease bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiplus-android
+          path: |
+            apps/android/app/build/outputs/apk/release/*.apk
+            apps/android/app/build/outputs/bundle/release/*.aab
+      - name: Liberar o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Testar num celular virtual
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash apps/android/testar.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: telas/
+      # Rascunho de versão no GitHub: só quem edita o repositório vê; serve para pegar os arquivos e assinar
+      - name: Guardar no rascunho
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr telas.zip telas || true
+          gh release list --json tagName,isDraft -q '.[]|select(.isDraft and .tagName=="android-rascunho")|.tagName' | while read t; do gh release delete "$t" --yes; done
+          gh release create android-rascunho --draft --title "App Android (rascunho, sem assinatura)" --notes "Compilado de $GITHUB_SHA" $(ls telas.zip apps/android/app/build/outputs/apk/release/*.apk apps/android/app/build/outputs/bundle/release/*.aab)

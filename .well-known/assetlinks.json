@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.quiplus.app",
+      "sha256_cert_fingerprints": [
+        "D6:D8:C0:8F:C0:97:4D:8B:7B:ED:E0:09:EE:B6:30:AB:79:7B:DE:5D:D2:F4:15:7E:AF:D3:07:ED:69:3C:EE:20"
+      ]
+    }
+  }
+]
