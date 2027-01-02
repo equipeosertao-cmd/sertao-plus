@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ao_vivo" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_ao_vivo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.com.quiplus.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://quiplus.com.br/ao-vivo" />
+    </shortcut>
+    <shortcut android:shortcutId="music" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_music">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.com.quiplus.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://quiplus.com.br/music" />
+    </shortcut>
+    <shortcut android:shortcutId="games" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_games">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="br.com.quiplus.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://quiplus.com.br/games" />
+    </shortcut>
+</shortcuts>
