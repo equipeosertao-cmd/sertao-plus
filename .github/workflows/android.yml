@@ -4,7 +4,10 @@ on:
     paths: [apps/android/**, .github/workflows/android.yml]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -48,3 +51,12 @@ jobs:
         with:
           name: telas
           path: telas/
+      # Rascunho de versão no GitHub: só quem edita o repositório vê; serve para pegar os arquivos e assinar
+      - name: Guardar no rascunho
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr telas.zip telas || true
+          gh release list --json tagName,isDraft -q '.[]|select(.isDraft and .tagName=="android-rascunho")|.tagName' | while read t; do gh release delete "$t" --yes; done
+          gh release create android-rascunho --draft --title "App Android (rascunho, sem assinatura)" --notes "Compilado de $GITHUB_SHA" $(ls telas.zip apps/android/app/build/outputs/apk/release/*.apk apps/android/app/build/outputs/bundle/release/*.aab)
